@@ -1,0 +1,28 @@
+Design an iOS 17 native SwiftUI screen (iPhone portrait 393x852) for the 音视频文案提取 (audio/video transcript extraction) tool inside a Chinese utility app 办公常用工具.
+
+NavigationStack: nav bar with a back chevron at top-left, centered title 音视频文案提取, and a right-side text button 更多.
+
+Scrolling Form, sections in order:
+
+SECTION 1 — a model status card (white rounded card 12pt radius, 1px #E5E7EB border):
+  - Row with a small green checkmark-in-circle icon + bold text 本地识别模型已就绪
+  - Below in 13pt gray, 2 lines: 全程离线识别，文件不出本机。
+  - Below in 12pt muted: 模型存放在 应用内 /models
+
+SECTION 2 — 术语表 section. A header row with a disclosure chevron and the title 术语表（2）, and a small blue text button 添加 on the right. Below it a text field row with placeholder 例如：张伟 and a blue 添加 button. Below that, two term rows each showing the term in 15pt and a gray 移除 button on the right:
+  - 张伟
+  - 李娜
+
+SECTION 3 — the selected file card (white rounded card 12pt radius, 1px #E5E7EB border, 16pt padding):
+  - Top row: file name in 17pt semibold 客户访谈录音.m4a, and on the far right a small gray text button 移除
+  - Second row: metadata in 13pt gray: 28:04 · 预计耗时 2~3 分钟
+  - Third row: path in 12pt muted gray wrapped: /Users/wgc/Documents/访谈/客户访谈录音.m4a
+
+SECTION 4 — a result-storage note card (white rounded card 12pt radius, 1px #E5E7EB border, 16pt padding):
+  - A row with a small gray info icon and 13pt gray text on two lines: 识别结果会保存在本 App 的历史记录里，不需要选择保存目录。
+
+Bottom of the scroll view, two full-width stacked buttons with 12pt gap:
+  - Primary (solid #2563EB, white text, corner radius 12, height 50): 开始提取
+  - Secondary (white fill, 1px #E5E7EB border, #1F2937 text, corner radius 12, height 50): 历史
+
+iOS native look: light mode only, grouped background #F8FAFC, white grouped cards 1px #E5E7EB borders 12pt radius, primary blue #2563EB, text #1F2937, secondary #6B7280, muted #9CA3AF, success green #10B981, thin SF-Symbols-like icons, no gradients, Chinese PingFang SC, rows 44pt tall with 16pt horizontal padding.

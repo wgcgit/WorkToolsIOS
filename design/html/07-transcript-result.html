@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>音视频文案提取 - 办公常用工具</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2563EB",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111621",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: "PingFang SC", "Public Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      background-color: #F8FAFC;
+      color: #1F2937;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+    .ios-frame {
+      width: 393px;
+      min-height: 852px;
+      background-color: #F8FAFC;
+    }
+    .term-highlight {
+      background-color: #EFF6FF;
+      color: #2563EB;
+      border-radius: 3px;
+      padding: 1px 4px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+    .term-highlight:active {
+      opacity: 0.7;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-screen flex justify-center items-start bg-background-light sm:py-6">
+<!-- iPhone 15 / iOS 17 Portrait Container (393x852) -->
+<div class="ios-frame relative flex flex-col overflow-hidden sm:rounded-[40px] sm:shadow-xl sm:border sm:border-[#E5E7EB]">
+<!-- iOS Status Bar -->
+<div class="flex items-center justify-between px-6 pt-3.5 pb-2 bg-[#F8FAFC] select-none">
+<span class="text-[15px] font-semibold tracking-tight text-[#1F2937]">9:41</span>
+<div class="flex items-center gap-1.5 text-[#1F2937]">
+<span class="material-symbols-outlined text-[17px]" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[17px]" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined text-[19px]" data-icon="battery_full">battery_full</span>
+</div>
+</div>
+<!-- NavigationStack Top Bar -->
+<header class="flex items-center justify-between px-4 h-[44px] bg-[#F8FAFC] sticky top-0 z-20">
+<button aria-label="返回" class="flex items-center justify-start w-16 text-primary active:opacity-60 transition-opacity" type="button">
+<span class="material-symbols-outlined text-[24px] -ml-1" data-icon="chevron_left">chevron_left</span>
+</button>
+<h1 class="text-[17px] font-semibold text-[#1F2937] tracking-tight text-center">音视频文案提取</h1>
+<button class="flex items-center justify-end w-16 text-[15px] font-normal text-primary active:opacity-60 transition-opacity" type="button">
+        更多
+      </button>
+</header>
+<!-- Scrolling Content -->
+<main class="flex-1 overflow-y-auto px-4 pt-3 pb-10 space-y-4">
+<!-- CARD 1: Success Card -->
+<section class="bg-white rounded-[12px] border border-[#E5E7EB] p-4 flex flex-col items-center text-center">
+<!-- 56pt Pale Green Circle with Green Checkmark -->
+<div class="w-[56px] h-[56px] rounded-full bg-[#D1FAE5] flex items-center justify-center mb-3">
+<span class="material-symbols-outlined text-[30px] text-[#10B981]" data-icon="check" style="font-variation-settings: 'FILL' 0, 'wght' 500;">check</span>
+</div>
+<!-- Bold Title 17pt -->
+<h2 class="text-[17px] font-bold text-[#1F2937] leading-snug mb-1.5">提取完成</h2>
+<!-- Subtitle 13pt -->
+<p class="text-[13px] text-[#6B7280] leading-relaxed mb-4">已生成文稿草稿，保存后可随时在历史里查看</p>
+<!-- Action Row -->
+<div class="w-full grid grid-cols-2 gap-3">
+<button class="h-[44px] rounded-[10px] bg-primary text-white text-[15px] font-medium flex items-center justify-center active:opacity-80 transition-opacity" onclick="showToast('已保存至文稿历史')" type="button">
+            保存
+          </button>
+<button class="h-[44px] rounded-[10px] bg-white border border-[#E5E7EB] text-[#1F2937] text-[15px] font-medium flex items-center justify-center active:bg-[#F8FAFC] transition-colors" onclick="showToast('正在打开系统分享')" type="button">
+            分享
+          </button>
+</div>
+</section>
+<!-- CARD 2: Transcript Card -->
+<section class="bg-white rounded-[12px] border border-[#E5E7EB] p-4 flex flex-col">
+<!-- Small Header Line 12pt -->
+<p class="text-[12px] text-[#9CA3AF] leading-relaxed mb-3">
+          文稿预览：点一下高亮的词可以替换成术语表里的写法。
+        </p>
+<!-- Transcript Paragraph 15pt, line-height 1.9 -->
+<div class="text-[15px] leading-[1.9] text-[#1F2937] mb-5">
+          今天我们请到了<span class="term-highlight" data-alt="张伟" data-orig="章伟" onclick="toggleTerm(this)">章伟</span>来分享他的经验。他在这次项目中负责了整个<span class="term-highlight" data-alt="服务端" data-orig="后端" onclick="toggleTerm(this)">后端</span>的架构设计，包括数据库设计、接口联调，还有后面的性能优化工作。整个团队大概花了三个月的时间把这套系统从零搭起来。上线以后<span class="term-highlight" data-alt="DAU" data-orig="日活" onclick="toggleTerm(this)">日活</span>从两千涨到了八千，这个结果还是超出预期的。
+        </div>
+<!-- Bottom Action Row -->
+<div class="grid grid-cols-2 gap-3 mb-3">
+<button class="h-[44px] rounded-[10px] bg-primary text-white text-[15px] font-medium flex items-center justify-center active:opacity-80 transition-opacity" onclick="showToast('修改已保存')" type="button">
+            保存修改
+          </button>
+<button class="h-[44px] rounded-[10px] bg-white border border-[#E5E7EB] text-[#1F2937] text-[15px] font-medium flex items-center justify-center active:bg-[#F8FAFC] transition-colors" onclick="showToast('正在重新识别音视频')" type="button">
+            重新识别
+          </button>
+</div>
+<!-- Full-width History Button -->
+<button class="w-full h-[44px] rounded-[10px] bg-white border border-[#E5E7EB] text-[#1F2937] text-[15px] font-medium flex items-center justify-center gap-1.5 active:bg-[#F8FAFC] transition-colors" onclick="showToast('打开历史记录')" type="button">
+<span class="material-symbols-outlined text-[18px] text-[#1F2937]" data-icon="schedule">schedule</span>
+<span>历史</span>
+</button>
+</section>
+</main>
+<!-- iOS Home Indicator -->
+<div class="w-full flex justify-center pb-2 pt-1 bg-[#F8FAFC]">
+<div class="w-[134px] h-[5px] rounded-full bg-[#1F2937]/20"></div>
+</div>
+<!-- Subtle iOS Toast Notification -->
+<div class="pointer-events-none opacity-0 transition-opacity duration-200 absolute bottom-12 left-1/2 -translate-x-1/2 bg-[#1F2937] text-white text-[13px] px-4 py-2 rounded-full shadow-md whitespace-nowrap" id="ios-toast">
+      已保存
+    </div>
+</div>
+<script>
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('ios-toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    function toggleTerm(el) {
+      const orig = el.getAttribute('data-orig');
+      const alt = el.getAttribute('data-alt');
+      if (el.textContent === orig) {
+        el.textContent = alt;
+        showToast(`已替换为术语：${alt}`);
+      } else {
+        el.textContent = orig;
+        showToast(`已还原为：${orig}`);
+      }
+    }
+  </script>
+</body></html>

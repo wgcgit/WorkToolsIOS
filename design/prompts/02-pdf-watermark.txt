@@ -1,0 +1,30 @@
+Design an iOS 17 native SwiftUI screen (iPhone portrait 393x852) for the PDF 加水印 (PDF watermark) tool inside a Chinese utility app 办公常用工具.
+
+NavigationStack: nav bar with a back chevron at top-left, centered title PDF 加水印, and a right-side text button 更多.
+
+The screen is a vertically scrolling Form / grouped list. Sections in order:
+
+SECTION 1 — preview card (rounded white card, 12pt radius, 1px #E5E7EB border):
+  - a live PDF page preview thumbnail: a white A4 page with a gray diagonal watermark text repeated across it, centered, about 180pt wide
+  - a caption under it in 13pt gray: 第 1 页预览
+
+SECTION 2 — 水印内容:
+  - Row: a text field with placeholder 输入水印文字, and a right-side gray helper text 最多20字
+  - Row: 字体 — navigation link showing value 黑体 with a chevron (options would be 黑体/宋体/微软雅黑/楷体/仿宋)
+  - Row: 字号 — navigation link showing value 100号 with a chevron (options 10/20/50/100/150/200/300/500号)
+  - Row: 颜色 — a horizontal row of 7 small circular color swatches (黑 白 绿 红 黄 蓝 紫), with 蓝 selected showing a blue ring around it
+
+SECTION 3 — 排列:
+  - Row: 透明度 — an iOS Slider on the right half, with the value 60% shown in gray to its left
+  - Row: 旋转角度 — segmented control with three segments: -45° | 0° | 45°, with -45° selected
+  - Row: 排列方式 — segmented control with two segments: 单排 | 多排, with 多排 selected
+  - Row: 横向间距 — a number row showing 200 pt
+  - Row: 纵向间距 — a number row showing 200 pt
+
+SECTION 4 — 页面范围:
+  - Row: 起始页 — a number row showing 1
+  - Row: 结束页 — a number row showing 12
+
+Bottom of the scroll view: a full-width prominent blue button (#2563EB, corner radius 12, height 50): 确认添加水印
+
+iOS native look: light mode only, grouped background #F8FAFC, white grouped list cards with 1px #E5E7EB borders, 12pt corner radius, primary blue #2563EB, primary text #1F2937, secondary #6B7280, muted #9CA3AF, SF-Symbols-like thin icons, no gradients, Chinese PingFang SC. Rows are ~44pt tall with 16pt horizontal padding. Unselected segments of the segmented controls are #F3F4F6 with #6B7280 text; the selected segment is white with a subtle shadow and dark text.

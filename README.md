@@ -4,19 +4,34 @@ WorkToolsMac（macOS/Windows Electron 版）的 iOS 原生移植版，SwiftUI �
 
 ## 现状
 
-- **UI 设计**：Stitch 项目「办公常用工具 iOS 版」（projectId `16201920599506923031`），7 个屏幕
+- **UI 设计**：Stitch 项目「办公常用工具 iOS 版」（projectId `16201920599506923031`），9 个屏幕
 - **设计规格**：[`docs/DESIGN-SPEC.md`](docs/DESIGN-SPEC.md)
-- **代码**：待用户在 Stitch 确认设计后，按 superpowers 流程开发
+- **代码**：待用户在 Stitch 确认 v2 设计后，按 superpowers 流程开发
 
 ## 目录
 
 ```
-docs/DESIGN-SPEC.md     设计规格（颜色/尺寸/每个页面的控件清单）+ Mac 版功能对照表
-design/html/*.html      Stitch 导出的权威实现参考（每个屏幕一个）
+docs/DESIGN-SPEC.md     设计规格（颜色/尺寸/每个页面的控件清单）
+                        + 产品逻辑（本地表存储模型）+ Mac 版功能对照表 + iOS 平台差异清单
+design/html/*.html      Stitch 导出的权威实现参考（每个屏幕一个，编号与页面清单一致）
 design/screens/*.png    Stitch 导出的截图
 design/prompts/*.txt    生成每个屏幕用的 Stitch prompt
 tools/                  Stitch MCP 客户端脚本（本机 MCP 连接超时时的直连兜底）
 ```
+
+## 9 个屏幕
+
+| # | 屏幕 | 说明 |
+|---|---|---|
+| 01 | 首页 | 5 个工具入口 |
+| 02 | PDF 加水印 | 预览 + 水印内容 + 排列 + 页面范围 |
+| 03 | PDF 转图片 PDF | 预览 + 开始转换 |
+| 04 | PDF 压缩 | 原文件信息 + 目标大小 |
+| 05 | 视频转音频 | 文件 + 音质预设 + 输出位置 + 转换/导出 |
+| 06 | 音视频文案提取 | 模型状态 + 术语表 + 文件 + 开始提取/历史 |
+| 07 | 文案提取结果 | 提取完成 + 保存/分享 + 文稿预览（高亮可替换）+ 历史 |
+| 08 | 历史文案 | 搜索 + 列表 + 清空 |
+| 09 | 设置 | 数字规范化 / 默认音质 / 模型 / 术语表 / 关于 |
 
 ## tools/ 说明
 
@@ -27,3 +42,6 @@ DNS 补丁 + API key 直连 Stitch 的 MCP 端点，功能等价：
 node tools/stitch-mcp.cjs tools/list
 node tools/stitch-mcp.cjs call '{"name":"list_screens","arguments":{"projectId":"16201920599506923031"}}'
 ```
+
+`tools/stitch-batch.cjs` 按顺序批量执行（**必须串行** —— Stitch 的生成接口并发调用会导致
+屏幕建好却不落到画布上）。

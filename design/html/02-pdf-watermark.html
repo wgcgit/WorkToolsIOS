@@ -2,10 +2,10 @@
 
 <html class="light" lang="zh-CN"><head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-<title>办公常用工具 - PDF 加水印</title>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PDF 加水印 - 办公常用工具</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script id="tailwind-config">
@@ -28,37 +28,34 @@
   </script>
 <style>
     body {
-      font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Public Sans", "Helvetica Neue", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Public Sans", "Helvetica Neue", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
-    }
-    /* Custom iOS-style Range Slider */
-    input[type="range"].ios-slider {
+    .ios-slider {
       -webkit-appearance: none;
       appearance: none;
       height: 4px;
       border-radius: 9999px;
       outline: none;
     }
-    input[type="range"].ios-slider::-webkit-slider-thumb {
+    .ios-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
       width: 24px;
       height: 24px;
       border-radius: 50%;
       background: #ffffff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 0 1px rgba(0, 0, 0, 0.12);
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16), 0 0 1px rgba(0, 0, 0, 0.12);
       cursor: pointer;
     }
-    input[type="range"].ios-slider::-moz-range-thumb {
+    .ios-slider::-moz-range-thumb {
       width: 24px;
       height: 24px;
       border-radius: 50%;
       background: #ffffff;
-      border: none;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18), 0 0 1px rgba(0, 0, 0, 0.12);
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16), 0 0 1px rgba(0, 0, 0, 0.12);
       cursor: pointer;
     }
   </style>
@@ -68,134 +65,147 @@
     }
   </style>
   </head>
-<body class="bg-gray-200 min-h-screen flex justify-center items-start sm:py-6">
-<!-- iPhone Portrait 393x852 Frame -->
-<div class="w-full max-w-[393px] min-h-screen sm:min-h-[852px] bg-background-light text-gray-800 flex flex-col relative sm:rounded-[40px] sm:shadow-2xl sm:overflow-hidden sm:border-[6px] sm:border-gray-900">
-<!-- TopAppBar (iOS NavigationStack) -->
-<header class="sticky top-0 z-30 bg-background-light/90 backdrop-blur-md shadow-sm flex justify-between items-center w-full px-4 py-3">
-<button aria-label="返回" class="flex items-center justify-center w-8 h-8 -ml-1 text-primary active:opacity-70 transition-opacity duration-150" type="button">
-<span class="material-symbols-outlined text-[22px]" data-icon="arrow_back_ios_new">arrow_back_ios_new</span>
+<body class="bg-background-light min-h-screen flex items-center justify-center py-0 sm:py-8">
+<div class="w-full max-w-[393px] h-[852px] bg-[#F8FAFC] sm:rounded-[40px] sm:shadow-2xl sm:border-[6px] sm:border-gray-900/10 flex flex-col overflow-hidden relative">
+<header class="bg-[#F8FAFC]/90 backdrop-blur-md sticky top-0 z-20 px-4 pt-3 pb-2.5 flex items-center justify-between">
+<button class="flex items-center text-primary active:opacity-60 transition-opacity -ml-1.5 py-1 pr-2" type="button">
+<span class="material-symbols-outlined text-[26px] font-light">chevron_left</span>
 </button>
-<h1 class="text-[17px] font-bold tracking-tight text-gray-900">办公常用工具</h1>
-<button class="text-[16px] font-medium text-primary active:opacity-70 transition-opacity duration-150" type="button">更多</button>
+<h1 class="text-[17px] font-semibold text-[#1F2937] tracking-tight">PDF 加水印</h1>
+<button class="text-[16px] font-normal text-primary active:opacity-60 transition-opacity py-1 pl-2" type="button">
+        更多
+      </button>
 </header>
-<!-- Vertically Scrolling Form / Grouped List -->
-<main class="flex-1 overflow-y-auto px-4 pt-3 pb-8 space-y-5">
-<!-- SECTION 1: Header Card (Live PDF Page Preview) -->
-<section aria-label="PDF 预览">
-<div class="bg-white border border-gray-200 rounded-[12px] p-5 flex flex-col items-center justify-center">
-<!-- A4-proportioned White Page Thumbnail -->
-<div class="relative w-[132px] h-[186px] bg-white border border-gray-200 shadow-sm rounded-[4px] overflow-hidden flex items-center justify-center select-none" id="pdf-preview-page">
-<!-- Watermark Overlay -->
-<div class="absolute inset-0 flex flex-col items-center justify-center gap-5 pointer-events-none opacity-60 transition-all duration-200" id="watermark-layer" style="transform: rotate(-45deg);">
-<span class="wm-text text-[13px] font-bold text-primary whitespace-nowrap tracking-wider">内部机密文件</span>
-<span class="wm-text text-[13px] font-bold text-primary whitespace-nowrap tracking-wider">内部机密文件</span>
-<span class="wm-text text-[13px] font-bold text-primary whitespace-nowrap tracking-wider">内部机密文件</span>
+<main class="flex-1 overflow-y-auto px-4 pb-8 space-y-5">
+<section class="pt-1">
+<div class="bg-white rounded-[12px] border border-[#E5E7EB] py-5 px-4 flex flex-col items-center">
+<div class="w-[180px] h-[254px] bg-white border border-[#E5E7EB] shadow-sm rounded-[4px] relative overflow-hidden flex items-center justify-center select-none" id="pdf-preview">
+<div class="absolute inset-[-40%] flex flex-wrap items-center justify-center gap-x-7 gap-y-8 -rotate-45 pointer-events-none opacity-60" id="watermark-layer">
+<span class="text-[13px] font-medium text-[#2563EB] whitespace-nowrap">仅供内部参考</span>
+<span class="text-[13px] font-medium text-[#2563EB] whitespace-nowrap">仅供内部参考</span>
+<span class="text-[13px] font-medium text-[#2563EB] whitespace-nowrap">仅供内部参考</span>
+<span class="text-[13px] font-medium text-[#2563EB] whitespace-nowrap">仅供内部参考</span>
+<span class="text-[13px] font-medium text-[#2563EB] whitespace-nowrap">仅供内部参考</span>
+<span class="text-[13px] font-medium text-[#2563EB] whitespace-nowrap">仅供内部参考</span>
+<span class="text-[13px] font-medium text-[#2563EB] whitespace-nowrap">仅供内部参考</span>
+<span class="text-[13px] font-medium text-[#2563EB] whitespace-nowrap">仅供内部参考</span>
+<span class="text-[13px] font-medium text-[#2563EB] whitespace-nowrap">仅供内部参考</span>
+<span class="text-[13px] font-medium text-[#2563EB] whitespace-nowrap">仅供内部参考</span>
+<span class="text-[13px] font-medium text-[#2563EB] whitespace-nowrap">仅供内部参考</span>
+<span class="text-[13px] font-medium text-[#2563EB] whitespace-nowrap">仅供内部参考</span>
+</div>
+<div class="w-full h-full p-4 flex flex-col justify-between pointer-events-none opacity-20">
+<div class="space-y-2">
+<div class="h-2 bg-gray-300 rounded w-1/3"></div>
+<div class="h-1.5 bg-gray-200 rounded w-full"></div>
+<div class="h-1.5 bg-gray-200 rounded w-5/6"></div>
+<div class="h-1.5 bg-gray-200 rounded w-4/5"></div>
+</div>
+<div class="space-y-2">
+<div class="h-1.5 bg-gray-200 rounded w-full"></div>
+<div class="h-1.5 bg-gray-200 rounded w-11/12"></div>
+<div class="h-1.5 bg-gray-200 rounded w-3/4"></div>
+</div>
+<div class="space-y-2">
+<div class="h-1.5 bg-gray-200 rounded w-full"></div>
+<div class="h-1.5 bg-gray-200 rounded w-2/3"></div>
 </div>
 </div>
-<p class="mt-3 text-[13px] text-gray-500 font-normal">第 1 页预览</p>
 </div>
-</section>
-<!-- SECTION 2: 水印内容 -->
-<section aria-labelledby="section-content-title">
-<h2 class="px-4 mb-1.5 text-[13px] font-normal text-gray-500" id="section-content-title">水印内容</h2>
-<div class="bg-white border border-gray-200 rounded-[12px] divide-y divide-gray-200 overflow-hidden">
-<!-- Row 1: Text field -->
-<div class="h-[44px] px-4 flex items-center justify-between gap-2">
-<input class="w-full bg-transparent border-0 p-0 text-[15px] text-gray-800 placeholder-gray-400 focus:ring-0" id="watermark-input" maxlength="20" placeholder="输入水印文字" type="text"/>
-<span class="text-[13px] text-gray-400 whitespace-nowrap shrink-0">最多20字</span>
-</div>
-<!-- Row 2: 字体 -->
-<button class="w-full h-[44px] px-4 flex items-center justify-between active:bg-gray-50 transition-colors" type="button">
-<span class="text-[15px] text-gray-800">字体</span>
-<div class="flex items-center gap-1 text-gray-500">
-<span class="text-[15px]">黑体</span>
-<span class="material-symbols-outlined text-[18px] text-gray-400" data-icon="chevron_right">chevron_right</span>
-</div>
-</button>
-<!-- Row 3: 字号 -->
-<button class="w-full h-[44px] px-4 flex items-center justify-between active:bg-gray-50 transition-colors" type="button">
-<span class="text-[15px] text-gray-800">字号</span>
-<div class="flex items-center gap-1 text-gray-500">
-<span class="text-[15px]">100号</span>
-<span class="material-symbols-outlined text-[18px] text-gray-400" data-icon="chevron_right">chevron_right</span>
-</div>
-</button>
-<!-- Row 4: 颜色 -->
-<div class="h-[44px] px-4 flex items-center justify-between">
-<span class="text-[15px] text-gray-800">颜色</span>
-<div class="flex items-center gap-2.5" id="color-swatches">
-<button aria-label="黑色" class="color-btn w-5 h-5 rounded-full bg-gray-900 transition-transform" data-color="text-gray-900" type="button"></button>
-<button aria-label="白色" class="color-btn w-5 h-5 rounded-full bg-white border border-gray-300 transition-transform" data-color="text-gray-300" type="button"></button>
-<button aria-label="绿色" class="color-btn w-5 h-5 rounded-full bg-green-500 transition-transform" data-color="text-green-500" type="button"></button>
-<button aria-label="红色" class="color-btn w-5 h-5 rounded-full bg-red-500 transition-transform" data-color="text-red-500" type="button"></button>
-<button aria-label="黄色" class="color-btn w-5 h-5 rounded-full bg-yellow-400 transition-transform" data-color="text-yellow-400" type="button"></button>
-<button aria-label="蓝色" class="color-btn w-5 h-5 rounded-full bg-primary ring-2 ring-primary ring-offset-2 transition-transform" data-color="text-primary" type="button"></button>
-<button aria-label="紫色" class="color-btn w-5 h-5 rounded-full bg-purple-500 transition-transform" data-color="text-purple-500" type="button"></button>
-</div>
-</div>
+<p class="mt-3 text-[13px] text-[#6B7280]">第 1 页预览</p>
 </div>
 </section>
-<!-- SECTION 3: 排列 -->
-<section aria-labelledby="section-layout-title">
-<h2 class="px-4 mb-1.5 text-[13px] font-normal text-gray-500" id="section-layout-title">排列</h2>
-<div class="bg-white border border-gray-200 rounded-[12px] divide-y divide-gray-200 overflow-hidden">
-<!-- Row 1: 透明度 -->
+<section>
+<h2 class="px-4 pb-1.5 text-[13px] font-normal text-[#6B7280]">水印内容</h2>
+<div class="bg-white rounded-[12px] border border-[#E5E7EB] divide-y divide-[#E5E7EB]">
 <div class="h-[44px] px-4 flex items-center justify-between gap-3">
-<span class="text-[15px] text-gray-800 shrink-0">透明度</span>
-<div class="flex items-center gap-3 flex-1 justify-end max-w-[210px]">
-<span class="text-[15px] text-gray-500 tabular-nums w-10 text-right" id="opacity-value">60%</span>
-<input class="ios-slider w-32 bg-gray-200" id="opacity-slider" max="100" min="10" style="background: linear-gradient(to right, #2563EB 0%, #2563EB 55.5%, #E5E7EB 55.5%, #E5E7EB 100%);" type="range" value="60"/>
+<input class="w-full bg-transparent border-0 p-0 text-[15px] text-[#1F2937] placeholder-[#9CA3AF] focus:ring-0" id="watermark-input" maxlength="20" placeholder="输入水印文字" type="text"/>
+<span class="text-[13px] text-[#9CA3AF] whitespace-nowrap shrink-0">最多20字</span>
 </div>
+<button class="w-full h-[44px] px-4 flex items-center justify-between active:bg-gray-50 transition-colors" type="button">
+<span class="text-[15px] text-[#1F2937]">字体</span>
+<div class="flex items-center gap-1 text-[#6B7280]">
+<span class="text-[15px]">黑体</span>
+<span class="material-symbols-outlined text-[20px] text-[#9CA3AF] font-light">chevron_right</span>
 </div>
-<!-- Row 2: 旋转角度 -->
-<div class="h-[44px] px-4 flex items-center justify-between">
-<span class="text-[15px] text-gray-800">旋转角度</span>
-<div class="bg-gray-100 p-0.5 rounded-lg flex items-center" id="angle-control">
-<button class="angle-btn px-3 py-1 text-[13px] font-medium rounded-[6px] bg-white text-gray-800 shadow-sm transition-all" data-angle="-45" type="button">-45°</button>
-<button class="angle-btn px-3 py-1 text-[13px] font-medium rounded-[6px] text-gray-500 transition-all" data-angle="0" type="button">0°</button>
-<button class="angle-btn px-3 py-1 text-[13px] font-medium rounded-[6px] text-gray-500 transition-all" data-angle="45" type="button">45°</button>
+</button>
+<button class="w-full h-[44px] px-4 flex items-center justify-between active:bg-gray-50 transition-colors" type="button">
+<span class="text-[15px] text-[#1F2937]">字号</span>
+<div class="flex items-center gap-1 text-[#6B7280]">
+<span class="text-[15px]">100号</span>
+<span class="material-symbols-outlined text-[20px] text-[#9CA3AF] font-light">chevron_right</span>
 </div>
+</button>
+<div class="h-[48px] px-4 flex items-center justify-between">
+<span class="text-[15px] text-[#1F2937]">颜色</span>
+<div class="flex items-center gap-2.5" id="color-swatches">
+<button aria-label="黑" class="w-6 h-6 rounded-full bg-[#1F2937] border border-gray-200 transition-transform active:scale-90" data-color="#1F2937" type="button"></button>
+<button aria-label="白" class="w-6 h-6 rounded-full bg-white border border-[#E5E7EB] transition-transform active:scale-90" data-color="#FFFFFF" type="button"></button>
+<button aria-label="绿" class="w-6 h-6 rounded-full bg-[#10B981] transition-transform active:scale-90" data-color="#10B981" type="button"></button>
+<button aria-label="红" class="w-6 h-6 rounded-full bg-[#EF4444] transition-transform active:scale-90" data-color="#EF4444" type="button"></button>
+<button aria-label="黄" class="w-6 h-6 rounded-full bg-[#F59E0B] transition-transform active:scale-90" data-color="#F59E0B" type="button"></button>
+<button aria-label="蓝" class="w-6 h-6 rounded-full bg-primary ring-2 ring-primary ring-offset-2 transition-transform active:scale-90" data-color="#2563EB" type="button"></button>
+<button aria-label="紫" class="w-6 h-6 rounded-full bg-[#8B5CF6] transition-transform active:scale-90" data-color="#8B5CF6" type="button"></button>
 </div>
-<!-- Row 3: 排列方式 -->
-<div class="h-[44px] px-4 flex items-center justify-between">
-<span class="text-[15px] text-gray-800">排列方式</span>
-<div class="bg-gray-100 p-0.5 rounded-lg flex items-center" id="arrangement-control">
-<button class="mode-btn px-3.5 py-1 text-[13px] font-medium rounded-[6px] text-gray-500 transition-all" data-mode="single" type="button">单排</button>
-<button class="mode-btn px-3.5 py-1 text-[13px] font-medium rounded-[6px] bg-white text-gray-800 shadow-sm transition-all" data-mode="multi" type="button">多排</button>
-</div>
-</div>
-<!-- Row 4: 横向间距 -->
-<div class="h-[44px] px-4 flex items-center justify-between">
-<span class="text-[15px] text-gray-800">横向间距</span>
-<span class="text-[15px] text-gray-500 tabular-nums">200 pt</span>
-</div>
-<!-- Row 5: 纵向间距 -->
-<div class="h-[44px] px-4 flex items-center justify-between">
-<span class="text-[15px] text-gray-800">纵向间距</span>
-<span class="text-[15px] text-gray-500 tabular-nums">200 pt</span>
 </div>
 </div>
 </section>
-<!-- SECTION 4: 页面范围 -->
-<section aria-labelledby="section-range-title">
-<h2 class="px-4 mb-1.5 text-[13px] font-normal text-gray-500" id="section-range-title">页面范围</h2>
-<div class="bg-white border border-gray-200 rounded-[12px] divide-y divide-gray-200 overflow-hidden">
-<!-- Row 1: 起始页 -->
-<div class="h-[44px] px-4 flex items-center justify-between">
-<span class="text-[15px] text-gray-800">起始页</span>
-<span class="text-[15px] text-gray-500 tabular-nums">1</span>
+<section>
+<h2 class="px-4 pb-1.5 text-[13px] font-normal text-[#6B7280]">排列</h2>
+<div class="bg-white rounded-[12px] border border-[#E5E7EB] divide-y divide-[#E5E7EB]">
+<div class="h-[44px] px-4 flex items-center justify-between gap-3">
+<span class="text-[15px] text-[#1F2937]">透明度</span>
+<div class="flex items-center gap-3 w-[56%]">
+<span class="text-[14px] text-[#6B7280] w-9 text-right tabular-nums" id="opacity-value">60%</span>
+<input class="ios-slider w-full bg-[#E5E7EB]" id="opacity-slider" max="100" min="10" style="background: linear-gradient(to right, #2563EB 0%, #2563EB 55.5%, #E5E7EB 55.5%, #E5E7EB 100%);" type="range" value="60"/>
 </div>
-<!-- Row 2: 结束页 -->
+</div>
 <div class="h-[44px] px-4 flex items-center justify-between">
-<span class="text-[15px] text-gray-800">结束页</span>
-<span class="text-[15px] text-gray-500 tabular-nums">12</span>
+<span class="text-[15px] text-[#1F2937]">旋转角度</span>
+<div class="bg-[#F3F4F6] p-0.5 rounded-[8px] flex items-center" id="angle-control">
+<button class="px-3 py-1 text-[13px] font-medium rounded-[6px] bg-white text-[#1F2937] shadow-sm transition-all" data-angle="-45" type="button">-45°</button>
+<button class="px-3 py-1 text-[13px] font-medium rounded-[6px] text-[#6B7280] transition-all" data-angle="0" type="button">0°</button>
+<button class="px-3 py-1 text-[13px] font-medium rounded-[6px] text-[#6B7280] transition-all" data-angle="45" type="button">45°</button>
+</div>
+</div>
+<div class="h-[44px] px-4 flex items-center justify-between">
+<span class="text-[15px] text-[#1F2937]">排列方式</span>
+<div class="bg-[#F3F4F6] p-0.5 rounded-[8px] flex items-center" id="layout-control">
+<button class="px-3.5 py-1 text-[13px] font-medium rounded-[6px] text-[#6B7280] transition-all" data-layout="single" type="button">单排</button>
+<button class="px-3.5 py-1 text-[13px] font-medium rounded-[6px] bg-white text-[#1F2937] shadow-sm transition-all" data-layout="multi" type="button">多排</button>
+</div>
+</div>
+<div class="h-[44px] px-4 flex items-center justify-between">
+<span class="text-[15px] text-[#1F2937]">横向间距</span>
+<div class="flex items-center gap-1">
+<input class="w-16 text-right bg-transparent border-0 p-0 text-[15px] text-[#6B7280] focus:ring-0 tabular-nums" type="number" value="200"/>
+<span class="text-[15px] text-[#6B7280]">pt</span>
+</div>
+</div>
+<div class="h-[44px] px-4 flex items-center justify-between">
+<span class="text-[15px] text-[#1F2937]">纵向间距</span>
+<div class="flex items-center gap-1">
+<input class="w-16 text-right bg-transparent border-0 p-0 text-[15px] text-[#6B7280] focus:ring-0 tabular-nums" type="number" value="200"/>
+<span class="text-[15px] text-[#6B7280]">pt</span>
+</div>
 </div>
 </div>
 </section>
-<!-- Bottom Prominent Action Button -->
+<section>
+<h2 class="px-4 pb-1.5 text-[13px] font-normal text-[#6B7280]">页面范围</h2>
+<div class="bg-white rounded-[12px] border border-[#E5E7EB] divide-y divide-[#E5E7EB]">
+<div class="h-[44px] px-4 flex items-center justify-between">
+<span class="text-[15px] text-[#1F2937]">起始页</span>
+<input class="w-16 text-right bg-transparent border-0 p-0 text-[15px] text-[#6B7280] focus:ring-0 tabular-nums" min="1" type="number" value="1"/>
+</div>
+<div class="h-[44px] px-4 flex items-center justify-between">
+<span class="text-[15px] text-[#1F2937]">结束页</span>
+<input class="w-16 text-right bg-transparent border-0 p-0 text-[15px] text-[#6B7280] focus:ring-0 tabular-nums" min="1" type="number" value="12"/>
+</div>
+</div>
+</section>
 <div class="pt-2 pb-4">
-<button class="w-full h-[50px] bg-primary text-white text-[16px] font-bold rounded-[12px] active:opacity-80 transition-opacity duration-150" id="confirm-btn" type="button">
+<button class="w-full h-[50px] bg-primary text-white text-[16px] font-semibold rounded-[12px] active:opacity-85 transition-opacity" type="button">
           确认添加水印
         </button>
 </div>
@@ -206,22 +216,30 @@
     const watermarkLayer = document.getElementById('watermark-layer');
     const opacitySlider = document.getElementById('opacity-slider');
     const opacityValue = document.getElementById('opacity-value');
-    const colorButtons = document.querySelectorAll('.color-btn');
-    const angleButtons = document.querySelectorAll('.angle-btn');
-    const modeButtons = document.querySelectorAll('.mode-btn');
-    const confirmBtn = document.getElementById('confirm-btn');
+    const swatches = document.querySelectorAll('#color-swatches button');
+    const angleButtons = document.querySelectorAll('#angle-control button');
+    const layoutButtons = document.querySelectorAll('#layout-control button');
 
-    let currentColorClass = 'text-primary';
+    let currentColor = '#2563EB';
+    let currentAngle = -45;
+    let currentLayout = 'multi';
 
-    // Update watermark text live
-    watermarkInput.addEventListener('input', (e) => {
-      const val = e.target.value.trim() || '内部机密文件';
-      document.querySelectorAll('.wm-text').forEach(el => {
-        el.textContent = val;
-      });
-    });
+    function renderWatermark() {
+      const text = watermarkInput.value.trim() || '仅供内部参考';
+      const count = currentLayout === 'single' ? 1 : 12;
+      watermarkLayer.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const span = document.createElement('span');
+        span.className = 'text-[13px] font-medium whitespace-nowrap';
+        span.style.color = currentColor;
+        span.textContent = text;
+        watermarkLayer.appendChild(span);
+      }
+      watermarkLayer.style.transform = `rotate(${currentAngle}deg)`;
+    }
 
-    // Update opacity slider
+    watermarkInput.addEventListener('input', renderWatermark);
+
     opacitySlider.addEventListener('input', (e) => {
       const val = e.target.value;
       opacityValue.textContent = `${val}%`;
@@ -230,60 +248,39 @@
       e.target.style.background = `linear-gradient(to right, #2563EB 0%, #2563EB ${pct}%, #E5E7EB ${pct}%, #E5E7EB 100%)`;
     });
 
-    // Color swatches
-    colorButtons.forEach(btn => {
+    swatches.forEach(btn => {
       btn.addEventListener('click', () => {
-        colorButtons.forEach(b => b.classList.remove('ring-2', 'ring-primary', 'ring-offset-2'));
+        swatches.forEach(s => s.classList.remove('ring-2', 'ring-primary', 'ring-offset-2'));
         btn.classList.add('ring-2', 'ring-primary', 'ring-offset-2');
-        const newColor = btn.dataset.color;
-        document.querySelectorAll('.wm-text').forEach(el => {
-          el.classList.remove(currentColorClass);
-          el.classList.add(newColor);
-        });
-        currentColorClass = newColor;
+        currentColor = btn.dataset.color;
+        renderWatermark();
       });
     });
 
-    // Rotation angle segmented control
     angleButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         angleButtons.forEach(b => {
-          b.classList.remove('bg-white', 'text-gray-800', 'shadow-sm');
-          b.classList.add('text-gray-500');
+          b.classList.remove('bg-white', 'text-[#1F2937]', 'shadow-sm');
+          b.classList.add('text-[#6B7280]');
         });
-        btn.classList.add('bg-white', 'text-gray-800', 'shadow-sm');
-        btn.classList.remove('text-gray-500');
-        watermarkLayer.style.transform = `rotate(${btn.dataset.angle}deg)`;
+        btn.classList.add('bg-white', 'text-[#1F2937]', 'shadow-sm');
+        btn.classList.remove('text-[#6B7280]');
+        currentAngle = Number(btn.dataset.angle);
+        renderWatermark();
       });
     });
 
-    // Arrangement mode segmented control
-    modeButtons.forEach(btn => {
+    layoutButtons.forEach(btn => {
       btn.addEventListener('click', () => {
-        modeButtons.forEach(b => {
-          b.classList.remove('bg-white', 'text-gray-800', 'shadow-sm');
-          b.classList.add('text-gray-500');
+        layoutButtons.forEach(b => {
+          b.classList.remove('bg-white', 'text-[#1F2937]', 'shadow-sm');
+          b.classList.add('text-[#6B7280]');
         });
-        btn.classList.add('bg-white', 'text-gray-800', 'shadow-sm');
-        btn.classList.remove('text-gray-500');
-
-        const spans = watermarkLayer.querySelectorAll('.wm-text');
-        if (btn.dataset.mode === 'single') {
-          spans[0].classList.add('hidden');
-          spans[2].classList.add('hidden');
-        } else {
-          spans.forEach(s => s.classList.remove('hidden'));
-        }
+        btn.classList.add('bg-white', 'text-[#1F2937]', 'shadow-sm');
+        btn.classList.remove('text-[#6B7280]');
+        currentLayout = btn.dataset.layout;
+        renderWatermark();
       });
-    });
-
-    // Subtle feedback on confirm
-    confirmBtn.addEventListener('click', () => {
-      const original = confirmBtn.textContent;
-      confirmBtn.textContent = '已添加水印';
-      setTimeout(() => {
-        confirmBtn.textContent = original;
-      }, 1500);
     });
   </script>
 </body></html>

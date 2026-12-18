@@ -1,9 +1,9 @@
-# 办公常用工具 · iOS 版 —— UI 设计规格
+# 办公常用工具 · iOS 版 —— UI 设计规格（v2）
 
 > Stitch 项目：`办公常用工具 iOS 版`（projectId `16201920599506923031`）
 > Design System：`assets/700295776064751481`（displayName「办公常用工具 iOS」）
 > 设计源：`design/html/*.html`（Stitch 导出的权威实现参考）、`design/screens/*.png`（截图）
-> 本文档由 Stitch 产出 + Mac 版功能规格比对整理而成，是 SwiftUI 实现的唯一依据。
+> v2 变更：2026-12-18，按用户反馈重做产品逻辑（见文末「v1 → v2 变更记录」）。
 
 ---
 
@@ -13,7 +13,7 @@
 
 | 项 | 值 |
 |---|---|
-| colorMode | LIGHT（浅色） |
+| colorMode | **LIGHT（只做浅色，深色模式本期不做）** |
 | roundness | ROUND_TWELVE（12pt 圆角） |
 | primary | `#2563EB` |
 | secondary | `#6B7280` |
@@ -25,16 +25,16 @@
 
 | 用途 | 色值 | 出处 |
 |---|---|---|
-| 页面背景 | `#F6F6F8` | `bg-background-light` |
+| 页面背景 | `#F6F6F8` / `#F8FAFC` | `bg-background-light` |
 | 卡片 / 列表底 | `#FFFFFF` | `bg-white` |
 | 主文字 | `#1F2937` / `gray-900` | 标题、按钮文字 |
 | 次文字 | `#6B7280` / `gray-500` | 描述、辅助信息 |
 | 弱文字 | `#9CA3AF` / `gray-400` | 页脚、占位符 |
-| 边框 | `#E5E7EB` / `gray-200` | 1px 卡片描边 |
+| 边框 | `#E5E7EB` / `gray-200` | 1px 卡片描边、列表分隔线 |
 | 主色 | `#2563EB` | 图标、主按钮、链接文字 |
 | 主色 10% 透明底 | `#EFF6FF` | 44×44 图标方块底色 |
 | 成功 | `#10B981` | 完成对勾 |
-| 深色模式 | **不做**，仅浅色 | Stitch 主题 colorMode=LIGHT |
+| 浅灰底 | `#F3F4F6` / `gray-100` | 搜索框、分段控件未选中态 |
 
 ### 1.3 尺寸与排版
 
@@ -45,34 +45,45 @@
 | 副标题 | 14pt / line-height 20pt / `#6B7280` |
 | 卡片标题 | 17pt / line-height 22pt / semibold / `#1F2937` |
 | 卡片描述 | 13pt / line-height 18pt / `#6B7280` |
-| 图标方块 | 44×44pt，圆角 10pt，主色 10% 底，主色描边图标 22pt / stroke-width 1.5 |
+| 图标方块 | 44×44pt（历史列表 40×40），圆角 10pt，主色 10% 底，主色描边图标 22pt / stroke-width 1.5 |
 | 卡片内边距 | 16pt（`p-4`），卡片间距 12pt（`gap-3`） |
 | 卡片圆角 | 12pt（`rounded-xl`） |
-| 列表行高 | 44pt+，水平内边距 16pt |
+| 列表行高 | 44pt+（历史列表 66pt），水平内边距 16pt |
 | 主按钮 | 高 50pt，圆角 12pt，`#2563EB` 底白字 |
+| 次级按钮 | 高 50pt，圆角 12pt，白底 + 1px `#E5E7EB` 边 + `#1F2937` 字 |
+| 行内按钮 | 高 44pt，圆角 10pt |
 | 页脚 | 12pt / line-height 16pt / `#9CA3AF` / 居中 |
 | 正文 | PingFang SC（中文），fallback 到 Inter → -apple-system |
 
 ### 1.4 交互
 
 - 卡片按下：`active:opacity-70`，transition 150ms
-- 无深色模式
-- 无渐变
-- 主按钮 hover/active 行为在 SwiftUI 侧用 `scale`/`opacity` 近似
+- 无渐变、无重阴影
+- Toggle：iOS 标准开关（51×31pt，滑块 27pt，`#2563EB` 开 / `#D1D5DB` 关）
 
 ---
 
-## 二、页面清单
+## 二、页面清单（9 屏）
 
-| # | 屏幕 | Stitch label | 源文件 |
+| # | 屏幕 | Stitch canvas label | 源文件 |
 |---|---|---|---|
-| 1 | 首页 | 办公常用工具 - 首页 | `design/html/01-home.html` |
-| 2 | PDF 加水印 | PDF 加水印 - 办公常用工具 | `design/html/02-pdf-watermark.html` |
-| 3 | PDF 转图片 PDF | PDF 转图片 PDF - 办公常用工具 | `design/html/07-pdf-to-image.html` |
-| 4 | PDF 压缩 | PDF 压缩 - 办公常用工具 | `design/html/06-pdf-compress.html` |
-| 5 | 视频转音频 | 视频转音频 - 办公常用工具 | `design/html/03-video-to-audio.html` |
-| 6 | 音视频文案提取（设置态） | 音视频文案提取 - 办公常用工具 | `design/html/04-audio-to-text.html` |
-| 7 | 音视频文案提取（结果态） | 音视频文案提取 - 完成结果 | `design/html/05-transcript-result.html` |
+| 1 | 首页 | 01 首页 | `design/html/01-home.html` |
+| 2 | PDF 加水印 | 02 PDF 加水印 | `design/html/02-pdf-watermark.html` |
+| 3 | PDF 转图片 PDF | 03 PDF 转图片 PDF | `design/html/03-pdf-to-image.html` |
+| 4 | PDF 压缩 | 04 PDF 压缩 | `design/html/04-pdf-compress.html` |
+| 5 | 视频转音频 | 05 视频转音频 | `design/html/05-video-to-audio.html` |
+| 6 | 音视频文案提取（设置态） | 06 音视频文案提取 | `design/html/06-audio-to-text.html` |
+| 7 | 音视频文案提取（结果态） | 07 文案提取结果 | `design/html/07-transcript-result.html` |
+| 8 | 历史文案列表 | 08 历史文案 | `design/html/08-history-list.html` |
+| 9 | 设置 | 09 设置 | `design/html/09-settings.html` |
+
+### 导航规则
+
+- 首页 → 5 个工具页（点卡片进入）
+- 工具页右上「更多」→ **统一打开「设置」页**（第 9 屏）
+- 工具页左上 chevron → 返回首页
+- 文案提取页 / 结果页的「历史」按钮 → 历史文案列表（第 8 屏）
+- 历史文案列表左上 chevron → 返回来处；条目 → 文稿详情（复用第 7 屏结构，只读态）
 
 ---
 
@@ -81,7 +92,7 @@
 ### 3.1 首页（01-home）
 
 ```
-Status Bar (9:41 / signal / wifi / battery)
+Status Bar
 ┌─────────────────────────────────┐
 │ 办公常用工具                      │  ← 32pt bold
 │ 本地运行，无需上传，保护隐私        │  ← 14pt gray
@@ -101,31 +112,31 @@ Status Bar (9:41 / signal / wifi / battery)
 └─────────────────────────────────┘
 ```
 
-图标（22pt 描边 SVG，来自 Mac 版 `app/index.html` 原图标）：
+图标（22pt 描边 SVG，取自 Mac 版 `app/index.html` 原图标）：
 
-| 工具 | SVG path |
+| 工具 | SVG |
 |---|---|
-| PDF 加水印 | 文档 + 折角 + 两条横线 `M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z` + `polyline 14 2 14 8 20 8` + 两条 line |
+| PDF 加水印 | `M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z` + `polyline 14 2 14 8 20 8` + 两条 line |
 | PDF 转图片 PDF | `rect x=3 y=4 w=18 h=16 rx=2` + `circle 8.5,9.5 r=1.5` + 山峰 path |
 | PDF 压缩 | `M12 3v11` + 箭头 polyline + 托盘 path + `line 8,16 16,16` |
-| 视频转音频 | `M9 17V5l11-2v12` + 两个 circle 6.5,17.5 r=2.5 / 17.5,15.5 r=2.5 |
+| 视频转音频 | `M9 17V5l11-2v12` + circle 6.5,17.5 r=2.5 + circle 17.5,15.5 r=2.5 |
 | 音视频文案提取 | `rect x=9 y=3 w=6 h=11 rx=3` + `M5 11a7 7 0 0 0 14 0` + 底座 line |
 
 ### 3.2 PDF 加水印（02-pdf-watermark）
 
-NavigationStack：返回 chevron + 标题「PDF 加水印」+ 右侧文字按钮「更多」。
+NavigationStack：chevron + 标题「PDF 加水印」+ 右侧文字按钮「更多」。
 
 **Section 1 — 预览卡片**（白卡，居中）
-- A4 比例白色页面缩略图，页面上斜向平铺水印文字「内部机密文件」（灰字，-45°）
+- A4 比例白色页面缩略图（约 180pt 宽），页面上斜向平铺水印文字「仅供内部参考」（灰字，-45°）
 - 图下 13pt gray：`第 1 页预览`
 
 **Section 2 — 水印内容**
 | 行 | 控件 | 值 |
 |---|---|---|
-| 水印文字 | TextField | placeholder「输入水印文字」，右侧灰色辅助字「最多20字」 |
-| 字体 | NavigationLink | 「黑体」+ chevron（可选：黑体/宋体/微软雅黑/楷体/仿宋） |
-| 字号 | NavigationLink | 「100号」+ chevron（可选：10/20/50/100/150/200/300/500号） |
-| 颜色 | 7 个圆形色块 | 黑 白 绿 红 黄 蓝 紫，选中项带蓝环 |
+| 水印文字 | TextField | placeholder「输入水印文字」+ 右侧灰字「最多20字」 |
+| 字体 | NavigationLink | 「黑体」+ chevron（黑体/宋体/微软雅黑/楷体/仿宋） |
+| 字号 | NavigationLink | 「100号」+ chevron（10/20/50/100/150/200/300/500号） |
+| 颜色 | 7 个圆形色块 | 黑 白 绿 红 黄 蓝 紫，选中带蓝环 |
 
 **Section 3 — 排列**
 | 行 | 控件 | 值 |
@@ -136,24 +147,27 @@ NavigationStack：返回 chevron + 标题「PDF 加水印」+ 右侧文字按钮
 | 横向间距 | 数值行 | `200 pt`（50–1000） |
 | 纵向间距 | 数值行 | `200 pt`（50–1000） |
 
-**Section 4 — 页面范围**（Mac 版有，iOS 版待定：起始页 / 结束页）
+**Section 4 — 页面范围**（v2 新增）
+| 行 | 值 |
+|---|---|
+| 起始页 | `1` |
+| 结束页 | `12` |
 
 **底部** — 全宽主按钮「确认添加水印」
 
-### 3.3 PDF 转图片 PDF（07-pdf-to-image）
+### 3.3 PDF 转图片 PDF（03）
 
-NavigationStack：返回 chevron + 标题「PDF 转图片 PDF」。
+NavigationStack：chevron + 标题「PDF 转图片 PDF」。
 
 1. 预览卡片：第一页渲染图（约 240pt 宽），下方 12pt muted `第 1 页 · 共 24 页`
-2. 全宽主按钮「开始转换」（带 autorenew 环形箭头图标）
+2. 全宽主按钮「开始转换」（autorenew 环形箭头图标）
 3. 提示行 12pt muted（info 图标）：`每一页都会转成图片，文件大小可能变大。`
 
-> Mac 版**没有**页码范围/缩放/格式控件（硬编码全量转换、scale 1、PNG），
-> 所以 Stitch 里那个隐藏的「选择输出分辨率 (300 DPI)」菜单已被我删掉 —— 保持与 Mac 版一致。
+> Mac 版**没有**页码范围/缩放/格式控件（硬编码全量转换、scale 1、PNG），保持一致。
 
-### 3.4 PDF 压缩（06-pdf-compress）
+### 3.4 PDF 压缩（04）
 
-NavigationStack：返回 chevron + 标题「PDF 压缩」。
+NavigationStack：chevron + 标题「PDF 压缩」。
 
 **Section 1 — 原文件信息**（白卡）
 | 标签 | 示例值 |
@@ -163,21 +177,21 @@ NavigationStack：返回 chevron + 标题「PDF 压缩」。
 | 原大小 | 8421.6 KB |
 
 **Section 2 — 目标大小**
-- 行「目标文件大小 (KB)」+ 右侧数值输入 1024 + 上下 stepper 箭头
+- 行「目标文件大小 (KB)」+ 右侧数值 1024 + 上下 stepper 箭头
 
 **Section 3 — 提示**
 - 12pt muted（info 图标）：`压缩会在本机完成，可能需要几秒到几十秒。`
 
 **底部** — 全宽主按钮「开始压缩」
 
-### 3.5 视频转音频（03-video-to-audio）
+### 3.5 视频转音频（05）
 
-NavigationStack：返回 chevron + 标题「视频转音频」。
+NavigationStack：chevron + 标题「视频转音频」+ 右侧「更多」。
 
 **Section 1 — 已选文件卡片**
-- 文件名 17pt semibold：`产品发布会回放.mp4`
-- 元信息 13pt gray：`42:18 · 186.4 MB`
-- 路径 12pt muted（两行）：`/Users/wgc/Movies/2026/产品发布会回放.mp4`
+- 首行：文件名 17pt semibold `产品发布会回放.mp4`，最右小灰字按钮「移除」
+- 次行：13pt gray `42:18 · 186.4 MB`
+- 三行：12pt muted 路径（两行）`/Users/wgc/Movies/2026/产品发布会回放.mp4`
 
 **Section 2 — 音质**（两栏并排可点卡片）
 | 卡片 | 标题 | 副文案 | 状态 |
@@ -189,126 +203,297 @@ NavigationStack：返回 chevron + 标题「视频转音频」。
 | 行 | 值 |
 |---|---|
 | 预计输出体积 | 约 20.2 MB |
-| 输出目录 | 与源文件同目录（默认） + 蓝色文字按钮「选择目录」 |
+| 输出位置 | 应用内文件 |
+| 下方 12pt muted 说明 | 转换完成后可以导出到「文件」App 或分享给其他 App。 |
 
-**Section 4 — 按钮行**
-- 左：次级「移除」（白底灰边）
-- 右：主级「开始转换」（实心蓝）
+**底部两个全宽按钮（间距 12pt）**
+- 主级「开始转换」（实心蓝，高 50pt）
+- 次级「导出到文件」（白底灰边，高 50pt）
 
-### 3.6 音视频文案提取 · 设置态（04-audio-to-text）
+> **v2 改动**：Mac 版的「输出目录 / 选择目录」在 iOS 沙盒里没有意义，改为「输出位置：应用内文件」+ 导出按钮。
 
-NavigationStack：返回 chevron + 标题「音视频文案提取」。
+### 3.6 音视频文案提取 · 设置态（06）
+
+NavigationStack：chevron + 标题「音视频文案提取」+ 右侧「更多」。
 
 **Section 1 — 模型状态卡片**
 - 绿色对勾圆 + 17pt 粗体 `本地识别模型已就绪`
 - 13pt gray 两行：`全程离线识别，文件不出本机。`
-- 12pt muted：`模型存放在 ~/Library/Application Support/办公常用工具/models`
-- （未就绪 / 下载中 / 缺失列表 三态见 Mac 版规格，iOS 沿用同文案）
+- 12pt muted：`模型存放在 应用内 /models`
 
 **Section 2 — 术语表**
 - 头部行：disclosure chevron + `术语表（2）` + 右侧蓝色文字按钮「添加」
 - 展开：输入框 placeholder「例如：张伟」+ 蓝色「添加」按钮
-- 词条行（15pt）+ 右侧灰色「移除」：
-  - 张伟
-  - 李娜
+- 词条行（15pt）+ 右侧灰色「移除」：张伟、李娜
 
 **Section 3 — 已选文件卡片**
-- 文件名 17pt semibold：`客户访谈录音.m4a`
-- 元信息 13pt gray：`28:04 · 预计耗时 2~3 分钟`
-- 路径 12pt muted（两行）：`/Users/wgc/Documents/访谈/客户访谈录音.m4a`
+- 首行：文件名 17pt semibold `客户访谈录音.m4a`，最右小灰字按钮「移除」
+- 次行：13pt gray `28:04 · 预计耗时 2~3 分钟`
+- 三行：12pt muted 路径（两行）
 
-**Section 4 — 输出信息**
-- 行「输出目录」+ 灰色值「与源文件同目录（默认）」+ 蓝色文字按钮「选择目录」
+**Section 4 — 结果存储说明卡片**（v2 新增）
+- 小灰色 info 图标 + 13pt gray 两行：
+  `识别结果会保存在本 App 的历史记录里，不需要选择保存目录。`
 
-**Section 5 — 按钮行**
-- 左：次级「移除」
-- 右：主级「开始提取」
+**底部两个全宽按钮（间距 12pt）**
+- 主级「开始提取」（实心蓝，高 50pt）
+- 次级「历史」（白底灰边，高 50pt）
 
-### 3.7 音视频文案提取 · 结果态（05-transcript-result）
+> **v2 改动**：去掉「输出目录 / 选择目录」，改为存储说明卡片 + 「历史」按钮。
 
-**Section 1 — 完成卡片**（白卡，居中）
-- 64pt 绿色对勾圆（`#D1FAE5` 底 + `#10B981` 对勾）
+### 3.7 音视频文案提取 · 结果态（07）
+
+**Card 1 — 完成卡片**（白卡，居中）
+- 56pt 绿色对勾圆（`#D1FAE5` 底 + `#10B981` 对勾）
 - 17pt 粗体 `提取完成`
-- 13pt gray：`输出文件：/Users/wgc/Documents/访谈/客户访谈录音.txt`
-- 两个小按钮行：`保存到文件`（download 图标）、`在文件中查看`（folder_open 图标）
+- 13pt gray 居中：`已生成文稿草稿，保存后可随时在历史里查看`
+- 两个按钮并排：
+  - 主级「保存」（实心蓝，圆角 10pt，高 44pt）
+  - 次级「分享」（白底灰边，圆角 10pt，高 44pt）
 
-**Section 2 — 文稿卡片**
+**Card 2 — 文稿卡片**
 - 顶部 12pt muted：`文稿预览：点一下高亮的词可以替换成术语表里的写法。`
 - 正文 15pt / line-height 1.9 / `#1F2937`；**疑似错词高亮**用 `#EFF6FF` 底 + `#2563EB` 字 + 3px 圆角
-  - 示例正文：`今天我们请到了章伟来分享他的经验。他在这次项目中负责了整个后端的架构设计，包括数据库设计、接口联调，还有后面的性能优化工作。整个团队大概花了三个月的时间把这套系统从零搭起来。上线以后日活从两千涨到了八千，这个结果还是超出预期的。`
+  - 正文：`今天我们请到了章伟来分享他的经验。他在这次项目中负责了整个后端的架构设计，包括数据库设计、接口联调，还有后面的性能优化工作。整个团队大概花了三个月的时间把这套系统从零搭起来。上线以后日活从两千涨到了八千，这个结果还是超出预期的。`
   - 高亮词：`章伟`、`后端`、`日活`
-- 卡片底部按钮行：`保存修改到文件`（save 图标，主蓝）、`重新识别`（refresh 图标，灰边）
+- 卡片底部两个并排按钮：
+  - 主级「保存修改」（实心蓝，高 44pt）
+  - 次级「重新识别」（白底灰边，高 44pt）
+- 再下面一个全宽按钮（clock 图标 + 「历史」）
+
+> **v2 改动**：原来「保存到文件 / 在文件中查看」改成 **「保存」（存进本地表）+「分享」（导出/分享）**；
+> 底部增加「历史」按钮。
+
+### 3.8 历史文案列表（08，v2 新增）
+
+NavigationStack：chevron + 标题「历史文案」+ 右侧「更多」。
+
+1. **搜索框**：`#F3F4F6` 底、圆角 10pt、左侧 search 图标、placeholder「搜索文稿」
+2. **文稿列表**：每行（高 66pt，16pt 水平内边距，行间 1px `#E5E7EB` 分隔线）
+   - 左：40×40 图标方块，圆角 10pt，`#EFF6FF` 底，蓝色 document-with-text 图标
+   - 中：16pt semibold 标题 + 13pt gray 副行
+   - 右：13pt muted 时间 + chevron
+
+   | 标题 | 副行 | 时间 |
+   |---|---|---|
+   | 客户访谈录音 | 28:04 · 12 条 | 今天 14:32 |
+   | 产品发布会回放 | 42:18 · 18 条 | 昨天 20:05 |
+   | 周会纪要 | 15:47 · 7 条 | 12月15日 |
+   | 课程录像 | 1:02:33 · 24 条 | 12月12日 |
+
+3. 列表下居中 13pt muted：`共 4 条记录`
+4. 底部全宽白底灰边按钮（高 50pt）：`清空历史记录`
+
+> 空态：列表为空时显示 `暂无历史记录`（Stitch HTML 里已实现）。
+
+### 3.9 设置（09，v2 新增）
+
+NavigationStack：chevron + 标题「设置」，**无右侧按钮**。
+
+分组列表（白卡、圆角 12pt、行高 44pt、16pt 内边距）：
+
+**组 1「通用」**
+| 行 | 控件 | 值 |
+|---|---|---|
+| 数字规范化 | Toggle（**开**） | 下方 12pt muted 说明：`一千二百 → 1200，百分之三十 → 30%` |
+| 默认音质 | NavigationLink | 值 `标准` + chevron |
+
+**组 2「识别模型」**
+| 行 | 值 |
+|---|---|
+| 模型状态 | 绿色 check_circle + `已就绪` |
+| 模型占用空间 | `241.9 MB` |
+| 重新下载模型 | 蓝色文字按钮 `下载` |
+
+**组 3「术语表」**
+| 行 | 值 |
+|---|---|
+| 术语条数 | `2 条` + chevron |
+| 术语表管理 | `查看与编辑` + chevron |
+
+**组 4「关于」**
+| 行 | 值 |
+|---|---|
+| 版本 | `1.0.0` |
+| 隐私说明 | `所有处理均在本机完成` + chevron |
+
+> 这四项对应 Mac 版**只有 settings.json、没有 UI** 的设置项（`normalizeNumbers` / `quality` / `terms` / 模型）。
+> iOS 上必须有落点，所以「更多」统一打开设置页。
 
 ---
 
-## 四、与 Mac 版的功能对照（移植检查表）
+## 四、产品逻辑（v2 重点）
 
-> Mac 版来源：[WorkToolsMac](../WorkToolsMac/)，本文档编写时已逐条比对。
+### 4.1 「更多」的统一语义
 
-### 4.1 PDF 加水印
+全 App 所有右上角「更多」= 打开**设置页**。不再有「每页不同选项」的浮层。
 
-| Mac 版控件 | 默认 | iOS 版对应 | 状态 |
+### 4.2 文案提取的存储模型（v2 核心改动）
+
+Mac 版是「**结果直接写 txt 文件到源文件同目录**」。iOS 版改成：
+
+```
+识别完成 → 结果暂存在内存（草稿）
+        → 用户点【保存】 → 写入本地表（历史记录）
+        → 可在【历史】列表里随时回看
+        → 可通过【分享】导出成 txt / 存到「文件」App
+```
+
+**本地表结构**（SwiftData / SQLite，建议 SQLite 或 SwiftData）：
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | UUID | 主键 |
+| `title` | String | 默认取源文件名，可改 |
+| `sourceName` | String | 原始音视频文件名 |
+| `sourceDuration` | Double | 秒 |
+| `text` | String | 完整文稿（段落以 `\n\n` 分隔） |
+| `issues` | JSON / Transformable | 高亮错词区间 `[{start,end,text,suggestion}]` |
+| `segments` | Int | 识别段数 |
+| `createdAt` | Date | 保存时间 |
+| `updatedAt` | Date | 最后修改时间 |
+
+**交互规则**
+
+| 场景 | 行为 |
+|---|---|
+| 识别完成 | 显示结果页，卡片文案「已生成文稿草稿，保存后可随时在历史里查看」 |
+| 点【保存】 | 写入本地表，按钮变为「已保存」 |
+| 点【分享】 | 走 iOS `UIActivityViewController`，导出 txt / 存到「文件」/ 发给其他 App |
+| 点【保存修改】 | 把改过的高亮词写回 `text`，更新本地表记录 |
+| 点【历史】 | 进历史列表 |
+| 历史列表点条目 | 进文稿详情（复用结果页结构，只读态；可再分享/删除） |
+| 清空历史记录 | 二次确认后清空本地表 |
+
+**去掉的东西**：Mac 版的「输出目录 / 选择目录 / 恢复默认」在 iOS 全部移除。
+
+### 4.3 视频转音频的存储模型
+
+iOS 没有「源文件同目录可写」这回事（沙盒限制），所以：
+
+```
+转换完成 → mp3 落在 App 内 Documents/转换结果/
+        → 【导出到文件】走 UIActivityViewController / UIDocumentPicker
+```
+
+保留 Mac 版的「重名不覆盖」规则（`a_1.mp3`、`a_2.mp3`…上限 10000）。
+
+---
+
+## 五、iOS 平台差异（必须改写的地方）
+
+| Mac 版做法 | iOS 上的问题 | 解法 |
+|---|---|---|
+| 源文件同目录写产物 | 沙盒拿不到任意目录写权限 | 落 App 内 Documents，导出走系统分享面板 |
+| NSOpenPanel 拿路径 | iOS 用 `UIDocumentPickerViewController` | 拿沙盒副本 URL，用 `.startAccessingSecurityScopedResource()` |
+| 输出目录设置项 | 无意义 | 删掉（v2 已删） |
+| 结果写 txt 文件 | 用户要的是「随时能翻的文稿」 | 改成本地表 + 历史列表（v2 已改） |
+| sherpa-onnx + SenseVoice ONNX（~230MB，Node） | Node 绑定不能用在 iOS | **sherpa-onnx 官方 iOS XCFramework**（`sherpa-onnx-v2.0.4-ios-static.xcframework.zip`，含 iOS arm64 + 模拟器 slice，最低 iOS 15）+ `SherpaOnnx.swift` 桥接 |
+| ffmpeg 抽音轨 | iOS 无 ffmpeg | AVFoundation `AVAssetReader` 抽 16kHz 单声道 PCM |
+| mp3 编码（libmp3lame） | — | `AudioConverter` → `kAudioFormatMPEGLayer3`（系统自带编码器） |
+| 菜单栏「文件 > 打开…」 | iOS 无菜单栏 | 首页卡片直接进选文件页 |
+| `settings.json` | 无 UI 的设置项无处安放 | 新增设置页（第 9 屏） |
+
+### 模型路线结论
+
+**选 sherpa-onnx + SenseVoice-Small int8（与 Mac 版同一套模型）**，理由：
+
+- 官方发 iOS 预编译 XCFramework，不需要自己交叉编译 ONNX Runtime
+- Swift API 有 `sherpaOnnxOfflineSenseVoiceModelConfig`， SenseVoice 额外返回语言 / 情绪标签
+- 中文口播字准率优于同量级 Whisper 量化版，原生中文标点
+- **Mac 版攒下的术语表匹配、数字规范化、段落合并逻辑可以原样移植**（模型不变 → 输出风格不变 → 规则不用重调）
+- 模型来源沿用已验证的 hf-mirror 路径（见 [[local-asr-model-sources]]）
+
+对比 whisper.cpp：Metal 加速更成熟，但中文不是主场，且换模型意味着 Mac 版的调优全部作废。
+
+参考：
+- [sherpa-onnx iOS 集成（DeepWiki）](https://deepwiki.com/kroko-onnx/5.3-swift-and-iosmacos-api)
+- [sherpa-onnx releases（XCFramework）](https://github.com/k2-fsa/sherpa-onnx/releases)
+- [iOS/macOS 离线转写实例](https://github.com/voiceping-ai/ios-mac-offline-transcribe)
+- [离线语音转写基准（16 模型 × 4 平台）](https://voiceping.net/zh/blog/research-offline-speech-transcription-benchmark)
+- [端侧 ASR 选型指南](https://todayforai.com/zh/guides/on-device-asr-selection-guide)
+
+---
+
+## 六、与 Mac 版的功能对照（移植检查表）
+
+### 6.1 PDF 加水印
+
+| Mac 版控件 | 默认 | iOS 版 | 状态 |
 |---|---|---|---|
 | 水印文字（≤20 字） | `''` | TextField + 「最多20字」 | ✅ |
-| 字体（下拉 5 项） | `SimHei` | NavigationLink「黑体」 | ✅ |
-| 字号（下拉 8 档 10–500） | `100` | NavigationLink「100号」 | ✅ |
-| 颜色（下拉 7 项） | `black` | 7 色块 | ✅ |
-| 透明度（滑块 0–100） | `100` | Slider | ✅ |
+| 字体（5 项） | `SimHei` | NavigationLink | ✅ |
+| 字号（8 档 10–500） | `100` | NavigationLink | ✅ |
+| 颜色（7 项） | `black` | 7 色块 | ✅ |
+| 透明度（0–100） | `100` | Slider | ✅ |
 | 旋转角度（-45/0/45） | `-45` | SegmentedControl | ✅ |
 | 排列方式（单排/多排） | `multiple` | SegmentedControl | ✅ |
 | 横向间距 (px) 50–1000 | `200` | 数值行 | ✅ |
 | 纵向间距 (px) 50–1000 | `200` | 数值行 | ✅ |
-| 起始页 / 结束页 | `1` / 总页数 | 需补 Section 4 | ⚠️ 待加 |
+| 起始页 / 结束页 | `1` / 总页数 | Section 4 | ✅ v2 补上 |
 
-### 4.2 PDF 转图片 PDF
-Mac 版无任何配置控件（全量转换 / scale 1 / PNG），iOS 版一致。
+### 6.2 PDF 转图片 PDF
+Mac 版无配置控件，iOS 版一致。
 
-### 4.3 PDF 压缩
-| Mac 版控件 | 默认 | iOS 版对应 | 状态 |
+### 6.3 PDF 压缩
+
+| Mac 版控件 | 默认 | iOS 版 | 状态 |
 |---|---|---|---|
-| 原文件信息（文件名/页数/原大小 KB） | — | Section 1 卡片 | ✅ |
-| 目标文件大小 (KB)，min 10 / max 102400 | `1024` | 数值 + stepper | ✅ |
+| 原文件信息 | — | 卡片 | ✅ |
+| 目标文件大小 (KB) 10–102400 | `1024` | 数值 + stepper | ✅ |
 
-### 4.4 视频转音频
-| Mac 版项 | 值 | iOS 版对应 | 状态 |
-|---|---|---|---|
-| 输入格式 | mp4/mov/mkv/avi/mp3/wav/m4a/flac（前端提示 8 种） | 文件选择器 | ✅ |
-| 输出 | `.mp3`，libmp3lame | AVFoundation | ⚠️ 实现差异 |
-| 音质预设 | 标准 16kHz 单声道 64kbps / 高音质 44.1kHz 立体声 192kbps | 两栏卡片 | ✅ |
-| 预估输出体积 | `bitrate×1000×duration/8` | 「约 20.2 MB」 | ✅ |
-| 输出目录默认 | 源文件同目录 | 「与源文件同目录（默认）」+ 选择目录 | ⚠️ iOS 沙盒需改写 |
-| 重名不覆盖 | `a_1.mp3`、`a_2.mp3`…上限 10000 | 同样规则 | ⚠️ iOS 需改写 |
-| 进度阶段 | 排队中→校验中→处理中→转码中→已完成 | ProgressView + 阶段文案 | ✅ |
-| 取消 | 取消按钮，不留半成品 | 取消 | ✅ |
+### 6.4 视频转音频
 
-### 4.5 音视频文案提取
-| Mac 版项 | 值 | iOS 版对应 | 状态 |
-|---|---|---|---|
-| 流水线 | 抽 16k 单声道 wav → Silero VAD → SenseVoice 逐段 → 合并 → 数字规范化 → 写 txt | whisper.cpp / 自带模型 | ⚠️ **最大差异** |
-| 模型状态面板 | 就绪 / 下载中 / 缺哪些 | 同样三态 | ⚠️ 模型来源不同 |
-| 术语表 | `{correct, aliases:[]}`，拼音近似匹配阈值 0.72 | 同样结构 | ✅ |
-| 高亮替换 | 点击 `<mark>` 覆盖 → 位置失效 → 需「保存修改到文件」 | 同样 | ✅ |
-| 数字规范化 | 默认开，`一千二百`→`1200`、`百分之三十`→`30%`、`二十三点五`→`23.5` | 设置项 + 同样规则 | ✅ |
-| 输出 txt | 源文件同目录，UTF-8，段间空一行 | 同目录 / Files | ⚠️ iOS 需改写 |
-| 无语音 | `没有检测到说话内容，没有生成文件` | 同样文案 | ✅ |
-
-### 4.6 iOS 平台差异（必须改写的地方）
-
-| Mac 版做法 | iOS 上的问题 | 计划的解法 |
+| Mac 版项 | iOS 版 | 状态 |
 |---|---|---|
-| 源文件同目录写产物 | iOS 沙盒里拿不到任意目录写权限 | 产物写到 App 沙盒 Documents（或用户用「存储到文件」分享出去） |
-| NSOpenPanel 拿路径 | iOS 用 `UIDocumentPickerViewController` | 拿到的是沙盒副本 URL，用 `.startAccessingSecurityScopedResource()` |
-| sherpa-onnx + SenseVoice ONNX（~230MB） | iOS 上 sherpa-onnx 有 iOS 构建但要 Xcode 交叉编译；whisper.cpp 更成熟 | whisper.cpp（Metal/CoreML）+ ggml 模型，按需下载 |
-| ffmpeg 抽音轨 | iOS 无 ffmpeg | AVFoundation / AudioToolbox（`AVAssetReader`）原生抽 PCM |
-| mp3 编码（libmp3lame） | iOS 有系统 mp3 编码器 | `AudioConverter` → kAudioFormatMPEGLayer3 |
-| 菜单栏「文件 > 打开…」 | iOS 无菜单栏 | 首页每张卡直接进选文件页 |
+| 输入格式（前端提示 8 种） | 文件选择器 | ✅ |
+| 输出 mp3 | AVFoundation / AudioConverter | ⚠️ 实现差异 |
+| 两档音质 | 两栏卡片 | ✅ |
+| 预估输出体积 | 「约 20.2 MB」 | ✅ |
+| 输出目录选择 | 改为「输出位置：应用内文件」+ 导出 | ✅ v2 |
+| 重名不覆盖 | 同规则 | ✅ |
+| 进度阶段文案 | ProgressView + 阶段文案 | ✅ |
+| 取消不留半成品 | 取消 | ✅ |
+
+### 6.5 音视频文案提取
+
+| Mac 版项 | iOS 版 | 状态 |
+|---|---|---|
+| 识别流水线 | sherpa-onnx iOS + SenseVoice | ⚠️ XCFramework 集成 |
+| 模型状态面板三态 | 同样三态 | ✅ |
+| 术语表 | 同样结构 + 设置页入口 | ✅ |
+| 高亮替换 | 同样 | ✅ |
+| 数字规范化（默认开） | 设置页 Toggle | ✅ v2 有 UI |
+| 写 txt 到同目录 | **本地表 + 历史列表 + 分享导出** | ✅ v2 改 |
+| 无语音提示 | `没有检测到说话内容，没有生成文件` | ✅ |
+| VAD 参数（4 项） | 仍无 UI（内部默认） | ⚠️ 与 Mac 一致 |
+| 术语表 aliases | 仍无 UI | ⚠️ 与 Mac 一致 |
+
+### 6.6 全局
+
+| Mac 版项 | iOS 版 | 状态 |
+|---|---|---|
+| 设置项 `outputDir` | 删除 | ✅ v2 |
+| 设置项 `quality` | 设置页「默认音质」 | ✅ v2 |
+| 设置项 `normalizeNumbers` | 设置页「数字规范化」Toggle | ✅ v2 |
+| 设置项 `terms` | 提取页 + 设置页 | ✅ v2 |
+| 设置项 `vad.*` | 无 UI | ⚠️ 与 Mac 一致 |
+| 菜单栏 | 无（首页卡片代替） | ✅ |
+| 深色模式 | 本期不做 | ✅ 用户确认 |
 
 ---
 
-## 五、待用户在 Stitch 确认的点
+## 七、v1 → v2 变更记录
 
-1. 首页是否需要「更多 / 设置」入口（Mac 版**没有**页头页脚设置入口，iOS 版我在各页加了右上「更多」）
-2. PDF 加水印页的「起始页 / 结束页」是否要加
-3. 是否要深色模式
-4. 音视频文案提取的模型路线（whisper.cpp vs sherpa-onnx iOS）
-5. 产物落地方式（App 内 Documents vs 直接存「文件」App）
+| # | 变更 | 原因 |
+|---|---|---|
+| 1 | 「更多」从「本页选项浮层」改为**统一打开设置页** | 用户确认；且 Mac 版无 UI 的设置项在 iOS 需要落点 |
+| 2 | PDF 加水印补 **起始页 / 结束页** | 用户要求补上 |
+| 3 | 深色模式**本期不做** | 用户确认先做浅色 |
+| 4 | 模型路线定为 **sherpa-onnx + SenseVoice（iOS XCFramework）** | 与 Mac 版同模型，逻辑可移植，中文准确率更好 |
+| 5 | 文案提取页**去掉「输出目录选择」**，改为存储说明卡片 | 用户要求；iOS 沙盒下输出目录无意义 |
+| 6 | 结果页把「保存到文件 / 在文件中查看」改为 **「保存」（存本地表）+「分享」（导出）** | 用户要求：点击保存后添加到本地表 |
+| 7 | 文案提取页 + 结果页都加 **「历史」按钮** → 历史文案列表 | 用户要求 |
+| 8 | 新增 **历史文案列表**屏（搜索 + 列表 + 清空） | 用户要求 |
+| 9 | 新增 **设置**屏（数字规范化 / 默认音质 / 模型 / 术语表 / 关于） | 承接「更多」 |
+| 10 | 视频转音频的「输出目录选择」改为「输出位置：应用内文件」+「导出到文件」 | 与 5 一致，iOS 平台必然 |

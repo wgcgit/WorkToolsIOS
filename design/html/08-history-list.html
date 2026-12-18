@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+
+<html class="light" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>历史文案 - 办公常用工具</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2563EB",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111621",
+          },
+          fontFamily: {
+            "display": ["Public Sans", "-apple-system", "BlinkMacSystemFont", "PingFang SC", "Helvetica Neue", "sans-serif"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Public Sans", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-gray-200 min-h-screen flex items-center justify-center p-0 sm:p-6">
+<!-- iPhone 15 / 17 Portrait Frame (393x852) -->
+<div class="w-full max-w-[393px] h-[852px] bg-background-light flex flex-col justify-between overflow-hidden sm:rounded-xl sm:shadow-2xl relative border border-gray-200">
+<!-- Top Section: Status Bar + NavigationStack + Search + List -->
+<div class="flex-1 flex flex-col overflow-hidden">
+<!-- iOS Status Bar -->
+<div class="h-12 px-6 flex items-center justify-between bg-background-light select-none shrink-0">
+<span class="text-sm font-semibold text-gray-900 tracking-tight">9:41</span>
+<div class="flex items-center gap-1.5 text-gray-900">
+<span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1, 'wght' 400;">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1, 'wght' 400;">wifi</span>
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1, 'wght' 400;">battery_full</span>
+</div>
+</div>
+<!-- TopAppBar (NavigationStack) -->
+<header class="w-full px-4 py-2.5 flex items-center justify-between bg-background-light shrink-0">
+<button class="flex items-center text-primary active:opacity-60 transition-opacity -ml-1.5 py-1 pr-2" onclick="history.back()" type="button">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'wght' 400;">chevron_left</span>
+<span class="text-base font-normal leading-none">返回</span>
+</button>
+<h1 class="text-base font-bold text-gray-900 tracking-tight absolute left-1/2 -translate-x-1/2">历史文案</h1>
+<button class="text-primary text-base font-normal active:opacity-60 transition-opacity py-1 pl-2" id="moreBtn" type="button">
+          更多
+        </button>
+</header>
+<!-- Main Scrollable Content -->
+<main class="flex-1 overflow-y-auto px-4 pt-2 pb-6">
+<!-- Search Field -->
+<div class="relative mb-4">
+<span class="material-symbols-outlined text-gray-400 text-lg absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full h-9 pl-9 pr-3 bg-gray-100 border-0 rounded-lg text-sm text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-primary/20 focus:bg-white transition-colors" id="searchInput" placeholder="搜索文稿" type="text"/>
+</div>
+<!-- Grouped List of Saved Transcripts -->
+<div class="bg-white rounded-lg overflow-hidden divide-y divide-gray-200 border border-gray-200/70" id="transcriptList">
+<!-- Row 1 -->
+<div class="transcript-row flex items-center justify-between px-4 py-3 min-h-[66px] active:bg-gray-50 transition-colors cursor-pointer" data-title="客户访谈录音">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'wght' 350;">description</span>
+</div>
+<div class="min-w-0">
+<p class="text-base font-semibold text-gray-800 truncate leading-snug">客户访谈录音</p>
+<p class="text-xs text-gray-500 mt-0.5 leading-snug">28:04 · 12 条</p>
+</div>
+</div>
+<div class="flex flex-col items-end justify-center shrink-0 ml-3">
+<span class="text-xs text-gray-400 leading-snug">今天 14:32</span>
+<span class="material-symbols-outlined text-gray-300 text-base -mr-1 mt-0.5">chevron_right</span>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="transcript-row flex items-center justify-between px-4 py-3 min-h-[66px] active:bg-gray-50 transition-colors cursor-pointer" data-title="产品发布会回放">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'wght' 350;">description</span>
+</div>
+<div class="min-w-0">
+<p class="text-base font-semibold text-gray-800 truncate leading-snug">产品发布会回放</p>
+<p class="text-xs text-gray-500 mt-0.5 leading-snug">42:18 · 18 条</p>
+</div>
+</div>
+<div class="flex flex-col items-end justify-center shrink-0 ml-3">
+<span class="text-xs text-gray-400 leading-snug">昨天 20:05</span>
+<span class="material-symbols-outlined text-gray-300 text-base -mr-1 mt-0.5">chevron_right</span>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="transcript-row flex items-center justify-between px-4 py-3 min-h-[66px] active:bg-gray-50 transition-colors cursor-pointer" data-title="周会纪要">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'wght' 350;">description</span>
+</div>
+<div class="min-w-0">
+<p class="text-base font-semibold text-gray-800 truncate leading-snug">周会纪要</p>
+<p class="text-xs text-gray-500 mt-0.5 leading-snug">15:47 · 7 条</p>
+</div>
+</div>
+<div class="flex flex-col items-end justify-center shrink-0 ml-3">
+<span class="text-xs text-gray-400 leading-snug">12月15日</span>
+<span class="material-symbols-outlined text-gray-300 text-base -mr-1 mt-0.5">chevron_right</span>
+</div>
+</div>
+<!-- Row 4 -->
+<div class="transcript-row flex items-center justify-between px-4 py-3 min-h-[66px] active:bg-gray-50 transition-colors cursor-pointer" data-title="课程录像">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'wght' 350;">description</span>
+</div>
+<div class="min-w-0">
+<p class="text-base font-semibold text-gray-800 truncate leading-snug">课程录像</p>
+<p class="text-xs text-gray-500 mt-0.5 leading-snug">1:02:33 · 24 条</p>
+</div>
+</div>
+<div class="flex flex-col items-end justify-center shrink-0 ml-3">
+<span class="text-xs text-gray-400 leading-snug">12月12日</span>
+<span class="material-symbols-outlined text-gray-300 text-base -mr-1 mt-0.5">chevron_right</span>
+</div>
+</div>
+</div>
+<!-- Centered Section Footer -->
+<p class="text-center text-xs text-gray-400 mt-4" id="recordCount">共 4 条记录</p>
+</main>
+</div>
+<!-- Bottom Action & Home Indicator -->
+<div class="px-4 pt-2 pb-2 bg-background-light shrink-0">
+<button class="w-full h-12 bg-white border border-gray-200 rounded-lg text-gray-800 text-base font-medium active:bg-gray-50 transition-colors" id="clearBtn" type="button">
+        清空历史记录
+      </button>
+<!-- iOS Home Indicator -->
+<div class="w-full flex justify-center pt-5 pb-1.5">
+<div class="w-32 h-1 bg-gray-900 rounded-full"></div>
+</div>
+</div>
+</div>
+<script>
+    const searchInput = document.getElementById('searchInput');
+    const rows = document.querySelectorAll('.transcript-row');
+    const recordCount = document.getElementById('recordCount');
+    const clearBtn = document.getElementById('clearBtn');
+    const transcriptList = document.getElementById('transcriptList');
+
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      rows.forEach((row) => {
+        const title = row.getAttribute('data-title').toLowerCase();
+        if (title.includes(query)) {
+          row.style.display = 'flex';
+          visibleCount++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      recordCount.textContent = `共 ${visibleCount} 条记录`;
+    });
+
+    clearBtn.addEventListener('click', () => {
+      transcriptList.innerHTML = '<div class="py-10 text-center text-sm text-gray-400">暂无历史记录</div>';
+      recordCount.textContent = '共 0 条记录';
+      clearBtn.disabled = true;
+      clearBtn.classList.add('opacity-50');
+    });
+  </script>
+</body></html>

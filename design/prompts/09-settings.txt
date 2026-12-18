@@ -1,0 +1,24 @@
+Design an iOS 17 native SwiftUI screen (iPhone portrait 393x852) for the 设置 (settings) page inside a Chinese utility app 办公常用工具.
+
+NavigationStack: nav bar with a back chevron at top-left, centered title 设置. No right-side button.
+
+A vertically scrolling grouped list on #F8FAFC background, white grouped sections with rounded 12pt cards and 1px #E5E7EB borders, rows 44pt tall with 16pt horizontal padding:
+
+GROUP 1 (header 通用):
+  - Row: 数字规范化 — a label on the left, an iOS Toggle on the right, ON (blue). Under the row, a 12pt muted explanatory line: 一千二百 → 1200，百分之三十 → 30%
+  - Row: 默认音质 — value on the right in gray: 标准, with a chevron
+
+GROUP 2 (header 识别模型):
+  - Row: 模型状态 — value on the right in gray: 已就绪, with a small green checkmark icon before it
+  - Row: 模型占用空间 — value on the right in gray: 241.9 MB
+  - Row: 重新下载模型 — value on the right is a blue text button 下载
+
+GROUP 3 (header 术语表):
+  - Row: 术语条数 — value on the right in gray: 2 条, with a chevron
+  - Row: 术语表管理 — value on the right in gray: 查看与编辑, with a chevron
+
+GROUP 4 (header 关于):
+  - Row: 版本 — value on the right in gray: 1.0.0
+  - Row: 隐私说明 — value on the right in gray: 所有处理均在本机完成, with a chevron
+
+iOS native look: light mode only, grouped background #F8FAFC, white grouped sections 12pt radius, primary blue #2563EB, primary text #1F2937, secondary #6B7280, muted #9CA3AF, success green #10B981, thin SF-Symbols-like icons, no gradients, Chinese PingFang SC. Group headers are 13pt uppercase-ish muted gray.

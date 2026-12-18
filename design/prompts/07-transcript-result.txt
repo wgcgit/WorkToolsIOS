@@ -1,0 +1,25 @@
+Design an iOS 17 native SwiftUI screen (iPhone portrait 393x852) showing the COMPLETED result of the 音视频文案提取 tool in a Chinese utility app 办公常用工具.
+
+NavigationStack: nav bar with a back chevron at top-left, centered title 音视频文案提取, and a right-side text button 更多.
+
+Scrolling content, two cards:
+
+CARD 1 — success card (white rounded card 12pt radius, 1px #E5E7EB border, 16pt padding):
+  - A green checkmark inside a pale green circle (#D1FAE5 fill, #10B981 check), 56pt, centered
+  - Bold title 提取完成 in 17pt, centered
+  - Below in 13pt gray, centered: 已生成文稿草稿，保存后可随时在历史里查看
+  - Below, a horizontal row of two buttons:
+    - a primary blue filled button (corner radius 10, height 44): 保存
+    - a white button with 1px #E5E7EB border and #1F2937 text (corner radius 10, height 44): 分享
+
+CARD 2 — transcript card (white rounded card 12pt radius, 1px #E5E7EB border, 16pt padding):
+  - A small header line in 12pt muted gray: 文稿预览：点一下高亮的词可以替换成术语表里的写法。
+  - Then a paragraph of Chinese transcript text in 15pt, line-height 1.9, color #1F2937. Within the text, three WRONG words are highlighted with a light blue background (#EFF6FF) and blue (#2563EB) text with a 3px rounded corner — these are the "suspected typo" terms. The text reads:
+    今天我们请到了章伟来分享他的经验。他在这次项目中负责了整个后端的架构设计，包括数据库设计、接口联调，还有后面的性能优化工作。整个团队大概花了三个月的时间把这套系统从零搭起来。上线以后日活从两千涨到了八千，这个结果还是超出预期的。
+    (Highlight 章伟, 后端 and 日活.)
+  - At the bottom of the card, a row of two buttons:
+    - a primary blue filled button (corner radius 10, height 44): 保存修改
+    - a white button with 1px #E5E7EB border and #1F2937 text (corner radius 10, height 44): 重新识别
+  - Below the row, a full-width white button with 1px #E5E7EB border and #1F2937 text (corner radius 10, height 44), with a small clock icon on the left: 历史
+
+iOS native look: light mode only, grouped background #F8FAFC, white cards with 1px #E5E7EB borders, 12pt corner radius, primary blue #2563EB, primary text #1F2937, secondary #6B7280, muted #9CA3AF, success green #10B981, thin SF-Symbols-like icons, no gradients, Chinese PingFang SC, 16pt horizontal padding on cards.

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>设置 - 办公常用工具</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2563EB",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111621",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Public Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-gray-200 min-h-screen flex items-center justify-center p-0 sm:p-6">
+<div class="w-[393px] h-[852px] bg-background-light flex flex-col overflow-hidden sm:rounded-xl sm:shadow-2xl border border-gray-200 relative">
+<header class="bg-background-light/95 backdrop-blur-md sticky top-0 z-20 pt-3 pb-2.5 px-2 flex items-center justify-between">
+<button aria-label="返回" class="flex items-center text-primary active:opacity-60 transition-opacity duration-150 pl-1 pr-3 py-1" type="button">
+<span class="material-symbols-outlined text-[28px] leading-none">chevron_left</span>
+</button>
+<h1 class="text-[17px] font-semibold text-gray-900 tracking-tight absolute left-1/2 -translate-x-1/2">设置</h1>
+<div class="w-10"></div>
+</header>
+<main class="flex-1 overflow-y-auto px-4 pt-2 pb-10 space-y-6">
+<section>
+<h2 class="text-[13px] font-normal text-gray-500 px-4 mb-1.5">通用</h2>
+<div class="bg-white rounded-lg border border-gray-200 overflow-hidden divide-y divide-gray-200">
+<div class="px-4 py-2.5">
+<div class="flex items-center justify-between min-h-[28px]">
+<span class="text-[16px] text-gray-800">数字规范化</span>
+<button aria-checked="true" class="relative inline-flex h-[31px] w-[51px] shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary transition-colors duration-200 ease-in-out focus:outline-none" id="toggle-normalize" role="switch" type="button">
+<span class="pointer-events-none inline-block h-[27px] w-[27px] transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out translate-x-5" id="toggle-knob"></span>
+</button>
+</div>
+<p class="text-[12px] text-gray-400 mt-1.5 leading-snug">一千二百 → 1200，百分之三十 → 30%</p>
+</div>
+<button class="w-full px-4 h-[44px] flex items-center justify-between bg-white active:bg-gray-50 transition-colors text-left" type="button">
+<span class="text-[16px] text-gray-800">默认音质</span>
+<div class="flex items-center gap-1">
+<span class="text-[15px] text-gray-500">标准</span>
+<span class="material-symbols-outlined text-[20px] text-gray-400 leading-none">chevron_right</span>
+</div>
+</button>
+</div>
+</section>
+<section>
+<h2 class="text-[13px] font-normal text-gray-500 px-4 mb-1.5">识别模型</h2>
+<div class="bg-white rounded-lg border border-gray-200 overflow-hidden divide-y divide-gray-200">
+<div class="px-4 h-[44px] flex items-center justify-between">
+<span class="text-[16px] text-gray-800">模型状态</span>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] leading-none" style="color: #10B981; font-variation-settings: 'FILL' 1, 'wght' 400;">check_circle</span>
+<span class="text-[15px] text-gray-500">已就绪</span>
+</div>
+</div>
+<div class="px-4 h-[44px] flex items-center justify-between">
+<span class="text-[16px] text-gray-800">模型占用空间</span>
+<span class="text-[15px] text-gray-500">241.9 MB</span>
+</div>
+<div class="px-4 h-[44px] flex items-center justify-between">
+<span class="text-[16px] text-gray-800">重新下载模型</span>
+<button class="text-[15px] font-medium text-primary active:opacity-60 transition-opacity" id="download-btn" type="button">下载</button>
+</div>
+</div>
+</section>
+<section>
+<h2 class="text-[13px] font-normal text-gray-500 px-4 mb-1.5">术语表</h2>
+<div class="bg-white rounded-lg border border-gray-200 overflow-hidden divide-y divide-gray-200">
+<button class="w-full px-4 h-[44px] flex items-center justify-between bg-white active:bg-gray-50 transition-colors text-left" type="button">
+<span class="text-[16px] text-gray-800">术语条数</span>
+<div class="flex items-center gap-1">
+<span class="text-[15px] text-gray-500">2 条</span>
+<span class="material-symbols-outlined text-[20px] text-gray-400 leading-none">chevron_right</span>
+</div>
+</button>
+<button class="w-full px-4 h-[44px] flex items-center justify-between bg-white active:bg-gray-50 transition-colors text-left" type="button">
+<span class="text-[16px] text-gray-800">术语表管理</span>
+<div class="flex items-center gap-1">
+<span class="text-[15px] text-gray-500">查看与编辑</span>
+<span class="material-symbols-outlined text-[20px] text-gray-400 leading-none">chevron_right</span>
+</div>
+</button>
+</div>
+</section>
+<section>
+<h2 class="text-[13px] font-normal text-gray-500 px-4 mb-1.5">关于</h2>
+<div class="bg-white rounded-lg border border-gray-200 overflow-hidden divide-y divide-gray-200">
+<div class="px-4 h-[44px] flex items-center justify-between">
+<span class="text-[16px] text-gray-800">版本</span>
+<span class="text-[15px] text-gray-500">1.0.0</span>
+</div>
+<button class="w-full px-4 h-[44px] flex items-center justify-between bg-white active:bg-gray-50 transition-colors text-left" type="button">
+<span class="text-[16px] text-gray-800">隐私说明</span>
+<div class="flex items-center gap-1">
+<span class="text-[15px] text-gray-500">所有处理均在本机完成</span>
+<span class="material-symbols-outlined text-[20px] text-gray-400 leading-none">chevron_right</span>
+</div>
+</button>
+</div>
+</section>
+</main>
+</div>
+<script>
+    const toggleBtn = document.getElementById('toggle-normalize');
+    const toggleKnob = document.getElementById('toggle-knob');
+    let isChecked = true;
+
+    toggleBtn.addEventListener('click', () => {
+      isChecked = !isChecked;
+      toggleBtn.setAttribute('aria-checked', String(isChecked));
+      if (isChecked) {
+        toggleBtn.classList.remove('bg-gray-300');
+        toggleBtn.classList.add('bg-primary');
+        toggleKnob.classList.remove('translate-x-0');
+        toggleKnob.classList.add('translate-x-5');
+      } else {
+        toggleBtn.classList.remove('bg-primary');
+        toggleBtn.classList.add('bg-gray-300');
+        toggleKnob.classList.remove('translate-x-5');
+        toggleKnob.classList.add('translate-x-0');
+      }
+    });
+
+    const downloadBtn = document.getElementById('download-btn');
+    downloadBtn.addEventListener('click', () => {
+      if (downloadBtn.textContent === '下载') {
+        downloadBtn.textContent = '准备中...';
+        downloadBtn.classList.add('opacity-60');
+        setTimeout(() => {
+          downloadBtn.textContent = '已更新';
+          downloadBtn.classList.remove('opacity-60');
+          setTimeout(() => {
+            downloadBtn.textContent = '下载';
+          }, 1500);
+        }, 1000);
+      }
+    });
+  </script>
+</body></html>

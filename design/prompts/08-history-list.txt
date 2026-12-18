@@ -1,0 +1,22 @@
+Design an iOS 17 native SwiftUI screen (iPhone portrait 393x852) for the 历史文案 (transcript history) list inside a Chinese utility app 办公常用工具.
+
+NavigationStack: nav bar with a back chevron at top-left, centered title 历史文案, and a right-side text button 更多.
+
+Content:
+- Below the nav bar, a search field (rounded 10pt, #F3F4F6 fill, placeholder 搜索文稿, with a small magnifying glass icon on the left).
+- Then a grouped list of saved transcripts. Each row is a white card-like list row (16pt horizontal padding, 12pt vertical padding, 1px #E5E7EB separator lines between rows):
+  - Left: a square icon tile 40x40, rounded 10pt, background #EFF6FF, containing a blue #2563EB document-with-text glyph
+  - Middle: title in 16pt semibold #1F2937, and under it a 13pt gray line
+  - Right: a 13pt muted gray time label, and below it a small chevron
+
+The list rows in order:
+1. 客户访谈录音 · 28:04 · 12 条 · 今天 14:32
+2. 产品发布会回放 · 42:18 · 18 条 · 昨天 20:05
+3. 周会纪要 · 15:47 · 7 条 · 12月15日
+4. 课程录像 · 1:02:33 · 24 条 · 12月12日
+
+Under the list, a centered section header in 13pt muted gray: 共 4 条记录
+
+At the very bottom, a full-width white button with 1px #E5E7EB border and #1F2937 text (corner radius 12, height 50): 清空历史记录
+
+iOS native look: light mode only, grouped background #F8FAFC, white list background with #E5E7EB separators, primary blue #2563EB, primary text #1F2937, secondary #6B7280, muted #9CA3AF, thin SF-Symbols-like icons, no gradients, Chinese PingFang SC, rows about 66pt tall.
