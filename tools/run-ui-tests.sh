@@ -110,6 +110,7 @@ xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b
 
 echo "==> 跑 UI 冒烟测试"
+mkdir -p build
 rm -rf "$RESULT_BUNDLE" "$ATTACHMENTS_DIR" "$SCREENSHOT_DIR"
 
 # -parallel-testing-enabled NO：不开并行，避免 runner 上克隆多个模拟器把资源吃光。
@@ -126,58 +127,99 @@ TEST_STATUS=$?
 set -e
 
 echo "==> 导出截图"
+# xcresulttool 把附件导成一堆 UUID 文件名，靠 manifest.json 才能还原出名字。
+# 但 manifest 的结构随 Xcode 版本变过好几轮，字段名也不太一样 ——
+# 所以这里不指望 manifest：直接按文件头（PNG/JPEG 魔数）认图片，
+# manifest 只用来「锦上添花」地起个好名字。认不出名字就按序号排。
 if xcrun xcresulttool export attachments \
   --path "$RESULT_BUNDLE" \
-  --output-path "$ATTACHMENTS_DIR" >/dev/null 2>&1; then
-  # 导出来的文件名是 UUID 样子，得靠 manifest.json 把名字还原回去。
-  python3 - "$ATTACHMENTS_DIR" "$SCREENSHOT_DIR" <<'PY'
+  --output-path "$ATTACHMENTS_DIR" > "$ATTACHMENTS_DIR.log" 2>&1; then
+  cat "$ATTACHMENTS_DIR.log"
+  python3 - "$ATTACHMENTS_DIR" "$SCREENSHOT_DIR" <<'PY2'
 import json, os, shutil, sys
 
 src, dst = sys.argv[1], sys.argv[2]
 os.makedirs(dst, exist_ok=True)
 
+# 1) 先把 manifest 读成「导出文件名 -> 可读名字」的映射（结构不同时就当没有）
+names = {}
 manifest_path = os.path.join(src, "manifest.json")
-if not os.path.exists(manifest_path):
-    print("    没有 manifest.json，跳过重命名")
-    raise SystemExit(0)
+if os.path.exists(manifest_path):
+    try:
+        with open(manifest_path, encoding="utf-8") as f:
+            manifest = json.load(f)
+        if isinstance(manifest, dict):
+            items = manifest.get("attachments") or manifest.get("Attachments") or []
+        else:
+            items = manifest
+        for item in items:
+            exported = item.get("exportedFileName")
+            label = item.get("suggestedHumanReadableName") or item.get("name")
+            if exported and label:
+                names[exported] = label
+    except Exception as exc:
+        print(f"    manifest 解析失败（不影响导出）：{exc}")
 
-with open(manifest_path, encoding="utf-8") as f:
-    manifest = json.load(f)
+if not names:
+    print("    没有可用的 manifest 名字映射，改用序号命名")
 
-# 不同 Xcode 版本的 manifest 结构不一样：可能是顶层数组，
-# 也可能是 {"attachments": [...]}。两种都兼容一下。
-if isinstance(manifest, dict):
-    items = manifest.get("attachments") or manifest.get("Attachments") or []
-else:
-    items = manifest
+# 2) 按文件头认图片 —— 不依赖扩展名
+def sniff(path):
+    try:
+        with open(path, "rb") as f:
+            head = f.read(12)
+    except OSError:
+        return None
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png"
+    if head.startswith(b"\xff\xd8\xff"):
+        return ".jpg"
+    if head.startswith(b"GIF8"):
+        return ".gif"
+    return None
 
 count = 0
-for item in items:
-    exported = item.get("exportedFileName")
-    if not exported:
+for index, entry in enumerate(sorted(os.listdir(src))):
+    if entry == "manifest.json":
         continue
-    exported_path = os.path.join(src, exported)
-    if not os.path.exists(exported_path):
+    path = os.path.join(src, entry)
+    if not os.path.isfile(path):
         continue
-
-    # 用导出的文件本身判断是不是图片 —— 附件名（suggestedHumanReadableName）
-    # 不一定带扩展名，靠它过滤会漏。
-    ext = os.path.splitext(exported)[1].lower()
-    if ext not in (".png", ".jpg", ".jpeg"):
+    ext = sniff(path)
+    if ext is None:
         continue
 
-    name = item.get("suggestedHumanReadableName") or os.path.splitext(exported)[0]
-    safe = name.replace("/", "_").replace("\\", "_")
-    if not safe.lower().endswith(ext):
-        safe += ext
+    label = names.get(entry) or names.get(os.path.splitext(entry)[0]) or f"attachment-{index}"
+    label = os.path.splitext(label)[0]
+    safe = "".join(c if c.isalnum() or c in "-_." else "_" for c in label)
+    if not safe:
+        safe = f"attachment-{index}"
 
-    shutil.copyfile(exported_path, os.path.join(dst, safe))
+    shutil.copyfile(path, os.path.join(dst, safe + ext))
     count += 1
 
 print(f"    导出 {count} 张截图到 {dst}/")
-PY
+
+# 3) 诊断：把导出目录和 manifest 的结构打进 CI 日志，
+#    万一以后又是 0 张，能一眼看出是「没导出」还是「认不出」。
+if count == 0:
+    print("    没认出任何图片。导出目录里的文件：")
+    for entry in sorted(os.listdir(src)):
+        full = os.path.join(src, entry)
+        if not os.path.isfile(full):
+            continue
+        print(f"      - {entry} ({os.path.getsize(full)} bytes)")
+    if os.path.exists(manifest_path):
+        with open(manifest_path, encoding="utf-8") as f:
+            raw = f.read(2000)
+        print("    manifest.json 开头：")
+        print(raw)
+
+PY2
 else
-  echo "    截图导出失败（xcresulttool export attachments 不支持？），不影响测试结果"
+  echo "    截图导出失败："
+  cat "$ATTACHMENTS_DIR.log" 2>/dev/null || true
+  echo "    （不影响测试结果）"
 fi
 
 if [ "$TEST_STATUS" -ne 0 ]; then
