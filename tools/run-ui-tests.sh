@@ -43,9 +43,12 @@ for runtime, devices in data.items():
             continue
         if not device.get("isAvailable", False):
             continue
-        key = (runtime_version(runtime), device["name"])
+        # 同名排序里 "iPhone SE" 会排在 "iPhone 16" 后面（字母 S > 数字 1），
+        # 但 SE 屏幕最小，页面最容易挤不下 —— 同样的 runtime 下优先挑大屏。
+        name = device["name"]
+        key = (runtime_version(runtime), 0 if "SE" in name else 1, name)
         if best is None or key > best[0]:
-            best = (key, device["udid"], device["name"])
+            best = (key, device["udid"], name)
 
 if best is None:
     print("找不到可用的 iPhone 模拟器", file=sys.stderr)
@@ -72,7 +75,8 @@ for line in text.splitlines():
         continue
     device = re.match(r"^\s+(iPhone [^()]+) \(([^)]+)\) \(([0-9A-F-]{36})\)", line)
     if device and runtime:
-        key = (runtime, device.group(1))
+        name = device.group(1)
+        key = (runtime, 0 if "SE" in name else 1, name)
         if best is None or key > best[0]:
             best = (key, device.group(3))
 if best is None:

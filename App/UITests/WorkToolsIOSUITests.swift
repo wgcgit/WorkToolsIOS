@@ -161,7 +161,7 @@ final class WorkToolsIOSUITests: XCTestCase {
         XCTAssertTrue(findButton("picker.chooseFile", label: "选择文件") != nil, "文案提取页缺空状态")
         XCTAssertTrue(findButton("asr.downloadModel", label: "下载模型") != nil, "文案提取页缺「下载模型」按钮")
         XCTAssertTrue(
-            findButton("primary.开始提取", label: "开始提取") != nil,
+            findButtonScrollingDown("primary.开始提取", label: "开始提取") != nil,
             "文案提取页缺「开始提取」按钮"
         )
 
@@ -174,7 +174,7 @@ final class WorkToolsIOSUITests: XCTestCase {
     func testHistoryPageOpensFromAudioToText() {
         openTool("tool.audioToText", title: "音视频文案提取")
 
-        guard let history = findButton("asr.history", label: "历史") else {
+        guard let history = findButtonScrollingDown("asr.history", label: "历史") else {
             XCTFail("文案提取页缺「历史」按钮")
             return
         }
@@ -288,6 +288,19 @@ final class WorkToolsIOSUITests: XCTestCase {
         }
 
         XCTAssertTrue(waitForPage(title), "退回「\(title)」失败")
+    }
+
+    /// 往下滚着找元素。
+    ///
+    /// ScrollView 里屏幕外的控件通常还在无障碍树里（`exists` 为真、
+    /// `isHittable` 为假），但万一不在，就先滚一段再找。
+    private func findButtonScrollingDown(_ identifier: String, label: String? = nil) -> XCUIElement? {
+        if let element = findButton(identifier, label: label) { return element }
+        for _ in 0..<8 {
+            app.swipeUp()
+            if let element = findButton(identifier, label: label) { return element }
+        }
+        return nil
     }
 
     /// 元素存在但不在屏幕可见范围时，滚一滚把它带进视野。
