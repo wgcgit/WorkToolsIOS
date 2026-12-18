@@ -89,7 +89,7 @@
 - Produces: `WorkToolsIOS.xcodeproj`（生成物，**不入 git**，CI 里现生成）
 - Produces: `WorkToolsCore` SPM 包，`swift test` 可跑
 
-- [ ] **Step 1：写失败的测试**
+- [x] **Step 1：写失败的测试**
 
 `Packages/WorkToolsCore/Sources/WorkToolsCore/WorkToolsCoreInfo.swift`：
 
@@ -117,7 +117,7 @@ final class PlaceholderTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2：跑测试确认失败**
+- [x] **Step 2：跑测试确认失败**
 
 先临时把 `WorkToolsCoreInfo.swift` 里的 `name` 改成 `"WRONG"`，再跑：
 
@@ -128,7 +128,7 @@ cd Packages/WorkToolsCore && swift test
 Expected: FAIL —— `XCTAssertEqual failed: ("WorkToolsCore") is not equal to ("WRONG")`
 （确认测试确实在跑，然后把 `name` 改回 `"WorkToolsCore"`。）
 
-- [ ] **Step 3：跑测试确认通过**
+- [x] **Step 3：跑测试确认通过**
 
 ```bash
 cd Packages/WorkToolsCore && swift test
@@ -136,7 +136,7 @@ cd Packages/WorkToolsCore && swift test
 
 Expected: PASS —— 1 test
 
-- [ ] **Step 4：写 project.yml**
+- [x] **Step 4：写 project.yml**
 
 ```yaml
 name: WorkToolsIOS
@@ -231,7 +231,7 @@ struct WorkToolsIOSApp: App {
 }
 ```
 
-- [ ] **Step 5：写 tools/gen-project.sh**
+- [x] **Step 5：写 tools/gen-project.sh**
 
 ```bash
 #!/usr/bin/env bash
@@ -245,7 +245,7 @@ xcodegen generate --spec project.yml
 echo "已生成 WorkToolsIOS.xcodeproj"
 ```
 
-- [ ] **Step 6：改 CI 加 xcodebuild job**
+- [x] **Step 6：改 CI 加 xcodebuild job**
 
 在 `.github/workflows/ci.yml` 的 `ios` job 里，把 `show Xcode version` 之后加上：
 
@@ -258,7 +258,7 @@ echo "已生成 WorkToolsIOS.xcodeproj"
         run: xcodebuild -project WorkToolsIOS.xcodeproj -scheme WorkToolsIOS -destination 'platform=iOS Simulator,name=iPhone 15' build CODE_SIGNING_ALLOWED=NO
 ```
 
-- [ ] **Step 7：本地跑 swift test**
+- [x] **Step 7：本地跑 swift test**
 
 ```bash
 cd Packages/WorkToolsCore && swift test
@@ -266,7 +266,7 @@ cd Packages/WorkToolsCore && swift test
 
 Expected: PASS
 
-- [ ] **Step 8：commit**
+- [x] **Step 8：commit**
 
 ```bash
 git add -A && git commit -m "chore: 工程骨架 —— XcodeGen + App target"
@@ -289,7 +289,7 @@ git add -A && git commit -m "chore: 工程骨架 —— XcodeGen + App target"
   - `public static func normalize(_ text: String, enabled: Bool = true) -> String`
   - `public static func cnNumberToNumber(_ s: String) -> Int?`
 
-- [ ] **Step 1：写失败的测试**
+- [x] **Step 1：写失败的测试**
 
 ```swift
 import XCTest
@@ -320,7 +320,7 @@ final class NumberNormalizerTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2：跑测试确认失败**
+- [x] **Step 2：跑测试确认失败**
 
 ```bash
 cd Packages/WorkToolsCore && swift test --filter NumberNormalizerTests
@@ -328,7 +328,7 @@ cd Packages/WorkToolsCore && swift test --filter NumberNormalizerTests
 
 Expected: FAIL —— 找不到 `NumberNormalizer`
 
-- [ ] **Step 3：实现**
+- [x] **Step 3：实现**
 
 `Packages/WorkToolsCore/Sources/WorkToolsCore/Text/NumberNormalizer.swift`：
 
@@ -423,7 +423,7 @@ public enum NumberNormalizer {
 }
 ```
 
-- [ ] **Step 4：跑测试确认通过**
+- [x] **Step 4：跑测试确认通过**
 
 ```bash
 cd Packages/WorkToolsCore && swift test --filter NumberNormalizerTests
@@ -431,7 +431,7 @@ cd Packages/WorkToolsCore && swift test --filter NumberNormalizerTests
 
 Expected: PASS —— 5 tests
 
-- [ ] **Step 5：commit**
+- [x] **Step 5：commit**
 
 ```bash
 git add -A && git commit -m "feat(core): 数字规范化 —— 中文数字转阿拉伯数字"
@@ -454,7 +454,7 @@ git add -A && git commit -m "feat(core): 数字规范化 —— 中文数字转�
   - `public static func stripOverlap(_ prev: String, _ next: String, minLen: Int = 4, maxLen: Int = 20) -> String`
   - `public static func mergeSegments(_ segments: [String], minLen: Int = 4) -> String`
 
-- [ ] **Step 1：写失败的测试**
+- [x] **Step 1：写失败的测试**
 
 ```swift
 import XCTest
@@ -490,7 +490,7 @@ final class SegmentMergerTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2：跑测试确认失败**
+- [x] **Step 2：跑测试确认失败**
 
 ```bash
 cd Packages/WorkToolsCore && swift test --filter SegmentMergerTests
@@ -498,7 +498,7 @@ cd Packages/WorkToolsCore && swift test --filter SegmentMergerTests
 
 Expected: FAIL —— 找不到 `SegmentMerger`
 
-- [ ] **Step 3：实现**
+- [x] **Step 3：实现**
 
 `Packages/WorkToolsCore/Sources/WorkToolsCore/Text/SegmentMerger.swift`：
 
@@ -572,7 +572,7 @@ public enum SegmentMerger {
 }
 ```
 
-- [ ] **Step 4：跑测试确认通过**
+- [x] **Step 4：跑测试确认通过**
 
 ```bash
 cd Packages/WorkToolsCore && swift test --filter SegmentMergerTests
@@ -580,7 +580,7 @@ cd Packages/WorkToolsCore && swift test --filter SegmentMergerTests
 
 Expected: PASS —— 4 tests
 
-- [ ] **Step 5：commit**
+- [x] **Step 5：commit**
 
 ```bash
 git add -A && git commit -m "feat(core): 重叠段合并 —— 去掉相邻识别段的重复字"
@@ -596,7 +596,7 @@ git add -A && git commit -m "feat(core): 重叠段合并 —— 去掉相邻识�
 
 本 Task 的做法：**把 `pinyin-pro` 的单字音节表导出成一份 JSON 资源**（构建期一次性生成，提交进仓库），Swift 侧只做查表 + 音节序列比对。导出脚本见 Step 1。
 
-- [ ] **Step 1：导出拼音表**
+- [x] **Step 1：导出拼音表**
 
 在 `WorkToolsMac` 目录下跑（一次性）：
 
@@ -629,7 +629,7 @@ console.log('字数', Object.keys(out).length);
     ]
 ```
 
-- [ ] **Step 2：写失败的测试**
+- [x] **Step 2：写失败的测试**
 
 `Packages/WorkToolsCore/Tests/WorkToolsCoreTests/TermMatcherTests.swift`：
 
@@ -695,7 +695,7 @@ final class TermMatcherTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 3：跑测试确认失败**
+- [x] **Step 3：跑测试确认失败**
 
 ```bash
 cd Packages/WorkToolsCore && swift test --filter TermMatcherTests
@@ -703,7 +703,7 @@ cd Packages/WorkToolsCore && swift test --filter TermMatcherTests
 
 Expected: FAIL —— 找不到 `Pinyin` / `TermMatcher` / `Term`
 
-- [ ] **Step 4：实现 Pinyin**
+- [x] **Step 4：实现 Pinyin**
 
 `Packages/WorkToolsCore/Sources/WorkToolsCore/Text/Pinyin.swift`：
 
@@ -759,7 +759,7 @@ public enum Pinyin {
 }
 ```
 
-- [ ] **Step 5：实现 TermMatcher**
+- [x] **Step 5：实现 TermMatcher**
 
 `Packages/WorkToolsCore/Sources/WorkToolsCore/Text/TermMatcher.swift`：
 
@@ -843,7 +843,7 @@ public enum TermMatcher {
 }
 ```
 
-- [ ] **Step 6：跑测试确认通过**
+- [x] **Step 6：跑测试确认通过**
 
 ```bash
 cd Packages/WorkToolsCore && swift test --filter TermMatcherTests
@@ -851,7 +851,7 @@ cd Packages/WorkToolsCore && swift test --filter TermMatcherTests
 
 Expected: PASS —— 6 tests
 
-- [ ] **Step 7：commit**
+- [x] **Step 7：commit**
 
 ```bash
 git add -A && git commit -m "feat(core): 术语疑似错词检测 —— 拼音音节比对"
@@ -881,7 +881,7 @@ git add -A && git commit -m "feat(core): 术语疑似错词检测 —— 拼音�
 - Produces: `public final class InMemoryTranscriptStore: TranscriptStore`
 - Produces: `public final class JSONFileTranscriptStore: TranscriptStore`（`init(url: URL)`）
 
-- [ ] **Step 1：写失败的测试**
+- [x] **Step 1：写失败的测试**
 
 ```swift
 import XCTest
@@ -937,7 +937,7 @@ final class TranscriptStoreTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2：跑测试确认失败**
+- [x] **Step 2：跑测试确认失败**
 
 ```bash
 cd Packages/WorkToolsCore && swift test --filter TranscriptStoreTests
@@ -945,7 +945,7 @@ cd Packages/WorkToolsCore && swift test --filter TranscriptStoreTests
 
 Expected: FAIL —— 找不到 `Transcript` / `InMemoryTranscriptStore`
 
-- [ ] **Step 3：实现模型**
+- [x] **Step 3：实现模型**
 
 `Packages/WorkToolsCore/Sources/WorkToolsCore/Model/Transcript.swift`：
 
@@ -989,7 +989,7 @@ public struct Transcript: Codable, Identifiable, Equatable {
 
 > 注意：`TermIssue` 已经在 Task A5 之前定义，但要确保它是 `Codable`（Task A4 里已加）。
 
-- [ ] **Step 4：实现仓储**
+- [x] **Step 4：实现仓储**
 
 `Packages/WorkToolsCore/Sources/WorkToolsCore/Store/TranscriptStore.swift`：
 
@@ -1081,7 +1081,7 @@ public final class JSONFileTranscriptStore: TranscriptStore {
 }
 ```
 
-- [ ] **Step 5：跑测试确认通过**
+- [x] **Step 5：跑测试确认通过**
 
 ```bash
 cd Packages/WorkToolsCore && swift test --filter TranscriptStoreTests
@@ -1089,7 +1089,7 @@ cd Packages/WorkToolsCore && swift test --filter TranscriptStoreTests
 
 Expected: PASS —— 4 tests
 
-- [ ] **Step 6：commit**
+- [x] **Step 6：commit**
 
 ```bash
 git add -A && git commit -m "feat(core): 文稿表模型 + 仓储（内存 / JSON 文件）"
@@ -1115,7 +1115,7 @@ git add -A && git commit -m "feat(core): 文稿表模型 + 仓储（内存 / JSO
   - `quality: AudioQuality = .standard`
   - `terms: [Term] = []`
 
-- [ ] **Step 1：写失败的测试**
+- [x] **Step 1：写失败的测试**
 
 ```swift
 import XCTest
@@ -1163,7 +1163,7 @@ final class SettingsTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2：跑测试确认失败**
+- [x] **Step 2：跑测试确认失败**
 
 ```bash
 cd Packages/WorkToolsCore && swift test --filter SettingsTests
@@ -1171,7 +1171,7 @@ cd Packages/WorkToolsCore && swift test --filter SettingsTests
 
 Expected: FAIL —— 找不到 `AppSettings`
 
-- [ ] **Step 3：实现**
+- [x] **Step 3：实现**
 
 `Packages/WorkToolsCore/Sources/WorkToolsCore/Model/Settings.swift`：
 
@@ -1229,7 +1229,7 @@ public struct AppSettings: Codable, Equatable {
 }
 ```
 
-- [ ] **Step 4：跑测试确认通过**
+- [x] **Step 4：跑测试确认通过**
 
 ```bash
 cd Packages/WorkToolsCore && swift test --filter SettingsTests
@@ -1237,7 +1237,7 @@ cd Packages/WorkToolsCore && swift test --filter SettingsTests
 
 Expected: PASS —— 3 tests
 
-- [ ] **Step 5：跑全量测试**
+- [x] **Step 5：跑全量测试**
 
 ```bash
 cd Packages/WorkToolsCore && swift test
@@ -1245,7 +1245,7 @@ cd Packages/WorkToolsCore && swift test
 
 Expected: PASS —— 全部测试（1 + 5 + 4 + 6 + 4 + 3 = 23）
 
-- [ ] **Step 6：commit**
+- [x] **Step 6：commit**
 
 ```bash
 git add -A && git commit -m "feat(core): 设置模型 + 音质预设"
@@ -1270,7 +1270,7 @@ git add -A && git commit -m "feat(core): 设置模型 + 音质预设"
 
 > 本 Task 无法本地验证（没有 Xcode），验收靠 CI 的 `xcodebuild` job。
 
-- [ ] **Step 1：实现 Theme**
+- [x] **Step 1：实现 Theme**
 
 `App/Sources/DesignSystem/Theme.swift`：
 
@@ -1294,7 +1294,7 @@ enum Theme {
 }
 ```
 
-- [ ] **Step 2：实现 Components**
+- [x] **Step 2：实现 Components**
 
 `App/Sources/DesignSystem/Components.swift`：
 
@@ -1360,7 +1360,7 @@ struct WTSecondaryButton: View {
 }
 ```
 
-- [ ] **Step 3：实现 HomeView**
+- [x] **Step 3：实现 HomeView**
 
 `App/Sources/Home/HomeView.swift`：
 
@@ -1445,7 +1445,7 @@ struct PlaceholderView: View {
 }
 ```
 
-- [ ] **Step 4：改 App 入口**
+- [x] **Step 4：改 App 入口**
 
 `App/Sources/WorkToolsIOSApp.swift`：
 
@@ -1462,7 +1462,7 @@ struct WorkToolsIOSApp: App {
 }
 ```
 
-- [ ] **Step 5：commit 并推 CI**
+- [x] **Step 5：commit 并推 CI**
 
 ```bash
 git add -A && git commit -m "feat(ios): 设计系统 + 首页"
@@ -1507,7 +1507,7 @@ Expected: CI 的 `iOS` job 显示 `** BUILD SUCCEEDED **`。若失败，看日�
 5. 不要硬编码 UTI，用 `UTType.movie.identifier` 并先 `hasItemConformingToTypeIdentifier` 检查。
 6. iCloud-only 文件会先下载，大文件要有等待/进度提示。
 
-- [ ] **Step 1：写失败的测试**
+- [x] **Step 1：写失败的测试**
 
 `App/Tests/WorkToolsIOSTests/SandboxImporterTests.swift`：
 
@@ -1552,7 +1552,7 @@ final class SandboxImporterTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2：跑测试确认失败**
+- [x] **Step 2：跑测试确认失败**
 
 CI 里跑（本地没有 Xcode）：
 
@@ -1563,7 +1563,7 @@ CI 里跑（本地没有 Xcode）：
 
 Expected: FAIL —— 编译错误「找不到 `SandboxImporter`」
 
-- [ ] **Step 3：实现 SandboxImporter**
+- [x] **Step 3：实现 SandboxImporter**
 
 `App/Sources/Picker/SandboxImporter.swift`：
 
@@ -1608,7 +1608,7 @@ enum SandboxImporter {
 }
 ```
 
-- [ ] **Step 4：实现 DocumentPickerView**
+- [x] **Step 4：实现 DocumentPickerView**
 
 `App/Sources/Picker/DocumentPickerView.swift`：
 
@@ -1650,7 +1650,7 @@ struct DocumentPickerView: UIViewControllerRepresentable {
 }
 ```
 
-- [ ] **Step 5：实现 MediaPicker（PHPicker 桥接）**
+- [x] **Step 5：实现 MediaPicker（PHPicker 桥接）**
 
 `App/Sources/Picker/MediaPicker.swift`：
 
@@ -1716,7 +1716,7 @@ struct MediaPicker: UIViewControllerRepresentable {
 }
 ```
 
-- [ ] **Step 6：实现 PickEmptyStateView**
+- [x] **Step 6：实现 PickEmptyStateView**
 
 `App/Sources/Picker/PickEmptyStateView.swift`：
 
@@ -1779,7 +1779,7 @@ struct PickEmptyStateView: View {
 }
 ```
 
-- [ ] **Step 7：CI 验证**
+- [x] **Step 7：CI 验证**
 
 ```bash
 git add -A && git commit -m "feat(ios): 文件选择器 —— 图库/文件双来源 + 沙盒导入"
@@ -1816,7 +1816,7 @@ Expected: CI 的 `Test` step 全绿。
   - `func addTerm(_ term: String)`、`func removeTerm(correct: String)`
 - Produces: `struct SettingsView: View`、`struct TermsEditorView: View`
 
-- [ ] **Step 1：实现 AppState**
+- [x] **Step 1：实现 AppState**
 
 `App/Sources/Settings/AppState.swift`：
 
@@ -1894,7 +1894,7 @@ final class AppState: ObservableObject {
 }
 ```
 
-- [ ] **Step 2：实现 TermsEditorView**
+- [x] **Step 2：实现 TermsEditorView**
 
 `App/Sources/Settings/TermsEditorView.swift`：
 
@@ -1947,7 +1947,7 @@ struct TermsEditorView: View {
 }
 ```
 
-- [ ] **Step 3：实现 ModelPaths**
+- [x] **Step 3：实现 ModelPaths**
 
 `App/Sources/ASR/ModelPaths.swift`（与 Task C2 的版本一致，C2 不要重复建）：
 
@@ -1999,7 +1999,7 @@ enum ModelPaths {
 }
 ```
 
-- [ ] **Step 4：实现 SettingsView**
+- [x] **Step 4：实现 SettingsView**
 
 `App/Sources/Settings/SettingsView.swift`：
 
@@ -2081,7 +2081,7 @@ struct SettingsView: View {
 }
 ```
 
-- [ ] **Step 5：接到 App 入口**
+- [x] **Step 5：接到 App 入口**
 
 `App/Sources/WorkToolsIOSApp.swift`：
 
@@ -2103,7 +2103,7 @@ struct WorkToolsIOSApp: App {
 
 > `HomeView` 里的每个工具页右上角都要有「更多」按钮 → `SettingsView`（Task B6 里接）。
 
-- [ ] **Step 6：CI 验证**
+- [x] **Step 6：CI 验证**
 
 ```bash
 git add -A && git commit -m "feat(ios): 设置页 + 术语表管理"
@@ -2129,7 +2129,7 @@ Expected: CI 全绿。
 - Produces: `struct HistoryListView: View` —— 搜索框 + 列表 + 「共 N 条记录」+「左滑单条可删除」+「清空历史记录」
 - Produces: `struct TranscriptRowView: View`
 
-- [ ] **Step 1：实现 TranscriptRowView**
+- [x] **Step 1：实现 TranscriptRowView**
 
 ```swift
 import SwiftUI
@@ -2179,7 +2179,7 @@ struct TranscriptRowView: View {
 }
 ```
 
-- [ ] **Step 2：实现 HistoryListView**
+- [x] **Step 2：实现 HistoryListView**
 
 ```swift
 import SwiftUI
@@ -2280,7 +2280,7 @@ struct HistoryListView: View {
 }
 ```
 
-- [ ] **Step 3：实现占位的 TranscriptDetailView（B5 会完善）**
+- [x] **Step 3：实现占位的 TranscriptDetailView（B5 会完善）**
 
 ```swift
 import SwiftUI
@@ -2308,7 +2308,7 @@ struct TranscriptDetailView: View {
 }
 ```
 
-- [ ] **Step 4：CI 验证**
+- [x] **Step 4：CI 验证**
 
 ```bash
 git add -A && git commit -m "feat(ios): 历史文案列表 —— 左滑删除 + 一键清空"
@@ -2338,7 +2338,7 @@ Expected: CI 全绿。
 - Produces: `struct HighlightedTextView: View`
   - `init(text: String, issues: [TermIssue], onReplace: (TermIssue, String) -> Void)`
 
-- [ ] **Step 1：实现 ShareSheet**
+- [x] **Step 1：实现 ShareSheet**
 
 ```swift
 import SwiftUI
@@ -2355,7 +2355,7 @@ struct ShareSheet: UIViewControllerRepresentable {
 }
 ```
 
-- [ ] **Step 2：实现 HighlightedTextView**
+- [x] **Step 2：实现 HighlightedTextView**
 
 点击高亮词 → 弹菜单列出候选（含标准写法）→ 选中即替换。
 
@@ -2436,7 +2436,7 @@ struct HighlightedTextView: View {
 }
 ```
 
-- [ ] **Step 3：实现 TranscriptResultView**
+- [x] **Step 3：实现 TranscriptResultView**
 
 ```swift
 import SwiftUI
@@ -2523,7 +2523,7 @@ struct TranscriptResultView: View {
 }
 ```
 
-- [ ] **Step 4：CI 验证**
+- [x] **Step 4：CI 验证**
 
 ```bash
 git add -A && git commit -m "feat(ios): 文案提取结果页 —— 保存/分享/高亮替换"
@@ -2560,7 +2560,7 @@ Expected: CI 全绿。
 - 压缩：逐页渲染成 JPEG（按目标体积决定质量/尺寸），再用 `UIGraphicsPDFRenderer` 合成新 PDF。
 - iOS 沙盒里输出写 `Application Support/exports/`。
 
-- [ ] **Step 1：实现 PDFService**
+- [x] **Step 1：实现 PDFService**
 
 ```swift
 import Foundation
@@ -2718,7 +2718,7 @@ enum PDFService {
 }
 ```
 
-- [ ] **Step 2：实现 PDFWatermarkView**
+- [x] **Step 2：实现 PDFWatermarkView**
 
 ```swift
 import SwiftUI
@@ -2822,7 +2822,7 @@ struct PDFWatermarkView: View {
 }
 ```
 
-- [ ] **Step 3：实现 PDFToImageView / PDFCompressView**
+- [x] **Step 3：实现 PDFToImageView / PDFCompressView**
 
 （结构与 PDFWatermarkView 相同：`PickEmptyStateView` → 选中卡片 → 参数卡片 → 按钮。）
 
@@ -2830,7 +2830,7 @@ struct PDFWatermarkView: View {
 
 `PDFCompressView`：目标大小输入框（默认 5 MB），点「开始压缩」调 `PDFService.compress`，完成后显示压缩前后体积。
 
-- [ ] **Step 4：CI 验证**
+- [x] **Step 4：CI 验证**
 
 ```bash
 git add -A && git commit -m "feat(ios): PDF 加水印 / 转图片 / 压缩"
@@ -2862,7 +2862,7 @@ Expected: CI 全绿。
 
 **注意**：AVAssetReader 的部分在 iOS 层，不可本地测；PCM 的**切片/时长计算**放可移植层，能本地测。
 
-- [ ] **Step 1：写失败的测试**
+- [x] **Step 1：写失败的测试**
 
 `Packages/WorkToolsCore/Tests/WorkToolsCoreTests/PCMTests.swift`：
 
@@ -2892,7 +2892,7 @@ final class PCMTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2：跑测试确认失败**
+- [x] **Step 2：跑测试确认失败**
 
 ```bash
 cd Packages/WorkToolsCore && swift test --filter PCMTests
@@ -2900,7 +2900,7 @@ cd Packages/WorkToolsCore && swift test --filter PCMTests
 
 Expected: FAIL —— 找不到 `PCM`
 
-- [ ] **Step 3：实现 PCM**
+- [x] **Step 3：实现 PCM**
 
 `Packages/WorkToolsCore/Sources/WorkToolsCore/Audio/PCM.swift`：
 
@@ -2930,7 +2930,7 @@ public struct PCM: Equatable {
 }
 ```
 
-- [ ] **Step 4：跑测试确认通过**
+- [x] **Step 4：跑测试确认通过**
 
 ```bash
 cd Packages/WorkToolsCore && swift test --filter PCMTests
@@ -2938,7 +2938,7 @@ cd Packages/WorkToolsCore && swift test --filter PCMTests
 
 Expected: PASS —— 3 tests
 
-- [ ] **Step 5：实现 iOS 侧 AudioExtractor**
+- [x] **Step 5：实现 iOS 侧 AudioExtractor**
 
 `App/Sources/Media/AudioExtractor.swift`：
 
@@ -3008,7 +3008,7 @@ enum AudioExtractor {
 }
 ```
 
-- [ ] **Step 6：CI 验证**
+- [x] **Step 6：CI 验证**
 
 ```bash
 git add -A && git commit -m "feat(ios): 音频抽取 —— AVAssetReader 转 16k 单声道 PCM"
@@ -3049,7 +3049,7 @@ Expected: CI 全绿（`PCMTests` 也在 CI 的 ubuntu job 跑）。
 > 注意这个包是 **C API 包装**，配置对象必须用**顶层工厂函数**构造，
 > 不能直接调 struct 的 memberwise init。
 
-- [ ] **Step 1：加 SPM 依赖**
+- [x] **Step 1：加 SPM 依赖**
 
 `project.yml` 的 `packages:` 段加：
 
@@ -3073,7 +3073,7 @@ Expected: CI 全绿（`PCMTests` 也在 CI 的 ubuntu job 跑）。
 
 **Swift 模块名是 `SherpaOnnx`**（target 名），所以代码里写 `import SherpaOnnx`。
 
-- [ ] **Step 2：写 tools/fetch-models.sh（下载模型）**
+- [x] **Step 2：写 tools/fetch-models.sh（下载模型）**
 
 模型跟 Mac 版完全同源，走 hf-mirror（国内可直连）。SenseVoice int8 约 228 MB，三个模型合计约 231 MB，
 **不进 git**。
@@ -3132,14 +3132,14 @@ App/Resources/models/
 > 首次运行前需要在真机上跑一次 `fetch-models.sh`，或改成
 > 「首次启动后从服务器下载」的方案（Task C4 已按「模型未就绪」状态做了 UI 分支）。
 
-- [ ] **Step 3：确认 ModelPaths 已就位**
+- [x] **Step 3：确认 ModelPaths 已就位**
 
 `ModelPaths` **已经在 Task B3 建好了**（`App/Sources/ASR/ModelPaths.swift`），
 因为设置页要显示模型状态。B3 会先合进来，本 Task 直接用，**不要重复创建**。
 
 确认该文件存在即可。
 
-- [ ] **Step 4：实现 SenseVoiceRecognizer**
+- [x] **Step 4：实现 SenseVoiceRecognizer**
 
 关键点（都已对着 v2.0.4 源码核过）：
 
@@ -3223,7 +3223,7 @@ final class SenseVoiceRecognizer {
 }
 ```
 
-- [ ] **Step 5：实现 VadSegmenter**
+- [x] **Step 5：实现 VadSegmenter**
 
 关键点（已核过）：
 
@@ -3303,7 +3303,7 @@ enum VadSegmenter {
 }
 ```
 
-- [ ] **Step 6：CI 验证**
+- [x] **Step 6：CI 验证**
 
 ```bash
 git add -A && git commit -m "feat(ios): sherpa-onnx 集成 —— SenseVoice 识别 + Silero VAD 分段"
@@ -3328,7 +3328,7 @@ Expected: CI 全绿（`xcodebuild` 会拉 sherpa-onnx + onnxruntime-libs 两个�
   - `static func convert(videoURL: URL, quality: AudioQuality, outputURL: URL) throws -> URL`
 - Produces: `struct VideoToAudioView: View`
 
-- [ ] **Step 1：实现转换器**
+- [x] **Step 1：实现转换器**
 
 ```swift
 import AVFoundation
@@ -3442,7 +3442,7 @@ enum VideoToAudioConverter {
 }
 ```
 
-- [ ] **Step 2：实现 VideoToAudioView**
+- [x] **Step 2：实现 VideoToAudioView**
 
 结构同 PDFWatermarkView：
 
@@ -3453,7 +3453,7 @@ enum VideoToAudioConverter {
 5. 【开始转换】+【导出到文件】
 6. 右上「更多」→ `SettingsView`
 
-- [ ] **Step 3：CI 验证**
+- [x] **Step 3：CI 验证**
 
 ```bash
 git add -A && git commit -m "feat(ios): 视频转音频"
@@ -3482,7 +3482,7 @@ Expected: CI 全绿。
 > `sourceName` 传进来是因为 `Transcript` 要记来源文件名；
 > 原版在流水线里硬编码了空串，这里补上。
 
-- [ ] **Step 1：实现流水线**
+- [x] **Step 1：实现流水线**
 
 ```swift
 import Foundation
@@ -3542,7 +3542,7 @@ final class TranscribePipeline {
 }
 ```
 
-- [ ] **Step 2：实现 AudioToTextView**
+- [x] **Step 2：实现 AudioToTextView**
 
 结构：
 
@@ -3781,7 +3781,7 @@ enum ModelDownloader {
 > - 下载目录用 `ModelPaths.modelsDirectory`（Documents/models）。
 >   首次下载后 `ModelPaths.isReady` 就变 true，UI 切到「已就绪」。
 
-- [ ] **Step 3：把首页接上**
+- [x] **Step 3：把首页接上**
 
 `HomeView` 的 tools 数组加 `destination` 字段：
 
@@ -3811,7 +3811,7 @@ enum ModelDownloader {
                         } label: {
 ```
 
-- [ ] **Step 4：给各工具页加「更多」按钮**
+- [x] **Step 4：给各工具页加「更多」按钮**
 
 在每个工具页的 `.navigationTitle` 之后加：
 
@@ -3827,7 +3827,7 @@ enum ModelDownloader {
             }
 ```
 
-- [ ] **Step 5：CI 验证**
+- [x] **Step 5：CI 验证**
 
 ```bash
 git add -A && git commit -m "feat(ios): 文稿识别流水线 —— 抽取到结果页端到端打通"
