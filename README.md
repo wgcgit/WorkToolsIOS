@@ -20,10 +20,7 @@ WorkToolsMac（macOS/Windows Electron 版）的 iOS 原生移植版，SwiftUI �
 
 ### 还没做的
 
-- `PrivacyInfo.xcprivacy`（`PDFService` 用了 `FileManager.attributesOfItem(atPath:)`，
-  **上架前**必须补 `NSPrivacyAccessedAPICategoryFileTimestamp` / `C617.1`；
-  只在自己手机上跑的话不影响）
-- 识别模型的下载断点续传（当前是「下不完就整个重下」，并且会按字节数校验，
+- 识别模型的下载**断点续传**（当前是「下不完就整个重下」，并且会按字节数校验，
   对不上会删掉让你重来）
 
 ## 目录

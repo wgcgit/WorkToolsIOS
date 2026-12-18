@@ -28,6 +28,8 @@ enum ModelPaths {
     /// 目录还不存在时这会失败（`setResourceValues` 报错），忽略即可 ——
     /// 下载器建完目录会再调一次。
     static func excludeFromBackup(_ url: URL) {
+        // 目录还不存在时 `setResourceValues` 会抛异常；先判一下，省得每次都白抛一次
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         var mutable = url
