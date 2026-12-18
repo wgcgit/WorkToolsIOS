@@ -1752,6 +1752,8 @@ Expected: CI 的 `Test` step 全绿。
 
 **Files:**
 
+- Create: `App/Sources/ASR/ModelPaths.swift` —— **放这里而不是 C2**：设置页要显示模型状态，
+  B3 就要用到它。（C2 只加 ModelDownloader / 识别器 / VAD，不要重复建 ModelPaths。）
 - Create: `App/Sources/Settings/SettingsView.swift`
 - Create: `App/Sources/Settings/TermsEditorView.swift`
 - Create: `App/Sources/Settings/AppState.swift`
@@ -1897,7 +1899,59 @@ struct TermsEditorView: View {
 }
 ```
 
-- [ ] **Step 3：实现 SettingsView**
+- [ ] **Step 3：实现 ModelPaths**
+
+`App/Sources/ASR/ModelPaths.swift`（与 Task C2 的版本一致，C2 不要重复建）：
+
+```swift
+import Foundation
+
+enum ModelPaths {
+    /// 模型目录。优先用 bundle 里的（随 app 打包的那份），
+    /// 找不到就退回 Documents —— 开发时模型常常是手动放进去的。
+    static var modelsDirectory: URL {
+        if let bundled = Bundle.main.resourceURL?.appendingPathComponent("models") {
+            return bundled
+        }
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        return docs.appendingPathComponent("models")
+    }
+
+    static var senseVoiceModel: URL? {
+        let url = modelsDirectory.appendingPathComponent("sense-voice/model.onnx")
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
+    static var senseVoiceTokens: URL? {
+        let url = modelsDirectory.appendingPathComponent("sense-voice/tokens.txt")
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
+    static var vadModel: URL? {
+        let url = modelsDirectory.appendingPathComponent("silero_vad.onnx")
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
+    static var isReady: Bool {
+        senseVoiceModel != nil && senseVoiceTokens != nil && vadModel != nil
+    }
+
+    /// 模型占用空间（字节）。给设置页显示「模型占用空间」。
+    static func totalSize() -> Int64 {
+        let fm = FileManager.default
+        guard let items = try? fm.contentsOfDirectory(
+            at: modelsDirectory,
+            includingPropertiesForKeys: [.fileSizeKey]
+        ) else { return 0 }
+        return items.reduce(Int64(0)) { sum, url in
+            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            return sum + Int64(size)
+        }
+    }
+}
+```
+
+- [ ] **Step 4：实现 SettingsView**
 
 `App/Sources/Settings/SettingsView.swift`：
 
@@ -1939,13 +1993,25 @@ struct SettingsView: View {
 
             Section("识别模型") {
                 HStack {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Color(red: 0x10 / 255, green: 0xB9 / 255, blue: 0x81 / 255))
-                    Text("本地识别模型已就绪")
+                    Image(systemName: ModelPaths.isReady ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                        .foregroundStyle(
+                            ModelPaths.isReady
+                                ? Color(red: 0x10 / 255, green: 0xB9 / 255, blue: 0x81 / 255)
+                                : Color(red: 0xF5 / 255, green: 0x9E / 255, blue: 0x0B / 255)
+                        )
+                    Text(ModelPaths.isReady ? "已就绪" : "未就绪")
                         .font(.system(size: 15, weight: .semibold))
                 }
                 Text("全程离线识别，文件不出本机。")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.textSecondary)
+                HStack {
+                    Text("模型占用空间")
+                    Spacer()
+                    Text(ByteCountFormatter.string(fromByteCount: ModelPaths.totalSize(), countStyle: .file))
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.textMuted)
+                }
                 Text("模型存放在 应用内 /models")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.textMuted)
@@ -1967,7 +2033,7 @@ struct SettingsView: View {
 }
 ```
 
-- [ ] **Step 4：接到 App 入口**
+- [ ] **Step 5：接到 App 入口**
 
 `App/Sources/WorkToolsIOSApp.swift`：
 
@@ -1989,7 +2055,7 @@ struct WorkToolsIOSApp: App {
 
 > `HomeView` 里的每个工具页右上角都要有「更多」按钮 → `SettingsView`（Task B6 里接）。
 
-- [ ] **Step 5：CI 验证**
+- [ ] **Step 6：CI 验证**
 
 ```bash
 git add -A && git commit -m "feat(ios): 设置页 + 术语表管理"
@@ -2910,7 +2976,6 @@ Expected: CI 全绿（`PCMTests` 也在 CI 的 ubuntu job 跑）。
 **Files:**
 
 - Modify: `project.yml` —— 加 `sherpa-onnx` SPM 依赖
-- Create: `App/Sources/ASR/ModelPaths.swift`
 - Create: `App/Sources/ASR/SenseVoiceRecognizer.swift`
 - Create: `App/Sources/ASR/VadSegmenter.swift`
 - Create: `tools/fetch-models.sh` —— 下载模型（与 Mac 版同一批文件）
@@ -3019,42 +3084,12 @@ App/Resources/models/
 > 首次运行前需要在真机上跑一次 `fetch-models.sh`，或改成
 > 「首次启动后从服务器下载」的方案（Task C4 已按「模型未就绪」状态做了 UI 分支）。
 
-- [ ] **Step 3：实现 ModelPaths**
+- [ ] **Step 3：确认 ModelPaths 已就位**
 
-```swift
-import Foundation
+`ModelPaths` **已经在 Task B3 建好了**（`App/Sources/ASR/ModelPaths.swift`），
+因为设置页要显示模型状态。B3 会先合进来，本 Task 直接用，**不要重复创建**。
 
-enum ModelPaths {
-    /// 模型目录。优先用 bundle 里的（随 app 打包的那份），
-    /// 找不到就退回 Documents —— 开发时模型常常是手动放进去的。
-    static var modelsDirectory: URL {
-        if let bundled = Bundle.main.resourceURL?.appendingPathComponent("models") {
-            return bundled
-        }
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        return docs.appendingPathComponent("models")
-    }
-
-    static var senseVoiceModel: URL? {
-        let url = modelsDirectory.appendingPathComponent("sense-voice/model.onnx")
-        return FileManager.default.fileExists(atPath: url.path) ? url : nil
-    }
-
-    static var senseVoiceTokens: URL? {
-        let url = modelsDirectory.appendingPathComponent("sense-voice/tokens.txt")
-        return FileManager.default.fileExists(atPath: url.path) ? url : nil
-    }
-
-    static var vadModel: URL? {
-        let url = modelsDirectory.appendingPathComponent("silero_vad.onnx")
-        return FileManager.default.fileExists(atPath: url.path) ? url : nil
-    }
-
-    static var isReady: Bool {
-        senseVoiceModel != nil && senseVoiceTokens != nil && vadModel != nil
-    }
-}
-```
+确认该文件存在即可。
 
 - [ ] **Step 4：实现 SenseVoiceRecognizer**
 
