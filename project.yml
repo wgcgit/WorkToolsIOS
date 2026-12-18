@@ -9,6 +9,9 @@ options:
 packages:
   WorkToolsCore:
     path: Packages/WorkToolsCore
+  sherpa-onnx:
+    url: https://github.com/k2-fsa/sherpa-onnx
+    exactVersion: 2.0.4
 
 targets:
   WorkToolsIOS:
@@ -23,6 +26,8 @@ targets:
     dependencies:
       - package: WorkToolsCore
         product: WorkToolsCore
+      - package: sherpa-onnx
+        product: sherpa-onnx
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.worktools.ios
