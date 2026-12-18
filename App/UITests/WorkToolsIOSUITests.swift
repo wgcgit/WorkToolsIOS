@@ -94,7 +94,7 @@ final class WorkToolsIOSUITests: XCTestCase {
                 "「\(tool.title)」页缺空状态"
             )
 
-            attachScreenshot("02-\(tool.id)")
+            attachScreenshot("02-" + tool.id.replacingOccurrences(of: ".", with: "-"))
 
             goBack(from: tool.title, to: homeTitle)
         }

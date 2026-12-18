@@ -127,43 +127,53 @@ TEST_STATUS=$?
 set -e
 
 echo "==> 导出截图"
-# xcresulttool 把附件导成一堆 UUID 文件名，靠 manifest.json 才能还原出名字。
-# 但 manifest 的结构随 Xcode 版本变过好几轮，字段名也不太一样 ——
-# 所以这里不指望 manifest：直接按文件头（PNG/JPEG 魔数）认图片，
-# manifest 只用来「锦上添花」地起个好名字。认不出名字就按序号排。
+# xcresulttool 把附件导成一堆「UUID.png」，名字只出现在 manifest.json 和它的
+# 标准输出里。manifest 的结构随 Xcode 版本变过好几轮，不可靠；
+# 但标准输出一直是「File: X.png, suggested name: "名字_0_UUID.png"」这种格式，
+# 直接解析它最稳 —— 名字取 suggested name 里 "_0_" 前面的那段。
 if xcrun xcresulttool export attachments \
   --path "$RESULT_BUNDLE" \
   --output-path "$ATTACHMENTS_DIR" > "$ATTACHMENTS_DIR.log" 2>&1; then
   cat "$ATTACHMENTS_DIR.log"
-  python3 - "$ATTACHMENTS_DIR" "$SCREENSHOT_DIR" <<'PY2'
-import json, os, shutil, sys
+  python3 - "$ATTACHMENTS_DIR" "$SCREENSHOT_DIR" "$ATTACHMENTS_DIR.log" <<'PY2'
+import json, os, re, shutil, sys
 
-src, dst = sys.argv[1], sys.argv[2]
+src, dst, log = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(dst, exist_ok=True)
 
-# 1) 先把 manifest 读成「导出文件名 -> 可读名字」的映射（结构不同时就当没有）
 names = {}
+
+# 1) 首选：解析 xcresulttool 的标准输出
+#    形如： File: 939DC524-....png, suggested name: "01-home_0_2D43....png"
+if os.path.exists(log):
+    with open(log, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            m = re.search(r'File:\s*(\S+?),\s*suggested name:\s*"(.+?)"', line)
+            if not m:
+                continue
+            exported, suggested = m.group(1), m.group(2)
+            # "01-home_0_<uuid>.png" -> "01-home"
+            label = suggested.split("_0_")[0]
+            label = os.path.splitext(label)[0]
+            if label:
+                names[exported] = label
+
+# 2) 兜底：manifest.json（结构变过，认不出就算了）
 manifest_path = os.path.join(src, "manifest.json")
 if os.path.exists(manifest_path):
     try:
         with open(manifest_path, encoding="utf-8") as f:
             manifest = json.load(f)
-        if isinstance(manifest, dict):
-            items = manifest.get("attachments") or manifest.get("Attachments") or []
-        else:
-            items = manifest
-        for item in items:
+        items = manifest.get("attachments") if isinstance(manifest, dict) else manifest
+        for item in items or []:
             exported = item.get("exportedFileName")
             label = item.get("suggestedHumanReadableName") or item.get("name")
-            if exported and label:
-                names[exported] = label
+            if exported and label and exported not in names:
+                names[exported] = os.path.splitext(label.split("_0_")[0])[0]
     except Exception as exc:
         print(f"    manifest 解析失败（不影响导出）：{exc}")
 
-if not names:
-    print("    没有可用的 manifest 名字映射，改用序号命名")
-
-# 2) 按文件头认图片 —— 不依赖扩展名
+# 3) 按文件头认图片 —— 不依赖扩展名
 def sniff(path):
     try:
         with open(path, "rb") as f:
@@ -200,8 +210,8 @@ for index, entry in enumerate(sorted(os.listdir(src))):
 
 print(f"    导出 {count} 张截图到 {dst}/")
 
-# 3) 诊断：把导出目录和 manifest 的结构打进 CI 日志，
-#    万一以后又是 0 张，能一眼看出是「没导出」还是「认不出」。
+# 4) 诊断：一张都没认出来时，把目录内容和 manifest 开头打进 CI 日志，
+#    下次再出问题能一眼看出是「没导出」还是「认不出」。
 if count == 0:
     print("    没认出任何图片。导出目录里的文件：")
     for entry in sorted(os.listdir(src)):
@@ -211,9 +221,8 @@ if count == 0:
         print(f"      - {entry} ({os.path.getsize(full)} bytes)")
     if os.path.exists(manifest_path):
         with open(manifest_path, encoding="utf-8") as f:
-            raw = f.read(2000)
-        print("    manifest.json 开头：")
-        print(raw)
+            print("    manifest.json 开头：")
+            print(f.read(2000))
 
 PY2
 else
