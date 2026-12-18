@@ -32,6 +32,30 @@ jobs:
       - name: Build
         run: xcodebuild -project WorkToolsIOS.xcodeproj -scheme WorkToolsIOS -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO
 
+  # 真机版：编出能装到 iPhone 上的 ipa（未签名）。
+  # 这一步同时回答一个关键问题 —— sherpa-onnx / onnxruntime 的 xcframework
+  # 到底有没有 ios-arm64 真机切片（模拟器切片过不代表真机能跑）。
+  ios-device:
+    name: iOS (真机 ipa，未签名)
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: show Xcode version
+        run: xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: bash tools/gen-project.sh
+      - name: Build ipa for device
+        run: bash tools/build-device.sh Release
+      - name: Upload ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: build/WorkToolsIOS.ipa
+          if-no-files-found: error
+
   # 编译通过 ≠ 能跑。这一段把 App 真的在模拟器上启动起来，
   # 逐个页面点进去 —— 抓 SwiftUI 的运行时崩溃（body 求值、EnvironmentObject、
   # 导航目标构造）这类编译期看不见的坑。
