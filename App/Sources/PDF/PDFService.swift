@@ -440,11 +440,12 @@ enum PDFService {
             let imageNumber = pageNumber + 2
 
             let media = "\(page.mediaWidth) \(page.mediaHeight)"
-            addObject(Data(
-                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 \(media)] "
-                    + "/Resources << /XObject << /Im0 \(imageNumber) 0 R >> >> "
-                    + "/Contents \(contentNumber) 0 R >>".utf8
-            ))
+            // 注意：`.utf8` 的优先级比 `+` 高，所以必须先把整个字符串拼好再 `.utf8`，
+            // 否则最后一段是 String.UTF8View，和前面的 String 加不起来。
+            let pageDict = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 \(media)] "
+                + "/Resources << /XObject << /Im0 \(imageNumber) 0 R >> >> "
+                + "/Contents \(contentNumber) 0 R >>"
+            addObject(Data(pageDict.utf8))
 
             let content = "q\n\(page.mediaWidth) 0 0 \(page.mediaHeight) 0 0 cm\n/Im0 Do\nQ\n"
             let contentData = Data(content.utf8)
@@ -454,9 +455,9 @@ enum PDFService {
             addObject(contentObject)
 
             var imageObject = Data(
-                "<< /Type /XObject /Subtype /Image /Width \(page.pixelWidth) /Height \(page.pixelHeight) "
+                ("<< /Type /XObject /Subtype /Image /Width \(page.pixelWidth) /Height \(page.pixelHeight) "
                     + "/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode "
-                    + "/Length \(page.jpeg.count) >>\nstream\n".utf8
+                    + "/Length \(page.jpeg.count) >>\nstream\n").utf8
             )
             imageObject.append(page.jpeg)
             imageObject.append(Data("\nendstream".utf8))
