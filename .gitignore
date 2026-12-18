@@ -24,3 +24,12 @@ build/
 # Python 缓存
 __pycache__/
 *.pyc
+
+# 临时 API 响应（GitHub Actions 查询用）
+a.json
+arts.json
+d.json
+j.json
+jobs.json
+r.json
+runs.json
