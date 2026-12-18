@@ -11,7 +11,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SSH_HOST="${WORKTOOLS_TEST_HOST:-root@47.99.75.62}"
-REMOTE_DIR="/opt/worktools-core-test"
+REMOTE_DIR="${WORKTOOLS_TEST_DIR:-/opt/worktools-core-test}"
 SWIFT_BIN="/opt/swift-6.3.3-RELEASE-amazonlinux2/usr/bin"
 
 echo "→ 同步 Packages/WorkToolsCore 到 $SSH_HOST"
