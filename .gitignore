@@ -20,3 +20,7 @@ App/Resources/models/
 
 # 构建产物（xcodebuild / xcresult）
 build/
+
+# Python 缓存
+__pycache__/
+*.pyc
