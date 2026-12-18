@@ -2,9 +2,12 @@ import SwiftUI
 
 @main
 struct WorkToolsIOSApp: App {
+    @StateObject private var app = AppState()
+
     var body: some Scene {
         WindowGroup {
-            Text("办公常用工具")
+            HomeView()
+                .environmentObject(app)
         }
     }
 }
