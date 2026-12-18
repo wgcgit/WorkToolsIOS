@@ -31,3 +31,29 @@ jobs:
         run: bash tools/gen-project.sh
       - name: Build
         run: xcodebuild -project WorkToolsIOS.xcodeproj -scheme WorkToolsIOS -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO
+
+  # 编译通过 ≠ 能跑。这一段把 App 真的在模拟器上启动起来，
+  # 逐个页面点进去 —— 抓 SwiftUI 的运行时崩溃（body 求值、EnvironmentObject、
+  # 导航目标构造）这类编译期看不见的坑。
+  ios-ui-test:
+    name: iOS (模拟器 UI 冒烟测试)
+    runs-on: macos-15
+    # 模拟器启动慢，跑完要关机，30 分钟不够就 45 分钟。
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: show Xcode version
+        run: xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: bash tools/gen-project.sh
+      - name: Run UI smoke tests on simulator
+        run: bash tools/run-ui-tests.sh
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: build/screenshots
+          if-no-files-found: ignore

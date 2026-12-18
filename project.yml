@@ -40,14 +40,33 @@ targets:
         CODE_SIGN_STYLE: Automatic
         ENABLE_USER_SCRIPT_SANDBOXING: YES
 
+  # UI 冒烟测试目标：真机/模拟器上把 App 跑起来，逐页验证能打开。
+  # 只断言「能进到哪个页面」，不做像素对比 —— 目的是抓编译期看不见的运行时问题
+  # （SwiftUI body 求值崩溃、缺 EnvironmentObject、导航目标构造失败）。
+  WorkToolsIOSUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: App/UITests
+    dependencies:
+      - target: WorkToolsIOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.worktools.ios.uitests
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        # XCUITest 需要知道被测 App 是哪个，否则 XCUIApplication() 不知道启动谁。
+        TEST_TARGET_NAME: WorkToolsIOS
+
 schemes:
   WorkToolsIOS:
     build:
       targets:
         WorkToolsIOS: all
+        WorkToolsIOSUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
-        - WorkToolsIOS
+        - WorkToolsIOSUITests

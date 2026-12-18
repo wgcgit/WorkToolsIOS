@@ -17,3 +17,6 @@ runs.json
 
 # 本地识别模型（228 MB，不入 git；用 tools/fetch-models.sh 下载）
 App/Resources/models/
+
+# 构建产物（xcodebuild / xcresult）
+build/

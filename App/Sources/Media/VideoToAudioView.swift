@@ -81,6 +81,7 @@ struct VideoToAudioView: View {
                         .font(.system(size: 15))
                         .foregroundStyle(Theme.primary)
                 }
+                .accessibilityIdentifier("nav.more")
             }
         }
         .sheet(isPresented: $showMediaPicker) {

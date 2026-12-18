@@ -102,6 +102,7 @@ struct HistoryListView: View {
                         .font(.system(size: 15))
                         .foregroundStyle(Theme.primary)
                 }
+                .accessibilityIdentifier("nav.more")
             }
         }
         // 底部「清空历史记录」：白底灰边、红色文字，固定在屏幕底部
@@ -125,6 +126,7 @@ struct HistoryListView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 12)
             .background(Theme.background)
+            .accessibilityIdentifier("history.clearAll")
         }
         .confirmationDialog(
             "清空后无法恢复，确定清空全部 \(app.transcripts.count) 条记录？",

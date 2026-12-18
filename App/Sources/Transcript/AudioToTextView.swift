@@ -247,6 +247,7 @@ struct AudioToTextView: View {
                         .font(.system(size: 15))
                         .foregroundStyle(Theme.primary)
                 }
+                .accessibilityIdentifier("nav.more")
             }
         }
         .sheet(isPresented: $showMediaPicker) {
@@ -358,6 +359,7 @@ struct AudioToTextView: View {
         }
         .buttonStyle(.plain)
         .padding(.top, 2)
+        .accessibilityIdentifier("asr.downloadModel")
     }
 
     /// 字节级进度条（下载中禁用【开始提取】）。
@@ -480,6 +482,7 @@ struct AudioToTextView: View {
                     )
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("asr.history")
         }
     }
 

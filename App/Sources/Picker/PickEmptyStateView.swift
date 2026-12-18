@@ -59,6 +59,7 @@ struct PickEmptyStateView: View {
                 )
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("picker.chooseFile")
 
             if showsActionSheet {
                 Text("可以从「照片」里选视频，也可以从「文件」里选任意格式")

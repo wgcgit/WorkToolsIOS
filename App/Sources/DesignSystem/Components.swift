@@ -33,6 +33,7 @@ struct WTPrimaryButton: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
+        .accessibilityIdentifier("primary.\(title)")
     }
 }
 

@@ -8,14 +8,17 @@ struct HomeView: View {
         let icon: String
         /// 点卡片进去的页面。
         let destination: AnyView
+        /// 无障碍标识符。UI 测试靠它定位卡片 —— 靠中文标题定位太脆
+        ///（标题文案一改，测试就瞎）。
+        let identifier: String
     }
 
     private let tools: [Tool] = [
-        Tool(title: "PDF 加水印", subtitle: "为 PDF 文档添加文字水印", icon: "doc.text.fill", destination: AnyView(PDFWatermarkView())),
-        Tool(title: "PDF 转图片 PDF", subtitle: "将 PDF 转换为图片 PDF", icon: "photo.on.rectangle", destination: AnyView(PDFToImageView())),
-        Tool(title: "PDF 压缩", subtitle: "减小 PDF 文件体积", icon: "arrow.down.right.and.arrow.up.left", destination: AnyView(PDFCompressView())),
-        Tool(title: "视频转音频", subtitle: "把视频音轨提取成 m4a", icon: "waveform", destination: AnyView(VideoToAudioView())),
-        Tool(title: "音视频文案提取", subtitle: "本地识别语音，输出文稿 txt", icon: "text.bubble", destination: AnyView(AudioToTextView())),
+        Tool(title: "PDF 加水印", subtitle: "为 PDF 文档添加文字水印", icon: "doc.text.fill", identifier: "tool.pdfWatermark", destination: AnyView(PDFWatermarkView())),
+        Tool(title: "PDF 转图片 PDF", subtitle: "将 PDF 转换为图片 PDF", icon: "photo.on.rectangle", identifier: "tool.pdfToImage", destination: AnyView(PDFToImageView())),
+        Tool(title: "PDF 压缩", subtitle: "减小 PDF 文件体积", icon: "arrow.down.right.and.arrow.up.left", identifier: "tool.pdfCompress", destination: AnyView(PDFCompressView())),
+        Tool(title: "视频转音频", subtitle: "把视频音轨提取成 m4a", icon: "waveform", identifier: "tool.videoToAudio", destination: AnyView(VideoToAudioView())),
+        Tool(title: "音视频文案提取", subtitle: "本地识别语音，输出文稿 txt", icon: "text.bubble", identifier: "tool.audioToText", destination: AnyView(AudioToTextView())),
     ]
 
     var body: some View {
@@ -56,6 +59,7 @@ struct HomeView: View {
                             }
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier(tool.identifier)
                     }
                 }
                 .padding(16)

@@ -20,6 +20,7 @@ struct SettingsView: View {
                             .foregroundStyle(Theme.textMuted)
                     }
                 }
+                .accessibilityIdentifier("settings.terms")
             }
 
             Section("默认音质") {
