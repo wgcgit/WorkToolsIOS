@@ -14,7 +14,24 @@ enum ModelPaths {
     /// 可写的模型目录：Documents/models。Task C4 的下载器写这里。
     static var modelsDirectory: URL {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        return docs.appendingPathComponent("models", isDirectory: true)
+        let dir = docs.appendingPathComponent("models", isDirectory: true)
+        excludeFromBackup(dir)
+        return dir
+    }
+
+    /// 把目录标成「不进 iCloud 备份」。
+    ///
+    /// 模型有 231 MB，躺在 `Documents` 里默认会被 iCloud/iTunes 备份带走：
+    /// 白白占备份额度、每次备份都传一遍。模型是从网上按需下载的，
+    /// 删了重下就行，没必要备份。
+    ///
+    /// 目录还不存在时这会失败（`setResourceValues` 报错），忽略即可 ——
+    /// 下载器建完目录会再调一次。
+    static func excludeFromBackup(_ url: URL) {
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        var mutable = url
+        try? mutable.setResourceValues(values)
     }
 
     /// bundle 里打包的模型目录（只读）。

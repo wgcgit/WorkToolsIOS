@@ -89,6 +89,8 @@ enum ModelDownloader {
         onProgress: @escaping (Int64, Int64, String) -> Void
     ) async throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        // 231 MB 的模型别进 iCloud 备份（目录建好了，这时打标记才有效）
+        ModelPaths.excludeFromBackup(directory)
 
         for spec in files {
             let target = directory.appendingPathComponent(spec.dest)
@@ -118,7 +120,8 @@ enum ModelDownloader {
                     onProgress(got, spec.expected, spec.label)
                 }
             )
-            onProgress(spec.expected, spec.expected, spec.label)        }
+            onProgress(spec.expected, spec.expected, spec.label)
+        }
     }
 
     /// 下载单个文件到 target，顺带报字节级进度。
