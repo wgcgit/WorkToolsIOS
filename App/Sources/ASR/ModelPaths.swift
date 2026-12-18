@@ -26,12 +26,41 @@ enum ModelPaths {
 
     /// 在 bundle 和 Documents 里找某个模型文件，返回第一个存在的。
     private static func locate(_ relativePath: String) -> URL? {
-        let candidates = [bundledModelsDirectory, modelsDirectory].compactMap { $0 }
-        for dir in candidates {
-            let url = dir.appendingPathComponent(relativePath)
-            if FileManager.default.fileExists(atPath: url.path) {
-                return url
-            }
+        let fm = FileManager.default
+
+        // Documents/models 是可写目录，模型下载器写这儿；
+        // bundle 里的是打包进来的副本。
+        // bundle 的 resources 阶段会**打平目录结构**（`App/Resources/models/...`
+        // 进 bundle 后变成 `models/...` 或直接 `model.onnx`），
+        // 所以每种可能的布局都试一遍。
+        var candidates: [URL] = []
+
+        let docs = modelsDirectory.appendingPathComponent(relativePath)
+        candidates.append(docs)
+
+        if let resourceRoot = Bundle.main.resourceURL {
+            candidates.append(resourceRoot.appendingPathComponent(relativePath))
+            candidates.append(
+                resourceRoot.appendingPathComponent(
+                    relativePath.replacingOccurrences(of: "/", with: "-")
+                )
+            )
+            // 目录被打平：只剩文件名
+            candidates.append(
+                resourceRoot.appendingPathComponent(
+                    (relativePath as NSString).lastPathComponent
+                )
+            )
+            // 或者按 bundle 的 models 目录找
+            candidates.append(
+                resourceRoot
+                    .appendingPathComponent("models", isDirectory: true)
+                    .appendingPathComponent(relativePath)
+            )
+        }
+
+        for url in candidates where fm.fileExists(atPath: url.path) {
+            return url
         }
         return nil
     }
@@ -53,27 +82,24 @@ enum ModelPaths {
     }
 
     /// 模型占用空间（字节）。给设置页显示「模型占用空间」。
-    /// 递归统计子目录 —— 只算目录自身的 `.fileSizeKey` 会得到几十 KB 的假数字。
+    /// 只统计这三个模型文件 —— 别把整个 bundle 根目录都算进去
+    /// （那里还有图标、Info.plist 之类）。
     static func totalSize() -> Int64 {
-        let dirs = [bundledModelsDirectory, modelsDirectory].compactMap { $0 }
-        return dirs.reduce(Int64(0)) { sum, dir in
-            sum + directorySize(dir)
-        }
-    }
+        // 三个模型文件的相对路径。统计「模型占用空间」时只算这几个，
+        // 别把整个 bundle 根目录都算进去（那里还有图标、Info.plist 之类）。
+        let knownFiles = ["sense-voice/model.onnx", "sense-voice/tokens.txt", "silero_vad.onnx"]
 
-    private static func directorySize(_ url: URL) -> Int64 {
-        let fm = FileManager.default
-        guard let items = try? fm.contentsOfDirectory(
-            at: url,
-            includingPropertiesForKeys: [.fileSizeKey, .isDirectoryKey]
-        ) else { return 0 }
+        var total: Int64 = 0
+        var counted: Set<URL> = []
 
-        return items.reduce(Int64(0)) { sum, item in
-            let values = try? item.resourceValues(forKeys: [.fileSizeKey, .isDirectoryKey])
-            if values?.isDirectory == true {
-                return sum + directorySize(item)
-            }
-            return sum + Int64(values?.fileSize ?? 0)
+        for relativePath in knownFiles {
+            guard let url = locate(relativePath) else { continue }
+            // 同一个文件可能被两条候选路径命中，只算一次
+            guard !counted.contains(url) else { continue }
+            counted.insert(url)
+            let values = try? url.resourceValues(forKeys: [.fileSizeKey])
+            total += Int64(values?.fileSize ?? 0)
         }
+        return total
     }
 }
