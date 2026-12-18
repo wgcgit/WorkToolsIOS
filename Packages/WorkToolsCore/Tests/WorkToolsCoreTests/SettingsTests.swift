@@ -23,4 +23,21 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(AudioQuality.standard.displayName, "标准")
         XCTAssertEqual(AudioQuality.high.displayName, "高音质")
     }
+
+    /// 老的 settings.json 缺字段时要能解码出来，不能整个丢掉用户的术语表。
+    /// （以后给 AppSettings 加字段时尤其重要。）
+    func testDecodesPartialJSONWithDefaults() throws {
+        let json = Data("""
+        { "normalizeNumbers": false }
+        """.utf8)
+        let s = try JSONDecoder().decode(AppSettings.self, from: json)
+        XCTAssertFalse(s.normalizeNumbers)
+        XCTAssertEqual(s.quality, .standard)
+        XCTAssertTrue(s.terms.isEmpty)
+    }
+
+    func testDecodesEmptyObjectWithDefaults() throws {
+        let s = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
+        XCTAssertEqual(s, AppSettings())
+    }
 }
