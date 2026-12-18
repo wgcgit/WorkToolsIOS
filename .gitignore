@@ -13,3 +13,6 @@ Packages/*/.build/
 # 临时
 *.log
 /tmp/
+
+# 临时
+runs.json
