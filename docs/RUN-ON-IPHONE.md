@@ -19,6 +19,22 @@
 **建议**：先用**路 B**把 App 装上、确认能用（这条路本仓库已经全部自动化了）；
 等确认功能没问题了，如果想改代码调试，再买/借一台 Mac 走路 A。
 
+### 路 B 的「一条龙」（三步）
+
+```bash
+# ① 拿到并验收 ipa（自动找 CI 上最新的包）
+set GITHUB_TOKEN=ghp_xxxx          # GitHub token（勾 repo 权限）
+python tools/fetch-ipa.py            # 装完 Sideloadly 后，产出 build/ipa/WorkToolsIOS.ipa
+
+# ② 用 Sideloadly 装（见 §2）
+#    选 ipa → 填 Apple ID → 选设备 → Start
+
+# ③ iPhone 上：设置 → 隐私与安全性 → 开发者模式 → 打开
+#    然后从桌面点开「办公常用工具」
+```
+
+**就这三步。** 细节和报错处理往下看。
+
 ---
 
 ## 1. 路 B：Windows + Sideloadly（推荐先走这条）
@@ -306,6 +322,9 @@ bash tools/build-device.sh Release
 
 # 验收 ipa 是不是真机版（Windows 也能跑）
 python tools/check_ipa.py build/WorkToolsIOS.ipa
+
+# 下载 CI 上最新的 ipa 并当场验收（Windows 也能跑）
+python tools/fetch-ipa.py            # 加 --proxy 走 gh-proxy.com
 
 # 自测上面的验收工具
 python tools/selftest-check-ipa.py
