@@ -25,5 +25,11 @@ tar -C "$REPO_ROOT/Packages/WorkToolsCore" \
   "tar -C '$REMOTE_DIR' -xf -"
 
 echo "→ swift test"
+# 注意：没有参数时不能传空串过去（swift test 会报 "Unexpected argument ''"），
+# 所以先把参数拼好，空的时候就是空命令。
+TEST_ARGS=""
+if [ $# -gt 0 ]; then
+  TEST_ARGS="$(printf '%q ' "$@")"
+fi
 ssh -o BatchMode=yes -o StrictHostKeyChecking=no "$SSH_HOST" \
-  "export PATH='$SWIFT_BIN':\$PATH && cd '$REMOTE_DIR' && swift test $(printf '%q ' "$@")"
+  "export PATH='$SWIFT_BIN':\$PATH && cd '$REMOTE_DIR' && swift test $TEST_ARGS"
