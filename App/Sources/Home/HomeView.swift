@@ -14,11 +14,11 @@ struct HomeView: View {
     }
 
     private let tools: [Tool] = [
-        Tool(title: "PDF 加水印", subtitle: "为 PDF 文档添加文字水印", icon: "doc.text.fill", identifier: "tool.pdfWatermark", destination: AnyView(PDFWatermarkView())),
-        Tool(title: "PDF 转图片 PDF", subtitle: "将 PDF 转换为图片 PDF", icon: "photo.on.rectangle", identifier: "tool.pdfToImage", destination: AnyView(PDFToImageView())),
-        Tool(title: "PDF 压缩", subtitle: "减小 PDF 文件体积", icon: "arrow.down.right.and.arrow.up.left", identifier: "tool.pdfCompress", destination: AnyView(PDFCompressView())),
-        Tool(title: "视频转音频", subtitle: "把视频音轨提取成 m4a", icon: "waveform", identifier: "tool.videoToAudio", destination: AnyView(VideoToAudioView())),
-        Tool(title: "音视频文案提取", subtitle: "本地识别语音，输出文稿 txt", icon: "text.bubble", identifier: "tool.audioToText", destination: AnyView(AudioToTextView())),
+        Tool(title: "PDF 加水印", subtitle: "为 PDF 文档添加文字水印", icon: "doc.text.fill", destination: AnyView(PDFWatermarkView()), identifier: "tool.pdfWatermark"),
+        Tool(title: "PDF 转图片 PDF", subtitle: "将 PDF 转换为图片 PDF", icon: "photo.on.rectangle", destination: AnyView(PDFToImageView()), identifier: "tool.pdfToImage"),
+        Tool(title: "PDF 压缩", subtitle: "减小 PDF 文件体积", icon: "arrow.down.right.and.arrow.up.left", destination: AnyView(PDFCompressView()), identifier: "tool.pdfCompress"),
+        Tool(title: "视频转音频", subtitle: "把视频音轨提取成 m4a", icon: "waveform", destination: AnyView(VideoToAudioView()), identifier: "tool.videoToAudio"),
+        Tool(title: "音视频文案提取", subtitle: "本地识别语音，输出文稿 txt", icon: "text.bubble", destination: AnyView(AudioToTextView()), identifier: "tool.audioToText"),
     ]
 
     var body: some View {
