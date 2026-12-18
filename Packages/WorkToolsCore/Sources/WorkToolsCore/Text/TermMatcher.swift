@@ -1,33 +1,5 @@
 import Foundation
 
-public struct Term: Codable, Equatable, Hashable {
-    public var correct: String
-    public var aliases: [String]
-
-    public init(correct: String, aliases: [String] = []) {
-        self.correct = correct
-        self.aliases = aliases
-    }
-}
-
-public struct TermIssue: Codable, Equatable {
-    public var start: Int
-    public var end: Int
-    public var text: String
-    public var suggestion: String
-    public var term: String
-    public var score: Double
-
-    public init(start: Int, end: Int, text: String, suggestion: String, term: String, score: Double) {
-        self.start = start
-        self.end = end
-        self.text = text
-        self.suggestion = suggestion
-        self.term = term
-        self.score = score
-    }
-}
-
 public enum TermMatcher {
     /// 在文本里找疑似写错的术语（只标出来，不自动替换）。
     public static func findIssues(
