@@ -218,49 +218,54 @@ def check_app(root, problems, notes):
     return info
 
 
+def check_ipa_file(target, problems, notes):
+    """检查一个 ipa（zip）或 .app 目录，把问题塞进 problems。"""
+    if os.path.isdir(target) and target.endswith(".app"):
+        print("检查 .app：%s" % target)
+        check_app(target, problems, notes)
+        return
+
+    if not zipfile.is_zipfile(target):
+        problems.append("找不到文件（或者不是 zip）：%s" % target)
+        return
+
+    print("检查 ipa：%s（%.1f MB）" % (target, os.path.getsize(target) / 1024 / 1024))
+    with zipfile.ZipFile(target) as z:
+        payload = [n for n in z.namelist() if n.startswith("Payload/") and n.endswith(".app/")]
+        if not payload:
+            problems.append("打包结构不对：没有 Payload/*.app/")
+            return
+        app_root = payload[0][:-1]  # 去掉结尾的 /
+        names = z.namelist()
+        # 把 .app 抽到临时目录再检查
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            target_dir = os.path.join(tmp, "app")
+            os.makedirs(target_dir, exist_ok=True)
+            for n in names:
+                if not n.startswith(app_root):
+                    continue
+                rel = n[len(app_root):].lstrip("/")
+                if not rel:
+                    continue
+                dest = os.path.join(target_dir, rel.replace("/", os.sep))
+                if n.endswith("/"):
+                    os.makedirs(dest, exist_ok=True)
+                    continue
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                with z.open(n) as src, open(dest, "wb") as out:
+                    out.write(src.read())
+            check_app(target_dir, problems, notes)
+
+
 def main():
     if len(sys.argv) != 2:
         print(__doc__)
         return 1
 
-    target = sys.argv[1]
     problems = []
     notes = []
-
-    if os.path.isdir(target) and target.endswith(".app"):
-        print("检查 .app：%s" % target)
-        check_app(target, problems, notes)
-    elif zipfile.is_zipfile(target):
-        print("检查 ipa：%s（%.1f MB）" % (target, os.path.getsize(target) / 1024 / 1024))
-        with zipfile.ZipFile(target) as z:
-            payload = [n for n in z.namelist() if n.startswith("Payload/") and n.endswith(".app/")]
-            if not payload:
-                print("  打包结构不对：没有 Payload/*.app/")
-                return 1
-            app_root = payload[0][:-1]  # 去掉结尾的 /
-            names = z.namelist()
-            # 把 .app 抽到临时目录再检查
-            import tempfile
-            with tempfile.TemporaryDirectory() as tmp:
-                target_dir = os.path.join(tmp, "app")
-                os.makedirs(target_dir, exist_ok=True)
-                for n in names:
-                    if not n.startswith(app_root):
-                        continue
-                    rel = n[len(app_root):].lstrip("/")
-                    if not rel:
-                        continue
-                    dest = os.path.join(target_dir, rel.replace("/", os.sep))
-                    if n.endswith("/"):
-                        os.makedirs(dest, exist_ok=True)
-                        continue
-                    os.makedirs(os.path.dirname(dest), exist_ok=True)
-                    with z.open(n) as src, open(dest, "wb") as out:
-                        out.write(src.read())
-                check_app(target_dir, problems, notes)
-    else:
-        print("找不到文件：%s" % target)
-        return 1
+    check_ipa_file(sys.argv[1], problems, notes)
 
     print()
     for n in notes:
