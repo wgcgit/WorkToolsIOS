@@ -128,6 +128,9 @@ enum VideoToAudioConverter {
         // MARK: - 写
 
         let writer = try AVAssetWriter(outputURL: outputURL, fileType: .m4a)
+        // `sourceFormatHint` 只能在初始化时传 —— 它是只读属性，
+        // 赋值得用三参数的 init（`init(mediaType:outputSettings:sourceFormatHint:)`）。
+        // 告诉 Writer 进来的 PCM 长什么样，编码器才知道该怎么收。
         let writerInput = AVAssetWriterInput(
             mediaType: .audio,
             outputSettings: [
@@ -135,10 +138,9 @@ enum VideoToAudioConverter {
                 AVSampleRateKey: pcm.sampleRate,
                 AVNumberOfChannelsKey: pcm.channels,
                 AVEncoderBitRateKey: bitRate,
-            ]
+            ],
+            sourceFormatHint: pcm.description
         )
-        // 告诉 Writer 进来的 PCM 长什么样，编码器才知道该怎么收。
-        writerInput.sourceFormatHint = pcm.description
         writerInput.expectsMediaDataInRealTime = false
         guard writer.canAdd(writerInput) else { throw ConvertError.cannotCreateWriter }
         writer.add(writerInput)
