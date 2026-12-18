@@ -642,6 +642,17 @@ final class TermMatcherTests: XCTestCase {
         XCTAssertEqual(Pinyin.syllables("张伟"), ["zhang", "wei"])
     }
 
+    /// 拼音表是 SPM 资源（Resources/pinyin-table.json）。
+    /// `.copy` 会把文件平铺到 bundle 根目录，所以这里用不带 subdirectory 的查找。
+    /// 资源没打进来时，syllables 会静默返回空数组 —— 这条断言把那种情况暴露出来。
+    func testPinyinTableResourceIsBundled() {
+        XCTAssertNotNil(
+            Bundle.module.url(forResource: "pinyin-table", withExtension: "json"),
+            "拼音表资源没打进 bundle，Package.swift 的 resources 声明或资源文件本身有问题"
+        )
+        XCTAssertFalse(Pinyin.syllables("张伟").isEmpty)
+    }
+
     func testSyllablesKeepsNonChineseOut() {
         XCTAssertEqual(Pinyin.syllables("hello"), [])
     }
@@ -686,6 +697,9 @@ Expected: FAIL —— 找不到 `Pinyin` / `TermMatcher` / `Term`
 import Foundation
 
 public enum Pinyin {
+    /// 拼音表。SPM 的 `.copy("Resources/pinyin-table.json")` 会把文件**平铺**到
+    /// bundle 根目录（不是 Resources/ 子目录），所以这里不带 subdirectory 查找。
+    /// 已实测确认（Linux + swift 6.3.3）。
     private static let table: [Character: String] = {
         guard let url = Bundle.module.url(forResource: "pinyin-table", withExtension: "json"),
               let data = try? Data(contentsOf: url),
