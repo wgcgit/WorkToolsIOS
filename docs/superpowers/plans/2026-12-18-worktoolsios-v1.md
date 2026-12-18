@@ -807,8 +807,10 @@ public enum TermMatcher {
                 let window = String(chars[i..<(i + len)])
                 if window == correct { continue }
                 if term.aliases.contains(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines) == window }) { continue }
-                // 直接用窗口字符算音节：不能从压缩过的 textSyll 里按字符下标切
-                // （textSyll 已剔掉非汉字，下标与 chars 不对齐）
+                // 直接用窗口字符算音节：不能从压缩过的 textSyll 里按字符下标切。
+                // Mac 版（terms.js）用的是 textSyll.slice(i, i + len)，
+                // 但那边的音节数组把连续非汉字合并成一个 token，下标与字符下标会错位，
+                // 实测 "张伟abc张伪" 在 Mac 上会误报 [3,5,"bc"]。这里按窗口字符重算，下标永远对齐。
                 let winSyll = Pinyin.syllables(window)
                 let score = Pinyin.similarity(winSyll, termSyll)
                 if score >= threshold {
@@ -3558,3 +3560,4 @@ Expected: CI 全绿。
 | **PDFKit 在 Linux 上没有** | PDF 逻辑无法本地测 | PDF 逻辑本来就在 App 层，靠 CI |
 | **Swift 6 语言模式的严格并发** | AVFoundation 的 `CMSampleBuffer` / `AudioBufferList` 不是 Sendable，编译不过 | App target 用 `SWIFT_VERSION = 5.0`（Swift 5 语言模式）；可移植包本来就是 Swift 5 模式。后续要升 Swift 6 模式时，单独开一个 Task 处理 |
 | **`pinyin-pro` 单字表不含多音字上下文** | 「重庆」会被读成「zhong qing」 | 与 Mac 版一致（Mac 版对单字也只取默认读音）；术语匹配是**相似度**比较，多音字误判不影响主要场景 |
+| **术语匹配：窗口音节算法与 Mac 版有意不同** | 混合中英文时结果不一样 | **已实测确认这是修正 Mac 版的一个真 bug**：Mac 用 `textSyll.slice(i, i+len)` 按字符下标切音节数组，但 `nonZh:'consecutive'` 会把连续非汉字合并成**一个** token，导致音节数组下标与字符下标错位。实测 `"张伟abc张伪"`：Mac 报 `[3,5,"bc"]`（把 "bc" 当成错词），本计划报 `[5,7,"张伪"]`（正确）。计划改成**按窗口字符直接算音节**，下标永远对齐。另外本计划的非汉字**整体丢弃**（Mac 是合并成一个 token），所以纯拉丁字母的术语（如 `AI`）不会被检查 —— 可接受：Mac 版对 `AI` 匹配 `"ai"` 本来也匹配不上（大小写敏感） |
