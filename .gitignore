@@ -1,6 +1,15 @@
-node_modules/
-design/screens/*.log
-design/html/*.b64
-design/screens/prev/
-design/screens/small/
+# Xcode 工程（XcodeGen 生成，不入 git）
+WorkToolsIOS.xcodeproj/
+*.xcworkspace/
+
+# Swift
+.build/
+.swiftpm/
+Packages/*/.build/
+
+# macOS
 .DS_Store
+
+# 临时
+*.log
+/tmp/

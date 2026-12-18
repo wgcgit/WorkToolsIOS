@@ -158,6 +158,8 @@ targets:
     sources:
       - path: App/Sources
       - path: App/Resources
+        excludes:
+          - Info.plist
         buildPhase: resources
     dependencies:
       - package: WorkToolsCore
@@ -167,7 +169,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.worktools.ios
         MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
-        SWIFT_VERSION: "6.0"
+        SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_FILE: App/Resources/Info.plist
         GENERATE_INFOPLIST_FILE: NO
@@ -772,7 +774,6 @@ public enum TermMatcher {
         threshold: Double = 0.72
     ) -> [TermIssue] {
         guard !text.isEmpty, !terms.isEmpty else { return [] }
-        let textSyll = Pinyin.syllables(text)
         let chars = Array(text)
         var issues: [TermIssue] = []
         var taken = Set<Int>()
@@ -792,7 +793,9 @@ public enum TermMatcher {
                 let window = String(chars[i..<(i + len)])
                 if window == correct { continue }
                 if term.aliases.contains(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines) == window }) { continue }
-                let winSyll = Array(textSyll[i..<min(i + len, textSyll.count)])
+                // 直接用窗口字符算音节：不能从压缩过的 textSyll 里按字符下标切
+                // （textSyll 已剔掉非汉字，下标与 chars 不对齐）
+                let winSyll = Pinyin.syllables(window)
                 let score = Pinyin.similarity(winSyll, termSyll)
                 if score >= threshold {
                     issues.append(TermIssue(
@@ -1661,7 +1664,9 @@ import SwiftUI
 struct PickEmptyStateView: View {
     let supportedFormats: String
     let showsActionSheet: Bool
-    let onPick: () -> Void
+    /// showsActionSheet 为 true 时才用得上这两个回调
+    let onPhotoLibrary: () -> Void
+    let onFileProvider: () -> Void
 
     @State private var showSheet = false
 
@@ -1671,7 +1676,7 @@ struct PickEmptyStateView: View {
                 if showsActionSheet {
                     showSheet = true
                 } else {
-                    onPick()
+                    onFileProvider()
                 }
             } label: {
                 VStack(spacing: 10) {
@@ -1704,8 +1709,8 @@ struct PickEmptyStateView: View {
             }
         }
         .confirmationDialog("选择来源", isPresented: $showSheet, titleVisibility: .visible) {
-            Button("从图库选择") { onPick() }
-            Button("从文件中选择") { onPick() }
+            Button("从图库选择") { onPhotoLibrary() }
+            Button("从文件中选择") { onFileProvider() }
             Button("取消", role: .cancel) {}
         }
     }
@@ -1987,6 +1992,7 @@ Expected: CI 全绿。
 
 - Create: `App/Sources/History/HistoryListView.swift`
 - Create: `App/Sources/History/TranscriptRowView.swift`
+- Create: `App/Sources/History/TranscriptDetailView.swift`
 
 **Interfaces:**
 
@@ -3340,4 +3346,5 @@ Expected: CI 全绿。
 | **iOS 模拟器上 `xcodebuild test` 需要模拟器运行时** | 测试可能失败 | CI job 里加 `xcodebuild -downloadPlatform iOS` 或直接用 `build` 而非 `test`（如果只有纯逻辑测试在 Core 包里，ubuntu job 已经覆盖） |
 | **Windows 本机没有 Swift** | 阶段 A 的测试要在 Linux 机器上跑 | 已装 Swift 6.3.3 的 Linux 机器；也可以靠 CI 的 ubuntu job |
 | **PDFKit 在 Linux 上没有** | PDF 逻辑无法本地测 | PDF 逻辑本来就在 App 层，靠 CI |
+| **Swift 6 语言模式的严格并发** | AVFoundation 的 `CMSampleBuffer` / `AudioBufferList` 不是 Sendable，编译不过 | App target 用 `SWIFT_VERSION = 5.0`（Swift 5 语言模式）；可移植包本来就是 Swift 5 模式。后续要升 Swift 6 模式时，单独开一个 Task 处理 |
 | **`pinyin-pro` 单字表不含多音字上下文** | 「重庆」会被读成「zhong qing」 | 与 Mac 版一致（Mac 版对单字也只取默认读音）；术语匹配是**相似度**比较，多音字误判不影响主要场景 |
