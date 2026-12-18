@@ -11,7 +11,10 @@ let package = Package(
         .library(name: "WorkToolsCore", targets: ["WorkToolsCore"]),
     ],
     targets: [
-        .target(name: "WorkToolsCore"),
+        .target(
+            name: "WorkToolsCore",
+            resources: [.copy("Resources/pinyin-table.json")]
+        ),
         .testTarget(name: "WorkToolsCoreTests", dependencies: ["WorkToolsCore"]),
     ]
 )
