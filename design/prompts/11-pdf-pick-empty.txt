@@ -1,0 +1,13 @@
+Design an iOS 17 native SwiftUI screen (iPhone portrait 393x852) for the PDF 加水印 tool inside a Chinese utility app 办公常用工具 — this is the EMPTY state, before any PDF is picked.
+
+NavigationStack: nav bar with a back chevron at top-left, centered title PDF 加水印, and a right-side text button 更多.
+
+Background is the grouped #F8FAFC. Centered in the upper-middle of the screen is a large empty-state block:
+  - A dashed-border rounded rectangle (border 2px dashed #D1D5DB, corner radius 16, white background), about 300pt wide and 200pt tall
+  - Inside it, centered: a thin gray document-with-arrow line icon (about 40pt, #9CA3AF), below it a bold 17pt line 选择文件, and below that a 13pt gray line 支持 PDF 格式
+
+Below the dashed box, centered, a 12pt muted gray hint line: 可以从「文件」App 中选择 PDF 文档
+
+No action sheet on this screen — PDF is only picked from the Files app.
+
+iOS native look: light mode only, grouped background #F8FAFC, primary blue #2563EB, primary text #1F2937, secondary #6B7280, muted #9CA3AF, thin SF-Symbols-like icons, no gradients, Chinese PingFang SC.

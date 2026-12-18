@@ -7,7 +7,7 @@ This screen shows the state AFTER a file has been selected, so it is a scrolling
 SECTION 1 — the selected file card (white rounded card, 12pt radius, 1px #E5E7EB border, 16pt padding):
   - Top row of the card: the file name in 17pt semibold 产品发布会回放.mp4, and on the far right a small gray text button 移除
   - Second row: metadata in 13pt gray: 42:18 · 186.4 MB
-  - Third row: the file path in 12pt muted gray, wrapped to 2 lines: /Users/wgc/Movies/2026/产品发布会回放.mp4
+  - There is NO path row.
 
 SECTION 2 — 音质 (Quality): two selectable preset cards side by side in a 2-column grid (each a rounded card 12pt radius):
   - Left card, SELECTED (blue 2pt border, #EFF6FF background): title 标准 in 15pt semibold, subtitle in 12pt gray on two lines: 16 kHz · 单声道 · 64 kbps

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 
-<html class="light" lang="zh-CN"><head>
+<html lang="zh-CN"><head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
 <title>视频转音频 - 办公常用工具</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
@@ -28,11 +28,20 @@
   </script>
 <style>
     body {
-      font-family: "PingFang SC", "Public Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Public Sans", "Helvetica Neue", sans-serif;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Hide scrollbar for clean iOS look */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
   </style>
 <style>
@@ -41,141 +50,140 @@
     }
   </style>
   </head>
-<body class="bg-gray-200 min-h-screen flex items-center justify-center p-0 sm:p-6">
-<!-- iPhone 17 Portrait Container (393x852) -->
-<div class="w-full max-w-[393px] h-[852px] bg-background-light flex flex-col overflow-hidden sm:rounded-xl sm:shadow-2xl border border-gray-200 relative">
-<!-- iOS 17 NavigationStack Bar -->
-<header class="bg-background-light/95 backdrop-blur-md px-4 pt-3 pb-2.5 flex items-center justify-between shrink-0 z-10">
-<button aria-label="返回" class="flex items-center text-primary active:opacity-60 transition-opacity -ml-1.5 py-1 pr-2" type="button">
+<body class="bg-background-light min-h-screen flex items-center justify-center p-0 sm:p-6">
+<!-- iPhone 15 / iOS 17 Portrait Container (393x852) -->
+<div class="w-full max-w-[393px] h-[852px] bg-[#F8FAFC] sm:rounded-[44px] sm:shadow-2xl sm:border-[8px] sm:border-[#1F2937] overflow-hidden flex flex-col relative">
+<!-- iOS Status Bar -->
+<div class="h-[47px] px-7 flex items-center justify-between bg-[#F8FAFC] shrink-0 select-none">
+<span class="text-[15px] font-semibold text-[#1F2937] tracking-tight">9:41</span>
+<div class="w-[120px] h-[30px] bg-[#1F2937] rounded-full hidden sm:block"></div>
+<div class="flex items-center gap-1.5 text-[#1F2937]">
+<span class="material-symbols-outlined text-[18px]" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="battery_full">battery_full</span>
+</div>
+</div>
+<!-- NavigationStack TopAppBar (No border-b per shell border ban, subtle tonal separation) -->
+<header class="h-[44px] px-4 flex items-center justify-between bg-[#F8FAFC]/90 backdrop-blur-md shrink-0 z-10 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+<button class="flex items-center text-primary active:opacity-60 transition-opacity -ml-1.5 py-1 pr-2" type="button">
 <span class="material-symbols-outlined text-[24px]" data-icon="chevron_left">chevron_left</span>
-<span class="text-[17px] leading-none -ml-1">返回</span>
 </button>
-<h1 class="text-[17px] font-semibold text-gray-800 tracking-tight absolute left-1/2 -translate-x-1/2">
+<h1 class="text-[17px] font-semibold text-[#1F2937] tracking-tight absolute left-1/2 -translate-x-1/2">
         视频转音频
       </h1>
-<button class="text-[17px] text-primary font-normal active:opacity-60 transition-opacity py-1 pl-2" type="button">
+<button class="text-[16px] font-normal text-primary active:opacity-60 transition-opacity py-1 pl-2" id="more-btn" type="button">
         更多
       </button>
 </header>
 <!-- Scrolling Form Content -->
-<main class="flex-1 overflow-y-auto px-4 pt-3 pb-8 space-y-6">
+<main class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-8 flex flex-col justify-between">
+<div class="space-y-6">
 <!-- SECTION 1: Selected File Card -->
-<section aria-label="已选文件">
-<div class="bg-white rounded-lg border border-gray-200 p-4">
-<div class="flex items-start justify-between gap-3">
-<h2 class="text-[17px] font-semibold text-gray-800 leading-snug break-all">
-              产品发布会回放.mp4
-            </h2>
-<button class="text-[13px] text-gray-500 hover:text-gray-700 active:opacity-60 transition-opacity shrink-0 pt-0.5" type="button">
-              移除
-            </button>
+<section>
+<div class="bg-white rounded-[12px] border border-[#E5E7EB] p-[16px]">
+<div class="flex items-center justify-between gap-3">
+<span class="text-[17px] font-semibold text-[#1F2937] truncate">产品发布会回放.mp4</span>
+<button class="text-[14px] text-[#6B7280] hover:text-[#1F2937] active:opacity-60 transition-opacity shrink-0" id="remove-btn" type="button">
+                移除
+              </button>
 </div>
-<p class="text-[13px] text-gray-500 mt-1.5">
-            42:18 · 186.4 MB
-          </p>
-<p class="text-[12px] text-gray-400 mt-2 leading-relaxed line-clamp-2 break-all">
-            /Users/wgc/Movies/2026/产品发布会回放.mp4
-          </p>
+<div class="mt-1.5 text-[13px] text-[#6B7280]">
+              42:18 · 186.4 MB
+            </div>
 </div>
 </section>
 <!-- SECTION 2: 音质 (Quality) -->
-<section aria-label="音质">
-<h3 class="text-[13px] font-medium text-gray-500 px-1 mb-2">
-          音质
-        </h3>
+<section>
+<h2 class="text-[13px] font-medium text-[#6B7280] px-1 mb-2">音质</h2>
 <div class="grid grid-cols-2 gap-3" id="quality-grid">
-<!-- Left Card: SELECTED -->
-<button class="quality-card text-left rounded-lg border-2 border-primary bg-blue-50 p-3.5 transition-all active:scale-[0.98]" data-quality="standard" data-size="约 20.2 MB" type="button">
-<div class="flex items-center justify-between">
-<span class="text-[15px] font-semibold text-gray-800">标准</span>
-<span class="material-symbols-outlined text-primary text-[18px]" data-icon="check_circle">check_circle</span>
-</div>
-<p class="text-[12px] text-gray-500 mt-1.5 leading-relaxed">
-              16 kHz · 单声道<br/>64 kbps
-            </p>
+<!-- Left Card: 标准 (Selected by default) -->
+<button class="quality-card text-left rounded-[12px] p-3.5 border-2 border-primary bg-[#EFF6FF] transition-all active:scale-[0.98]" data-quality="standard" data-size="约 20.2 MB" type="button">
+<div class="text-[15px] font-semibold text-[#1F2937]">标准</div>
+<div class="mt-1 text-[12px] text-[#6B7280] leading-[1.45]">
+                16 kHz · 单声道<br/>64 kbps
+              </div>
 </button>
-<!-- Right Card: UNSELECTED -->
-<button class="quality-card text-left rounded-lg border border-gray-200 bg-white p-3.5 transition-all active:scale-[0.98]" data-quality="high" data-size="约 60.6 MB" type="button">
-<div class="flex items-center justify-between">
-<span class="text-[15px] font-semibold text-gray-800">高音质</span>
-<span class="material-symbols-outlined text-gray-300 text-[18px] hidden" data-icon="check_circle">check_circle</span>
-</div>
-<p class="text-[12px] text-gray-500 mt-1.5 leading-relaxed">
-              44.1 kHz · 立体声<br/>192 kbps
-            </p>
+<!-- Right Card: 高音质 (Unselected by default) -->
+<button class="quality-card text-left rounded-[12px] p-3.5 border border-[#E5E7EB] bg-white transition-all active:scale-[0.98]" data-quality="high" data-size="约 60.6 MB" type="button">
+<div class="text-[15px] font-semibold text-[#1F2937]">高音质</div>
+<div class="mt-1 text-[12px] text-[#6B7280] leading-[1.45]">
+                44.1 kHz · 立体声<br/>192 kbps
+              </div>
 </button>
 </div>
 </section>
 <!-- SECTION 3: Output Info Card -->
-<section aria-label="输出信息">
-<div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
-<!-- Row 1: 44pt tall, 16pt horizontal padding -->
-<div class="h-11 px-4 flex items-center justify-between">
-<span class="text-[15px] text-gray-800">预计输出体积</span>
-<span class="text-[15px] text-gray-500" id="estimated-size">约 20.2 MB</span>
+<section>
+<div class="bg-white rounded-[12px] border border-[#E5E7EB] overflow-hidden">
+<div class="h-[44px] px-[16px] flex items-center justify-between">
+<span class="text-[15px] text-[#1F2937]">预计输出体积</span>
+<span class="text-[15px] text-[#6B7280]" id="output-size">约 20.2 MB</span>
 </div>
-<div class="border-t border-gray-200 mx-4"></div>
-<!-- Row 2: 44pt tall, 16pt horizontal padding -->
-<div class="h-11 px-4 flex items-center justify-between">
-<span class="text-[15px] text-gray-800">输出位置</span>
-<span class="text-[15px] text-gray-500">应用内文件</span>
+<div class="h-[1px] bg-[#E5E7EB] ml-[16px]"></div>
+<div class="h-[44px] px-[16px] flex items-center justify-between">
+<span class="text-[15px] text-[#1F2937]">输出位置</span>
+<span class="text-[15px] text-[#6B7280]">应用内文件</span>
 </div>
 </div>
-<p class="text-[12px] text-gray-400 px-1 mt-2 leading-relaxed">
-          转换完成后可以导出到「文件」App 或分享给其他 App。
-        </p>
+<p class="mt-2 px-1 text-[12px] text-[#9CA3AF] leading-relaxed">
+            转换完成后可以导出到「文件」App 或分享给其他 App。
+          </p>
 </section>
+</div>
 <!-- Bottom Stacked Buttons -->
-<section class="pt-4 space-y-3">
-<button class="w-full h-[50px] bg-primary text-white text-[16px] font-semibold rounded-lg active:opacity-85 transition-opacity flex items-center justify-center" id="convert-btn" type="button">
+<div class="mt-8 space-y-[12px] pt-4">
+<button class="w-full h-[50px] rounded-[12px] bg-primary text-white text-[16px] font-semibold flex items-center justify-center active:opacity-85 transition-opacity" id="convert-btn" type="button">
           开始转换
         </button>
-<button class="w-full h-[50px] bg-white border border-gray-200 text-gray-800 text-[16px] font-medium rounded-lg active:bg-gray-50 transition-colors flex items-center justify-center" type="button">
+<button class="w-full h-[50px] rounded-[12px] bg-white border border-[#E5E7EB] text-[#1F2937] text-[16px] font-medium flex items-center justify-center active:bg-[#F8FAFC] transition-colors" id="export-btn" type="button">
           导出到文件
         </button>
-</section>
-</main>
-<!-- Subtle iOS Home Indicator -->
-<div class="h-5 bg-background-light flex items-center justify-center shrink-0">
-<div class="w-32 h-1 bg-gray-800/20 rounded-full"></div>
 </div>
+</main>
+<!-- iOS Home Indicator -->
+<div class="h-[24px] flex items-center justify-center bg-[#F8FAFC] shrink-0">
+<div class="w-[134px] h-[5px] bg-[#1F2937]/20 rounded-full"></div>
+</div>
+<!-- Subtle Toast Feedback -->
+<div class="pointer-events-none opacity-0 transition-opacity duration-200 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#1F2937]/90 text-white text-[14px] font-medium px-4 py-2.5 rounded-[12px] shadow-lg whitespace-nowrap" id="toast">
+      正在准备转换...
+    </div>
 </div>
 <script>
-    const cards = document.querySelectorAll('.quality-card');
-    const estimatedSize = document.getElementById('estimated-size');
+    const qualityCards = document.querySelectorAll('.quality-card');
+    const outputSizeEl = document.getElementById('output-size');
+    const convertBtn = document.getElementById('convert-btn');
+    const exportBtn = document.getElementById('export-btn');
+    const toast = document.getElementById('toast');
 
-    cards.forEach(card => {
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    qualityCards.forEach(card => {
       card.addEventListener('click', () => {
-        cards.forEach(c => {
-          c.classList.remove('border-2', 'border-primary', 'bg-blue-50');
-          c.classList.add('border', 'border-gray-200', 'bg-white');
-          const icon = c.querySelector('[data-icon="check_circle"]');
-          if (icon) icon.classList.add('hidden');
+        qualityCards.forEach(c => {
+          c.classList.remove('border-2', 'border-primary', 'bg-[#EFF6FF]');
+          c.classList.add('border', 'border-[#E5E7EB]', 'bg-white');
         });
-
-        card.classList.remove('border', 'border-gray-200', 'bg-white');
-        card.classList.add('border-2', 'border-primary', 'bg-blue-50');
-        const activeIcon = card.querySelector('[data-icon="check_circle"]');
-        if (activeIcon) activeIcon.classList.remove('hidden');
-
-        estimatedSize.textContent = card.dataset.size;
+        card.classList.remove('border', 'border-[#E5E7EB]', 'bg-white');
+        card.classList.add('border-2', 'border-primary', 'bg-[#EFF6FF]');
+        outputSizeEl.textContent = card.dataset.size;
       });
     });
 
-    const convertBtn = document.getElementById('convert-btn');
     convertBtn.addEventListener('click', () => {
-      const originalText = convertBtn.textContent;
-      convertBtn.textContent = '正在转换...';
-      convertBtn.disabled = true;
-      convertBtn.classList.add('opacity-80');
-      setTimeout(() => {
-        convertBtn.textContent = '转换完成';
-        setTimeout(() => {
-          convertBtn.textContent = originalText;
-          convertBtn.disabled = false;
-          convertBtn.classList.remove('opacity-80');
-        }, 1200);
-      }, 1000);
+      showToast('正在转换音频...');
+    });
+
+    exportBtn.addEventListener('click', () => {
+      showToast('请先完成音频转换');
     });
   </script>
 </body></html>

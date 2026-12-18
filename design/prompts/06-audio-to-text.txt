@@ -16,7 +16,7 @@ SECTION 2 — 术语表 section. A header row with a disclosure chevron and the 
 SECTION 3 — the selected file card (white rounded card 12pt radius, 1px #E5E7EB border, 16pt padding):
   - Top row: file name in 17pt semibold 客户访谈录音.m4a, and on the far right a small gray text button 移除
   - Second row: metadata in 13pt gray: 28:04 · 预计耗时 2~3 分钟
-  - Third row: path in 12pt muted gray wrapped: /Users/wgc/Documents/访谈/客户访谈录音.m4a
+  - There is NO path row.
 
 SECTION 4 — a result-storage note card (white rounded card 12pt radius, 1px #E5E7EB border, 16pt padding):
   - A row with a small gray info icon and 13pt gray text on two lines: 识别结果会保存在本 App 的历史记录里，不需要选择保存目录。

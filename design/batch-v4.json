@@ -1,0 +1,60 @@
+{
+ "steps": [
+  {
+   "tool": "generate_screen_from_text",
+   "args": {
+    "projectId": "16201920599506923031",
+    "designSystem": "assets/700295776064751481",
+    "deviceType": "MOBILE",
+    "modelId": "GEMINI_3_8_FLASH",
+    "prompt": "Design an iOS 17 native SwiftUI screen (iPhone portrait 393x852) for the 视频转音频 (video to audio) tool inside a Chinese utility app 办公常用工具.\n\nNavigationStack: nav bar with a back chevron at top-left, centered title 视频转音频, and a right-side text button 更多.\n\nThis screen shows the state AFTER a file has been selected, so it is a scrolling Form with these sections:\n\nSECTION 1 — the selected file card (white rounded card, 12pt radius, 1px #E5E7EB border, 16pt padding):\n  - Top row of the card: the file name in 17pt semibold 产品发布会回放.mp4, and on the far right a small gray text button 移除\n  - Second row: metadata in 13pt gray: 42:18 · 186.4 MB\n  - There is NO path row.\n\nSECTION 2 — 音质 (Quality): two selectable preset cards side by side in a 2-column grid (each a rounded card 12pt radius):\n  - Left card, SELECTED (blue 2pt border, #EFF6FF background): title 标准 in 15pt semibold, subtitle in 12pt gray on two lines: 16 kHz · 单声道 · 64 kbps\n  - Right card, unselected (gray 1px border, white): title 高音质, subtitle: 44.1 kHz · 立体声 · 192 kbps\n\nSECTION 3 — output info card:\n  - Row: 预计输出体积, gray value on the right: 约 20.2 MB\n  - Row: 输出位置, gray value on the right: 应用内文件\n  - Below the row, a 12pt muted gray note line: 转换完成后可以导出到「文件」App 或分享给其他 App。\n\nBottom of the scroll view, two full-width stacked buttons with 12pt gap:\n  - Primary (solid #2563EB, white text, corner radius 12, height 50): 开始转换\n  - Secondary (white fill, 1px #E5E7EB border, #1F2937 text, corner radius 12, height 50): 导出到文件\n\niOS native look: light mode only, grouped background #F8FAFC, white grouped cards with 1px #E5E7EB borders, 12pt corner radius, primary blue #2563EB, primary text #1F2937, secondary #6B7280, muted #9CA3AF, thin SF-Symbols-like icons, no gradients, Chinese PingFang SC, rows 44pt tall with 16pt horizontal padding.\n"
+   },
+   "save": {
+    "screenshot": "design/screens/05-video-to-audio.png",
+    "html": "design/html/05-video-to-audio.html"
+   }
+  },
+  {
+   "tool": "generate_screen_from_text",
+   "args": {
+    "projectId": "16201920599506923031",
+    "designSystem": "assets/700295776064751481",
+    "deviceType": "MOBILE",
+    "modelId": "GEMINI_3_8_FLASH",
+    "prompt": "Design an iOS 17 native SwiftUI screen (iPhone portrait 393x852) for the 音视频文案提取 (audio/video transcript extraction) tool inside a Chinese utility app 办公常用工具.\n\nNavigationStack: nav bar with a back chevron at top-left, centered title 音视频文案提取, and a right-side text button 更多.\n\nScrolling Form, sections in order:\n\nSECTION 1 — a model status card (white rounded card 12pt radius, 1px #E5E7EB border):\n  - Row with a small green checkmark-in-circle icon + bold text 本地识别模型已就绪\n  - Below in 13pt gray, 2 lines: 全程离线识别，文件不出本机。\n  - Below in 12pt muted: 模型存放在 应用内 /models\n\nSECTION 2 — 术语表 section. A header row with a disclosure chevron and the title 术语表（2）, and a small blue text button 添加 on the right. Below it a text field row with placeholder 例如：张伟 and a blue 添加 button. Below that, two term rows each showing the term in 15pt and a gray 移除 button on the right:\n  - 张伟\n  - 李娜\n\nSECTION 3 — the selected file card (white rounded card 12pt radius, 1px #E5E7EB border, 16pt padding):\n  - Top row: file name in 17pt semibold 客户访谈录音.m4a, and on the far right a small gray text button 移除\n  - Second row: metadata in 13pt gray: 28:04 · 预计耗时 2~3 分钟\n  - There is NO path row.\n\nSECTION 4 — a result-storage note card (white rounded card 12pt radius, 1px #E5E7EB border, 16pt padding):\n  - A row with a small gray info icon and 13pt gray text on two lines: 识别结果会保存在本 App 的历史记录里，不需要选择保存目录。\n\nBottom of the scroll view, two full-width stacked buttons with 12pt gap:\n  - Primary (solid #2563EB, white text, corner radius 12, height 50): 开始提取\n  - Secondary (white fill, 1px #E5E7EB border, #1F2937 text, corner radius 12, height 50): 历史\n\niOS native look: light mode only, grouped background #F8FAFC, white grouped cards 1px #E5E7EB borders 12pt radius, primary blue #2563EB, text #1F2937, secondary #6B7280, muted #9CA3AF, success green #10B981, thin SF-Symbols-like icons, no gradients, Chinese PingFang SC, rows 44pt tall with 16pt horizontal padding.\n"
+   },
+   "save": {
+    "screenshot": "design/screens/06-audio-to-text.png",
+    "html": "design/html/06-audio-to-text.html"
+   }
+  },
+  {
+   "tool": "generate_screen_from_text",
+   "args": {
+    "projectId": "16201920599506923031",
+    "designSystem": "assets/700295776064751481",
+    "deviceType": "MOBILE",
+    "modelId": "GEMINI_3_8_FLASH",
+    "prompt": "Design an iOS 17 native SwiftUI screen (iPhone portrait 393x852) for the 视频转音频 (video to audio) tool inside a Chinese utility app 办公常用工具 — this is the EMPTY state, before any file is picked.\n\nNavigationStack: nav bar with a back chevron at top-left, centered title 视频转音频, and a right-side text button 更多.\n\nBackground is the grouped #F8FAFC. Centered in the upper-middle of the screen is a large empty-state block:\n  - A dashed-border rounded rectangle (border 2px dashed #D1D5DB, corner radius 16, white background), about 300pt wide and 200pt tall\n  - Inside it, centered: a thin gray upload-arrow-into-tray line icon (about 40pt, #9CA3AF), below it a bold 17pt line 选择文件, and below that a 13pt gray line 支持 mp4 / mov / mkv / avi / mp3 / wav / m4a / flac (wrapped to two lines)\n\nAn ACTION SHEET is shown open over the bottom of the screen (iOS action sheet: a white rounded panel with a 0.5px top separator, sitting above the home-indicator area, with a semi-transparent black scrim over the content behind it):\n  - Row 1, 17pt blue #2563EB text: 从图库选择\n  - Row 2, 17pt blue #2563EB text: 从文件中选择\n  - a 1px #E5E7EB divider\n  - Row 3, 17pt bold blue #2563EB text, centered: 取消\n\niOS native look: light mode only, grouped background #F8FAFC, primary blue #2563EB, primary text #1F2937, secondary #6B7280, muted #9CA3AF, thin SF-Symbols-like icons, no gradients, Chinese PingFang SC.\n"
+   },
+   "save": {
+    "screenshot": "design/screens/10-media-pick-empty.png",
+    "html": "design/html/10-media-pick-empty.html"
+   }
+  },
+  {
+   "tool": "generate_screen_from_text",
+   "args": {
+    "projectId": "16201920599506923031",
+    "designSystem": "assets/700295776064751481",
+    "deviceType": "MOBILE",
+    "modelId": "GEMINI_3_8_FLASH",
+    "prompt": "Design an iOS 17 native SwiftUI screen (iPhone portrait 393x852) for the PDF 加水印 tool inside a Chinese utility app 办公常用工具 — this is the EMPTY state, before any PDF is picked.\n\nNavigationStack: nav bar with a back chevron at top-left, centered title PDF 加水印, and a right-side text button 更多.\n\nBackground is the grouped #F8FAFC. Centered in the upper-middle of the screen is a large empty-state block:\n  - A dashed-border rounded rectangle (border 2px dashed #D1D5DB, corner radius 16, white background), about 300pt wide and 200pt tall\n  - Inside it, centered: a thin gray document-with-arrow line icon (about 40pt, #9CA3AF), below it a bold 17pt line 选择文件, and below that a 13pt gray line 支持 PDF 格式\n\nBelow the dashed box, centered, a 12pt muted gray hint line: 可以从「文件」App 中选择 PDF 文档\n\nNo action sheet on this screen — PDF is only picked from the Files app.\n\niOS native look: light mode only, grouped background #F8FAFC, primary blue #2563EB, primary text #1F2937, secondary #6B7280, muted #9CA3AF, thin SF-Symbols-like icons, no gradients, Chinese PingFang SC.\n"
+   },
+   "save": {
+    "screenshot": "design/screens/11-pdf-pick-empty.png",
+    "html": "design/html/11-pdf-pick-empty.html"
+   }
+  }
+ ]
+}

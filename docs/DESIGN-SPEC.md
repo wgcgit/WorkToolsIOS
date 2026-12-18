@@ -5,6 +5,7 @@
 > 设计源：`design/html/*.html`（Stitch 导出的权威实现参考）、`design/screens/*.png`（截图）
 > v2 变更：2026-12-18，按用户反馈重做产品逻辑（见文末「变更记录」）。
 > v3 变更：2026-12-18，历史文案列表补「左滑单条删除」，与「一键清空」并存。
+> v4 变更：2026-12-18，补选文件空状态 + 图库/文件双来源选择器，去掉路径行（画布共 11 屏）。
 
 ---
 
@@ -69,22 +70,36 @@
 | # | 屏幕 | Stitch canvas label | 源文件 |
 |---|---|---|---|
 | 1 | 首页 | 01 首页 | `design/html/01-home.html` |
-| 2 | PDF 加水印 | 02 PDF 加水印 | `design/html/02-pdf-watermark.html` |
-| 3 | PDF 转图片 PDF | 03 PDF 转图片 PDF | `design/html/03-pdf-to-image.html` |
-| 4 | PDF 压缩 | 04 PDF 压缩 | `design/html/04-pdf-compress.html` |
-| 5 | 视频转音频 | 05 视频转音频 | `design/html/05-video-to-audio.html` |
-| 6 | 音视频文案提取（设置态） | 06 音视频文案提取 | `design/html/06-audio-to-text.html` |
-| 7 | 音视频文案提取（结果态） | 07 文案提取结果 | `design/html/07-transcript-result.html` |
-| 8 | 历史文案列表 | 08 历史文案 | `design/html/08-history-list.html` |
-| 9 | 设置 | 09 设置 | `design/html/09-settings.html` |
+| 2 | PDF 加水印 · 空状态 | 02 PDF 加水印-空状态 | `design/html/11-pdf-pick-empty.html` |
+| 3 | PDF 加水印 | 03 PDF 加水印 | `design/html/02-pdf-watermark.html` |
+| 4 | PDF 转图片 PDF | 04 PDF 转图片 PDF | `design/html/03-pdf-to-image.html` |
+| 5 | PDF 压缩 | 05 PDF 压缩 | `design/html/04-pdf-compress.html` |
+| 6 | 视频转音频 · 空状态 | 06 视频转音频-空状态 | `design/html/10-media-pick-empty.html` |
+| 7 | 视频转音频 | 07 视频转音频 | `design/html/05-video-to-audio.html` |
+| 8 | 音视频文案提取（设置态） | 08 音视频文案提取 | `design/html/06-audio-to-text.html` |
+| 9 | 音视频文案提取（结果态） | 09 文案提取结果 | `design/html/07-transcript-result.html` |
+| 10 | 历史文案列表 | 10 历史文案 | `design/html/08-history-list.html` |
+| 11 | 设置 | 11 设置 | `design/html/09-settings.html` |
 
 ### 导航规则
 
 - 首页 → 5 个工具页（点卡片进入）
-- 工具页右上「更多」→ **统一打开「设置」页**（第 9 屏）
+- 工具页右上「更多」→ **统一打开「设置」页**（第 11 屏）
 - 工具页左上 chevron → 返回首页
-- 文案提取页 / 结果页的「历史」按钮 → 历史文案列表（第 8 屏）
-- 历史文案列表左上 chevron → 返回来处；条目 → 文稿详情（复用第 7 屏结构，只读态）
+- 文案提取页 / 结果页的「历史」按钮 → 历史文案列表（第 10 屏）
+- 历史文案列表左上 chevron → 返回来处；条目 → 文稿详情（复用第 9 屏结构，只读态）
+
+**选文件的流程（v4 新增）**
+
+```
+工具空状态（第 2 / 6 屏）
+   └─ 点「选择文件」
+        ├─ PDF 工具   → 直接开 UIDocumentPicker（只有「文件」来源）
+        └─ 媒体工具   → 弹 action sheet：
+                          ├─ 从图库选择 → PHPicker
+                          └─ 从文件中选择 → UIDocumentPicker
+   └─ 选中后 → 复制进沙盒 → 切换到已选态（第 3 / 7 / 8 屏）
+```
 
 ---
 
@@ -123,7 +138,28 @@ Status Bar
 | 视频转音频 | `M9 17V5l11-2v12` + circle 6.5,17.5 r=2.5 + circle 17.5,15.5 r=2.5 |
 | 音视频文案提取 | `rect x=9 y=3 w=6 h=11 rx=3` + `M5 11a7 7 0 0 0 14 0` + 底座 line |
 
-### 3.2 PDF 加水印（02-pdf-watermark）
+### 3.2 选文件 · 空状态（02 / 06，v4 新增）
+
+Mac 版是「拖放区」，iOS 上没有拖放，必须换成系统选择器。
+
+**媒体工具空状态（第 6 屏）**
+- 页面居中一个虚线框圆角矩形（2px dashed `#D1D5DB`，圆角 16，白底），约 300×200pt
+- 框内居中：灰色上传箭头图标（约 40pt，`#9CA3AF`）+ 17pt 粗体 `选择文件` + 13pt gray
+  `支持 mp4 / mov / mkv / avi / mp3 / wav / m4a / flac`（两行）
+- 点虚线框 → 弹 **action sheet**：
+  | 行 | 样式 |
+  |---|---|
+  | 从图库选择 | 17pt 蓝 `#2563EB` |
+  | 从文件中选择 | 17pt 蓝 `#2563EB` |
+  | （分隔线 1px `#E5E7EB`） | |
+  | 取消 | 17pt 粗体蓝，居中 |
+
+**PDF 工具空状态（第 2 屏）**
+- 同样的虚线框，图标换成灰色文档图标，文字 `选择文件` + `支持 PDF 格式`
+- 框下 12pt muted 提示：`可以从「文件」App 中选择 PDF 文档`
+- **不弹 action sheet** —— PDF 只有「文件」一个来源
+
+### 3.3 PDF 加水印（03-pdf-watermark）
 
 NavigationStack：chevron + 标题「PDF 加水印」+ 右侧文字按钮「更多」。
 
@@ -156,7 +192,7 @@ NavigationStack：chevron + 标题「PDF 加水印」+ 右侧文字按钮「更�
 
 **底部** — 全宽主按钮「确认添加水印」
 
-### 3.3 PDF 转图片 PDF（03）
+### 3.4 PDF 转图片 PDF（04）
 
 NavigationStack：chevron + 标题「PDF 转图片 PDF」。
 
@@ -166,7 +202,7 @@ NavigationStack：chevron + 标题「PDF 转图片 PDF」。
 
 > Mac 版**没有**页码范围/缩放/格式控件（硬编码全量转换、scale 1、PNG），保持一致。
 
-### 3.4 PDF 压缩（04）
+### 3.5 PDF 压缩（05）
 
 NavigationStack：chevron + 标题「PDF 压缩」。
 
@@ -185,14 +221,14 @@ NavigationStack：chevron + 标题「PDF 压缩」。
 
 **底部** — 全宽主按钮「开始压缩」
 
-### 3.5 视频转音频（05）
+### 3.6 视频转音频（07）
 
 NavigationStack：chevron + 标题「视频转音频」+ 右侧「更多」。
 
 **Section 1 — 已选文件卡片**
 - 首行：文件名 17pt semibold `产品发布会回放.mp4`，最右小灰字按钮「移除」
 - 次行：13pt gray `42:18 · 186.4 MB`
-- 三行：12pt muted 路径（两行）`/Users/wgc/Movies/2026/产品发布会回放.mp4`
+- **没有路径行**（v4 改动：iOS 上路径对用户无意义）
 
 **Section 2 — 音质**（两栏并排可点卡片）
 | 卡片 | 标题 | 副文案 | 状态 |
@@ -213,7 +249,7 @@ NavigationStack：chevron + 标题「视频转音频」+ 右侧「更多」。
 
 > **v2 改动**：Mac 版的「输出目录 / 选择目录」在 iOS 沙盒里没有意义，改为「输出位置：应用内文件」+ 导出按钮。
 
-### 3.6 音视频文案提取 · 设置态（06）
+### 3.7 音视频文案提取 · 设置态（08）
 
 NavigationStack：chevron + 标题「音视频文案提取」+ 右侧「更多」。
 
@@ -230,7 +266,7 @@ NavigationStack：chevron + 标题「音视频文案提取」+ 右侧「更多�
 **Section 3 — 已选文件卡片**
 - 首行：文件名 17pt semibold `客户访谈录音.m4a`，最右小灰字按钮「移除」
 - 次行：13pt gray `28:04 · 预计耗时 2~3 分钟`
-- 三行：12pt muted 路径（两行）
+- **没有路径行**（v4 改动）
 
 **Section 4 — 结果存储说明卡片**（v2 新增）
 - 小灰色 info 图标 + 13pt gray 两行：
@@ -242,7 +278,7 @@ NavigationStack：chevron + 标题「音视频文案提取」+ 右侧「更多�
 
 > **v2 改动**：去掉「输出目录 / 选择目录」，改为存储说明卡片 + 「历史」按钮。
 
-### 3.7 音视频文案提取 · 结果态（07）
+### 3.8 音视频文案提取 · 结果态（09）
 
 **Card 1 — 完成卡片**（白卡，居中）
 - 56pt 绿色对勾圆（`#D1FAE5` 底 + `#10B981` 对勾）
@@ -265,7 +301,7 @@ NavigationStack：chevron + 标题「音视频文案提取」+ 右侧「更多�
 > **v2 改动**：原来「保存到文件 / 在文件中查看」改成 **「保存」（存进本地表）+「分享」（导出/分享）**；
 > 底部增加「历史」按钮。
 
-### 3.8 历史文案列表（08，v2 新增）
+### 3.9 历史文案列表（10，v2 新增）
 
 NavigationStack：chevron + 标题「历史文案」+ 右侧「更多」。
 
@@ -294,7 +330,7 @@ NavigationStack：chevron + 标题「历史文案」+ 右侧「更多」。
 
 > 空态：列表为空时显示 `暂无历史记录`（Stitch HTML 里已实现）。
 
-### 3.9 设置（09，v2 新增）
+### 3.10 设置（11，v2 新增）
 
 NavigationStack：chevron + 标题「设置」，**无右侧按钮**。
 
@@ -403,6 +439,45 @@ iOS 没有「源文件同目录可写」这回事（沙盒限制），所以：
 | 菜单栏「文件 > 打开…」 | iOS 无菜单栏 | 首页卡片直接进选文件页 |
 | `settings.json` | 无 UI 的设置项无处安放 | 新增设置页（第 9 屏） |
 
+### 文件选择：两个选择器（v4 新增，重要）
+
+iOS 上**没有拖放**，必须用系统选择器。iOS 有两个，能力完全不重叠：
+
+| | 图库（Photos 胶卷） | 文件（Files / iCloud / 第三方） |
+|---|---|---|
+| `PHPickerViewController` | ✅ 只看得到这里 | ❌ |
+| `UIDocumentPickerViewController` | ❌ 进不去 | ✅ 只看得到这里 |
+
+**本 App 的媒体工具两边都要**：
+- iPhone 刚拍的视频在**图库**里（HEVC / MOV / MP4）
+- 但 Mac 版支持的 `mkv` / `avi` / `flac` / `m4a` / `wav` 录音**只可能在「文件」里**（Photos 胶卷不收这些格式）
+
+所以：
+
+| 工具 | 选择来源 |
+|---|---|
+| 视频转音频 | 图库 + 文件（双来源，action sheet） |
+| 音视频文案提取 | 图库 + 文件（双来源，action sheet） |
+| PDF 加水印 / 转图片 / 压缩 | **仅文件**（`UIDocumentPicker`，直接开，无 action sheet） |
+
+**实现要点（坑）**
+
+1. **`PHPicker` 给的是临时文件，回调返回后系统就删** ——
+   必须在 `loadFileRepresentation` 的回调里**当场**拷进沙盒
+   （`FileManager.copyItem` 在 APFS 上是 clone，几 GB 的 4K 视频也是瞬间完成，不用担心性能）。
+   存着 URL 后面再用 = 竞态，iOS 15+ 上路径几秒内就失效。
+2. **`PHPicker` 不能用 `loadInPlaceFileRepresentation`** —— Apple 工程师在开发者论坛明确回复
+   "No, you can't use it"，iCloud 上的文件会报权限错（cocoa error 257）。
+3. **PHPicker 不需要相册权限** —— 跑在系统进程里，只授权用户选中的那几项，
+   `NSPhotoLibraryUsageDescription` 不用写。只有直接用 `PHPhotoLibrary` 才要权限。
+4. **`preferredAssetRepresentationMode`** —— 用 `.current` 拿原始字节（不转码），
+   避免 HEVC→H.264 的无谓转码；代价是有些格式拿不到。
+5. **`UIDocumentPicker` 拿到的 URL 是 security-scoped** —— 要
+   `startAccessingSecurityScopedResource()` / `stopAccessing…()`，读完立刻释放。
+6. **不要硬编码 UTI** —— 用 `UTType.movie.identifier`，
+   并先 `hasItemConformingToTypeIdentifier` 检查，别只判 `com.apple.quicktime-movie`。
+7. **iCloud-only 文件会先下载** —— 大文件要有等待/进度提示。
+
 ### 模型路线结论
 
 **选 sherpa-onnx + SenseVoice-Small int8（与 Mac 版同一套模型）**，理由：
@@ -456,6 +531,7 @@ Mac 版无配置控件，iOS 版一致。
 | Mac 版项 | iOS 版 | 状态 |
 |---|---|---|
 | 输入格式（前端提示 8 种） | 文件选择器 | ✅ |
+| Mac 版拖放区 | **空状态 + action sheet（PHPicker 图库 / UIDocumentPicker 文件）** | ⚠️ v4 平台差异 |
 | 输出 mp3 | AVFoundation / AudioConverter | ⚠️ 实现差异 |
 | 两档音质 | 两栏卡片 | ✅ |
 | 预估输出体积 | 「约 20.2 MB」 | ✅ |
@@ -471,6 +547,7 @@ Mac 版无配置控件，iOS 版一致。
 | 识别流水线 | sherpa-onnx iOS + SenseVoice | ⚠️ XCFramework 集成 |
 | 模型状态面板三态 | 同样三态 | ✅ |
 | 术语表 | 同样结构 + 设置页入口 | ✅ |
+| Mac 版拖放区 | **空状态 + action sheet（PHPicker 图库 / UIDocumentPicker 文件）** | ⚠️ v4 平台差异 |
 | 高亮替换 | 同样 | ✅ |
 | 数字规范化（默认开） | 设置页 Toggle | ✅ v2 有 UI |
 | 写 txt 到同目录 | **本地表 + 历史列表 + 分享导出** | ✅ v2 改 |
@@ -488,6 +565,7 @@ Mac 版无配置控件，iOS 版一致。
 | 设置项 `terms` | 提取页 + 设置页 | ✅ v2 |
 | 设置项 `vad.*` | 无 UI | ⚠️ 与 Mac 一致 |
 | 菜单栏 | 无（首页卡片代替） | ✅ |
+| 显示源文件路径 | **去掉路径行** | ✅ v4 |
 | 深色模式 | 本期不做 | ✅ 用户确认 |
 
 ---
@@ -507,3 +585,6 @@ Mac 版无配置控件，iOS 版一致。
 | 9 | 新增 **设置**屏（数字规范化 / 默认音质 / 模型 / 术语表 / 关于） | 承接「更多」 |
 | 10 | 视频转音频的「输出目录选择」改为「输出位置：应用内文件」+「导出到文件」 | 与 5 一致，iOS 平台必然 |
 | 11 | 历史文案列表补 **左滑单条删除**（红色「删除」按钮），与已有的「一键清空」并存 | 用户要求两种都支持；单条删除不二次确认，清空要二次确认 |
+| 12 | 新增 **选文件空状态**屏（媒体工具带「图库/文件」action sheet；PDF 工具只接文件） | iOS 没有拖放；Mac 版的拖放区在 iOS 上必须换成系统选择器 |
+| 13 | 已选文件卡片**去掉路径行** | iOS 上路径对用户无意义（沙盒路径泄露了也没用） |
+| 14 | 媒体工具接入**双来源**（`PHPicker` 图库 + `UIDocumentPicker` 文件） | 视频多在胶卷，但 mkv/avi/flac/m4a 只可能在「文件」里，两边都得接 |

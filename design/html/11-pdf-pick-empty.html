@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PDF 加水印 - 办公常用工具</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2563EB",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111621",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: "PingFang SC", "Public Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 250, 'GRAD' 0, 'opsz' 40;
+    }
+    .icon-nav {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-gray-200 min-h-screen flex items-center justify-center p-4">
+<!-- iPhone 15 / iOS 17 Portrait Frame (393x852) -->
+<div class="w-[393px] h-[852px] bg-background-light rounded-[44px] shadow-2xl overflow-hidden flex flex-col relative border-[8px] border-gray-900">
+<!-- iOS 17 Status Bar -->
+<div class="w-full h-[54px] px-7 pt-3 flex items-center justify-between bg-white select-none shrink-0">
+<!-- Time -->
+<span class="text-[15px] font-semibold tracking-tight text-gray-900">9:41</span>
+<!-- Dynamic Island -->
+<div class="w-[120px] h-[34px] bg-black rounded-full absolute left-1/2 -translate-x-1/2 top-[11px]"></div>
+<!-- Status Icons: Signal, Wi-Fi, Battery -->
+<div class="flex items-center gap-1.5 text-gray-900">
+<!-- Cellular Signal -->
+<svg class="w-[17px] h-[12px]" fill="currentColor" viewbox="0 0 17 12">
+<rect height="4" rx="0.8" width="3" x="0" y="8"></rect>
+<rect height="6.5" rx="0.8" width="3" x="4.5" y="5.5"></rect>
+<rect height="9" rx="0.8" width="3" x="9" y="3"></rect>
+<rect height="12" rx="0.8" width="3" x="13.5" y="0"></rect>
+</svg>
+<!-- Wi-Fi -->
+<svg class="w-[16px] h-[12px]" fill="currentColor" viewbox="0 0 16 12">
+<path d="M8 9.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm-3.5-2.1a5.2 5.2 0 0 1 7 0 .75.75 0 0 0 1.06-1.06 6.7 6.7 0 0 0-9.12 0 .75.75 0 0 0 1.06 1.06zm-2.6-2.6a8.9 8.9 0 0 1 12.2 0 .75.75 0 0 0 1.06-1.06 10.4 10.4 0 0 0-14.32 0 .75.75 0 0 0 1.06 1.06z"></path>
+</svg>
+<!-- Battery -->
+<div class="flex items-center">
+<div class="w-[24px] h-[12px] border border-gray-900/40 rounded-[3.5px] p-[1.5px] flex items-center">
+<div class="w-full h-full bg-gray-900 rounded-[1.5px]"></div>
+</div>
+<div class="w-[1.5px] h-[4px] bg-gray-900/40 rounded-r-sm ml-[1px]"></div>
+</div>
+</div>
+</div>
+<!-- iOS NavigationStack Bar -->
+<header class="w-full h-[44px] px-4 bg-white flex items-center justify-between shrink-0 shadow-[0_1px_0_0_rgba(0,0,0,0.04)]">
+<!-- Left: Back Chevron -->
+<button aria-label="返回" class="flex items-center text-primary active:opacity-60 transition-opacity -ml-1.5 py-1 pr-3" type="button">
+<span class="material-symbols-outlined icon-nav text-[26px] leading-none">chevron_left</span>
+</button>
+<!-- Center: Title -->
+<h1 class="text-[17px] font-bold text-gray-800 tracking-tight absolute left-1/2 -translate-x-1/2">
+        PDF 加水印
+      </h1>
+<!-- Right: 更多 -->
+<button class="text-[16px] font-normal text-primary active:opacity-60 transition-opacity py-1 pl-2" type="button">
+        更多
+      </button>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col items-center pt-28 px-6 bg-background-light">
+<!-- Empty-State Dashed Dropzone -->
+<button class="w-[300px] h-[200px] bg-white rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-2.5 active:scale-[0.98] transition-transform cursor-pointer focus:outline-none" type="button">
+<!-- Thin Document-with-Arrow Icon -->
+<span class="material-symbols-outlined text-[42px] text-gray-400 leading-none">upload_file</span>
+<!-- Primary Label -->
+<span class="text-[17px] font-bold text-gray-800 leading-snug mt-0.5">
+          选择文件
+        </span>
+<!-- Secondary Subtitle -->
+<span class="text-[13px] font-normal text-gray-500 leading-snug">
+          支持 PDF 格式
+        </span>
+</button>
+<!-- Bottom Hint -->
+<p class="mt-4 text-[12px] text-gray-400 text-center leading-relaxed">
+        可以从「文件」App 中选择 PDF 文档
+      </p>
+</main>
+<!-- iOS Home Indicator -->
+<div class="w-full h-[34px] flex items-end justify-center pb-2 bg-background-light shrink-0">
+<div class="w-[134px] h-[5px] bg-gray-900 rounded-full"></div>
+</div>
+</div>
+</body></html>
