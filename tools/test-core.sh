@@ -26,4 +26,4 @@ tar -C "$REPO_ROOT/Packages/WorkToolsCore" \
 
 echo "→ swift test"
 ssh -o BatchMode=yes -o StrictHostKeyChecking=no "$SSH_HOST" \
-  "export PATH='$SWIFT_BIN':\$PATH && cd '$REMOTE_DIR' && swift test ${1:-}"
+  "export PATH='$SWIFT_BIN':\$PATH && cd '$REMOTE_DIR' && swift test $(printf '%q ' "$@")"
