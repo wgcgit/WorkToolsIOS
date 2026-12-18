@@ -297,7 +297,7 @@ enum PDFService {
         var scale: CGFloat = 1
         var quality: CGFloat = 0.75
         for _ in 0..<8 {
-            try PDFService.toImagePDF(pdfURL: pdfURL, outputURL: outputURL, scale: scale, quality: quality)
+            _ = try PDFService.toImagePDF(pdfURL: pdfURL, outputURL: outputURL, scale: scale, quality: quality)
             if PDFService.fileSize(at: outputURL) <= targetBytes { break }
             if quality > 0.4 {
                 quality -= 0.15

@@ -336,7 +336,7 @@ struct VideoToAudioView: View {
     }
 
     private func export() {
-        guard let resultURL else {
+        guard resultURL != nil else {
             message = "请先完成音频转换"
             return
         }
