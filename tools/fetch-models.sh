@@ -10,6 +10,11 @@
 #   WORKTOOLS_MODELS_DIR=/somewhere bash tools/fetch-models.sh
 set -euo pipefail
 
+# 强制 UTF-8 locale：不然 bash 在解析 "$VAR，"（中文全角逗号）时，
+# 会把逗号的第一个字节当成变量名的一部分，报 "unbound variable"。
+export LC_ALL="${LC_ALL:-en_US.UTF-8}"
+
+
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
 DEST="${WORKTOOLS_MODELS_DIR:-$REPO_ROOT/App/Resources/models}"

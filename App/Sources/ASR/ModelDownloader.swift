@@ -47,11 +47,14 @@ enum ModelDownloader {
     enum DownloadError: LocalizedError {
         case invalidURL(String)
         case badStatus(Int)
+        case sizeMismatch(expected: Int64, actual: Int64)
 
         var errorDescription: String? {
             switch self {
             case .invalidURL(let s): return "模型地址无效：\(s)"
             case .badStatus(let code): return "下载失败（HTTP \(code)）"
+            case .sizeMismatch(let expected, let actual):
+                return "下载不完整（应为 \(expected) 字节，实际 \(actual) 字节），请重新下载"
             }
         }
     }
@@ -61,7 +64,11 @@ enum ModelDownloader {
         let spec: FileSpec
         let url: URL
         let size: Int64
-        /// 大小不到预期的一半就当没下完（Mac 版同样的判断）。
+        /// 大小对得上才算就绪。
+        ///
+        /// 以前是「超过一半就算好」—— 但截断的模型会让 sherpa-onnx 在
+        /// `SherpaOnnxOfflineRecognizer.init` 里直接 `fatalError` 崩掉，
+        /// 而且是现场崩（用户只看到闪退）。宁可当成没下好，让他重下。
         let ready: Bool
     }
 
@@ -70,7 +77,7 @@ enum ModelDownloader {
         files.map { spec in
             let target = directory.appendingPathComponent(spec.dest)
             let size = (try? target.resourceValues(forKeys: [.fileSizeKey]).fileSize).map { Int64($0) } ?? 0
-            let ready = size > max(1024, spec.expected / 2)
+            let ready = size >= spec.expected
             return FileState(spec: spec, url: target, size: size, ready: ready)
         }
     }
@@ -86,7 +93,7 @@ enum ModelDownloader {
         for spec in files {
             let target = directory.appendingPathComponent(spec.dest)
             let existing = (try? target.resourceValues(forKeys: [.fileSizeKey]).fileSize).map { Int64($0) } ?? 0
-            if existing > max(1024, spec.expected / 2) {
+            if existing >= spec.expected {
                 // 已经下好了，跳过
                 onProgress(spec.expected, spec.expected, spec.label)
                 continue
@@ -101,17 +108,17 @@ enum ModelDownloader {
                 withIntermediateDirectories: true
             )
 
-            let base = existing
+            // 每次都是从头下满整个文件（`URLSessionDownloadTask` 不支持续传），
+            // 所以进度就从 0 开始算 —— 别把已有的半个文件算进去。
             try await download(
                 from: url,
                 to: target,
                 expected: spec.expected,
                 onBytes: { got in
-                    onProgress(base + got, spec.expected, spec.label)
+                    onProgress(got, spec.expected, spec.label)
                 }
             )
-            onProgress(base + spec.expected, spec.expected, spec.label)
-        }
+            onProgress(spec.expected, spec.expected, spec.label)        }
     }
 
     /// 下载单个文件到 target，顺带报字节级进度。
@@ -126,7 +133,7 @@ enum ModelDownloader {
         expected: Int64,
         onBytes: @escaping (Int64) -> Void
     ) async throws {
-        let delegate = ModelDownloadDelegate(target: target, onBytes: onBytes)
+        let delegate = ModelDownloadDelegate(target: target, expected: expected, onBytes: onBytes)
         let session = URLSession(configuration: .default, delegate: delegate, delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
 
@@ -142,11 +149,13 @@ enum ModelDownloader {
     /// 所以必须在回调里同步搬走，不能存起来以后再用。
     private final class ModelDownloadDelegate: NSObject, URLSessionDownloadDelegate {
         private let target: URL
+        private let expected: Int64
         private let onBytes: (Int64) -> Void
         var continuation: CheckedContinuation<Void, Error>?
 
-        init(target: URL, onBytes: @escaping (Int64) -> Void) {
+        init(target: URL, expected: Int64, onBytes: @escaping (Int64) -> Void) {
             self.target = target
+            self.expected = expected
             self.onBytes = onBytes
         }
 
@@ -178,6 +187,19 @@ enum ModelDownloader {
                 try FileManager.default.moveItem(at: location, to: part)
                 try? FileManager.default.removeItem(at: target)
                 try FileManager.default.moveItem(at: part, to: target)
+
+                // 落地之后核一下字节数。HTTP 200 不等于文件完整 ——
+                // 连接断了服务器照样可能只发一半。截断的模型会让
+                // sherpa-onnx 在初始化时 fatalError（现场闪退），
+                // 所以这里宁可当成失败，把坏文件删掉让用户重下。
+                let actual = (try? target.resourceValues(forKeys: [.fileSizeKey]).fileSize)
+                    .map { Int64($0) } ?? 0
+                guard actual >= expected else {
+                    try? FileManager.default.removeItem(at: target)
+                    finish(throwing: DownloadError.sizeMismatch(expected: expected, actual: actual))
+                    return
+                }
+
                 finish(throwing: nil)
             } catch {
                 finish(throwing: error)

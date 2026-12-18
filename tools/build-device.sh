@@ -13,6 +13,11 @@
 #   bash tools/build-device.sh            # Release（默认）
 #   bash tools/build-device.sh Debug
 set -euo pipefail
+
+# 强制 UTF-8 locale：不然 bash 在解析 "$VAR，"（中文全角逗号）时，
+# 会把逗号的第一个字节当成变量名的一部分，报 "unbound variable"。
+export LC_ALL="${LC_ALL:-en_US.UTF-8}"
+
 cd "$(dirname "$0")/.."
 
 CONFIG="${1:-Release}"
@@ -25,7 +30,7 @@ if [ ! -f WorkToolsIOS.xcodeproj/project.pbxproj ]; then
   bash tools/gen-project.sh
 fi
 
-echo "==> 编真机版（$CONFIG，generic/platform=iOS）"
+echo "==> 编真机版（${CONFIG}，generic/platform=iOS）"
 rm -rf "$DD"
 
 # CODE_SIGNING_ALLOWED=NO：这里不签，签名留给用户自己的 Apple ID。

@@ -77,8 +77,18 @@ enum ModelPaths {
         locate("silero_vad.onnx")
     }
 
+    /// 三个模型文件都在、而且大小对得上，才算就绪。
+    ///
+    /// 光「文件存在」不够：下载中断留下的半个模型会让 sherpa-onnx 在
+    /// `SherpaOnnxOfflineRecognizer.init` 里 `fatalError` —— 那是**现场闪退**，
+    /// 用户根本来不及看到「模型不完整」的提示。所以这里按字节数判。
     static var isReady: Bool {
-        senseVoiceModel != nil && senseVoiceTokens != nil && vadModel != nil
+        for spec in ModelDownloader.files {
+            guard let url = locate(spec.dest) else { return false }
+            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map { Int64($0) } ?? 0
+            guard size >= spec.expected else { return false }
+        }
+        return true
     }
 
     /// 模型占用空间（字节）。给设置页显示「模型占用空间」。

@@ -9,6 +9,11 @@
 #   bash tools/run-ui-tests.sh              # 跑测试
 #   bash tools/run-ui-tests.sh --keep       # 跑完保留模拟器不关机
 set -euo pipefail
+
+# 强制 UTF-8 locale：不然 bash 在解析 "$VAR，"（中文全角逗号）时，
+# 会把逗号的第一个字节当成变量名的一部分，报 "unbound variable"。
+export LC_ALL="${LC_ALL:-en_US.UTF-8}"
+
 cd "$(dirname "$0")/.."
 
 RESULT_BUNDLE="build/UITests.xcresult"

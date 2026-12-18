@@ -9,6 +9,11 @@
 #   bash tools/test-core.sh --filter NumberNormalizerTests
 set -euo pipefail
 
+# 强制 UTF-8 locale：不然 bash 在解析 "$VAR，"（中文全角逗号）时，
+# 会把逗号的第一个字节当成变量名的一部分，报 "unbound variable"。
+export LC_ALL="${LC_ALL:-en_US.UTF-8}"
+
+
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SSH_HOST="${WORKTOOLS_TEST_HOST:-root@47.99.75.62}"
 REMOTE_DIR="${WORKTOOLS_TEST_DIR:-/opt/worktools-core-test}"
