@@ -25,20 +25,30 @@
 
 ### 1.1 拿到 ipa
 
-本仓库的 CI 每次 push 到 `master` 都会编一个**真机版**（未签名）的 ipa：
+本仓库的 CI 每次 push 到 `master` 都会编一个**真机版**（未签名）的 ipa。
+
+**最省事的方式 —— 一条命令**（Windows 上就能跑）：
+
+```bash
+# 先准备一个 GitHub token（下载 artifact 必须认证，公开仓库也一样）
+#   token 在 https://github.com/settings/tokens 生成，勾 "repo" 就行
+set GITHUB_TOKEN=ghp_xxxx        # Windows CMD
+export GITHUB_TOKEN=ghp_xxxx     # PowerShell / Git Bash
+
+python tools/fetch-ipa.py
+```
+
+它会：找最新一次 CI → 下载 `ios-ipa` artifact → 解开 → **当场验架构** →
+告诉你 ipa 在哪儿（`build/ipa/WorkToolsIOS.ipa`）。
+
+> 国内网络连不上 `api.github.com` 就加 `--proxy`（走 gh-proxy.com）。
+
+**手工下载也行**：
 
 1. 打开 <https://github.com/wgcgit/WorkToolsIOS/actions>
 2. 选最新的一次 **CI** 运行（commit 是你想装的那个版本）
 3. 找到 job **`iOS (真机 ipa，未签名)`**，在它下面的 **Artifacts** 区域
    下载 **`ios-ipa`**（是个 zip，解开里面就是 `WorkToolsIOS.ipa`）
-
-> 不想每次都去网页点？用命令行也行（需要 `gh` 或 curl）：
-> ```bash
-> curl -L -H "Authorization: Bearer <你的 GitHub token>" \
->   https://api.github.com/repos/wgcgit/WorkToolsIOS/actions/runs/<run_id>/artifacts
-> # 从返回的 JSON 里找 name == "ios-ipa" 的 id，再访问
-> # /repos/wgcgit/WorkToolsIOS/actions/artifacts/<id>/zip 下载
-> ```
 
 ### 1.2 在 Windows 上先验一下这个包
 
@@ -54,10 +64,10 @@ python tools/check_ipa.py path/to/WorkToolsIOS.ipa
 输出应该长这样：
 
 ```
-检查 ipa：WorkToolsIOS.ipa（38.2 MB）
+检查 ipa：WorkToolsIOS.ipa（11.6 MB）
   可执行文件：WorkToolsIOS
   架构：arm64
-  平台：iOS（最低 17.0，SDK 18.4）
+  平台：iOS（最低 17.0.0，SDK 18.5.0）
   Bundle ID：com.worktools.ios
   版本：1.0.0 (1)
   内嵌框架：SherpaOnnxC.framework, onnxruntime.framework
