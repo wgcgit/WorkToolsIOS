@@ -2894,24 +2894,31 @@ Expected: CI 全绿（`PCMTests` 也在 CI 的 ubuntu job 跑）。
 **Files:**
 
 - Modify: `project.yml` —— 加 `sherpa-onnx` SPM 依赖
-- Modify: `Packages/WorkToolsCore/Package.swift` —— 不改（sherpa-onnx 只在 App 层用）
+- Create: `App/Sources/ASR/ModelPaths.swift`
 - Create: `App/Sources/ASR/SenseVoiceRecognizer.swift`
 - Create: `App/Sources/ASR/VadSegmenter.swift`
-- Create: `App/Sources/ASR/ModelPaths.swift`
-- Create: `App/Resources/models/` —— SenseVoice 与 Silero VAD 模型文件
+- Create: `tools/fetch-models.sh` —— 下载模型（与 Mac 版同一批文件）
+- Modify: `.gitignore` —— 忽略 `App/Resources/models/`
 
 **Interfaces:**
 
 - Produces: `enum ModelPaths`
+  - `static var modelsDirectory: URL`
   - `static var senseVoiceModel: URL?`
   - `static var senseVoiceTokens: URL?`
   - `static var vadModel: URL?`
   - `static var isReady: Bool`
 - Produces: `final class SenseVoiceRecognizer`
-  - `init(model: URL, tokens: URL, language: String = "auto") throws`
+  - `init(model: URL, tokens: URL, language: String = "auto", numThreads: Int = 2) throws`
   - `func transcribe(_ pcm: PCM) throws -> String`
 - Produces: `enum VadSegmenter`
   - `static func segment(_ pcm: PCM, model: URL, threshold: Float = 0.5, minSilenceMs: Int = 500, maxSegmentSec: Int = 30) throws -> [PCM]`
+
+> **本节代码已按 sherpa-onnx v2.0.4 的实际 Swift API 核对过**
+> （读的是 `swift-api-examples/SherpaOnnx.swift` 与官方示例
+> `decode-file-sense-voice-with-hr.swift` / `generate-subtitles.swift`）。
+> 注意这个包是 **C API 包装**，配置对象必须用**顶层工厂函数**构造，
+> 不能直接调 struct 的 memberwise init。
 
 - [ ] **Step 1：加 SPM 依赖**
 
@@ -2930,20 +2937,71 @@ Expected: CI 全绿（`PCMTests` 也在 CI 的 ubuntu job 跑）。
         product: sherpa-onnx
 ```
 
-> 官方包已声明 `.iOS(.v15)`，binary target 是
-> `sherpa-onnx-v2.0.4-ios-static.xcframework.zip`（checksum `4a4e58ea56acfb240003cb2fcf15c88117b3afbc75e779ab7fa12c7a005c8979`）。
+该包已声明 `.iOS(.v15)`，iOS 静态二进制是
+`sherpa-onnx-v2.0.4-ios-static.xcframework.zip`
+（checksum `4a4e58ea56acfb240003cb2fcf15c88117b3afbc75e779ab7fa12c7a005c8979`），
+依赖 `onnxruntime-libs` 1.28.2。
 
-- [ ] **Step 2：下载模型**
+**Swift 模块名是 `SherpaOnnx`**（target 名），所以代码里写 `import SherpaOnnx`。
 
-Mac 版用 `npm run fetch:models` 下载 SenseVoice + Silero VAD。模型来源见
-`WorkToolsMac/scripts/fetch-models.mjs`。把两个模型放进 `App/Resources/models/`：
+- [ ] **Step 2：写 tools/fetch-models.sh（下载模型）**
 
-- `App/Resources/models/sense-voice/model.onnx`
-- `App/Resources/models/sense-voice/tokens.txt`
-- `App/Resources/models/silero_vad.onnx`
+模型跟 Mac 版完全同源，走 hf-mirror（国内可直连）。SenseVoice int8 约 228 MB，
+**不进 git**。
 
-> 模型体积较大（SenseVoice int8 约 230 MB），**必须用 Git LFS 或在 CI 里下载**，
-> 不要直接提交进 git。推荐做法：CI 里加一步下载，构建前塞进 `App/Resources/models/`。
+```bash
+#!/usr/bin/env bash
+# 下载本地识别模型（离线可用，之后不再联网）。
+# 与 WorkToolsMac/scripts/fetch-models.mjs 同一批文件。
+#
+#   - SenseVoice-Small int8 ONNX + tokens.txt  → 语音识别
+#   - Silero VAD v5 ONNX                       → 语音分段
+#
+# 用法：
+#   bash tools/fetch-models.sh                 # 下载到 App/Resources/models
+#   WORKTOOLS_MODELS_DIR=/somewhere bash tools/fetch-models.sh
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
+DEST="${WORKTOOLS_MODELS_DIR:-$REPO_ROOT/App/Resources/models}"
+
+SENSE_VOICE_REPO="csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17"
+VAD_REPO="csukuangfj/vad"
+
+download() {
+  local repo="$1" file="$2" dest="$3"
+  local url="${ENDPOINT}/${repo}/resolve/main/${file}"
+  local target="$DEST/$dest"
+  if [ -s "$target" ]; then
+    echo "✓ 已存在，跳过：$dest"
+    return
+  fi
+  echo "↓ 下载 $file"
+  mkdir -p "$(dirname "$target")"
+  curl -fL --retry 3 --connect-timeout 30 -o "$target.part" "$url"
+  mv "$target.part" "$target"
+  echo "✓ 完成：$dest"
+}
+
+download "$SENSE_VOICE_REPO" "model.int8.onnx" "sense-voice/model.onnx"
+download "$SENSE_VOICE_REPO" "tokens.txt"      "sense-voice/tokens.txt"
+download "$VAD_REPO"       "silero_vad_v5.onnx" "silero_vad.onnx"
+
+echo "全部模型就绪。"
+```
+
+`.gitignore` 加一行：
+
+```
+App/Resources/models/
+```
+
+> **注意**：`App/Resources` 在 `project.yml` 里是 `buildPhase: resources`，
+> 所以 `models/` 会被当作资源目录打进 bundle。但**模型不进 git**，
+> 意味着 CI 构建出来的 app 里没有模型 —— 这是预期的，
+> 首次运行前需要在真机上跑一次 `fetch-models.sh`，或改成
+> 「首次启动后从服务器下载」的方案（Task C4 已按「模型未就绪」状态做了 UI 分支）。
 
 - [ ] **Step 3：实现 ModelPaths**
 
@@ -2951,91 +3009,152 @@ Mac 版用 `npm run fetch:models` 下载 SenseVoice + Silero VAD。模型来源�
 import Foundation
 
 enum ModelPaths {
+    /// 模型目录。优先用 bundle 里的（随 app 打包的那份），
+    /// 找不到就退回 Documents —— 开发时模型常常是手动放进去的。
+    static var modelsDirectory: URL {
+        if let bundled = Bundle.main.resourceURL?.appendingPathComponent("models") {
+            return bundled
+        }
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        return docs.appendingPathComponent("models")
+    }
+
     static var senseVoiceModel: URL? {
-        Bundle.main.url(forResource: "model", withExtension: "onnx", subdirectory: "models/sense-voice")
+        let url = modelsDirectory.appendingPathComponent("sense-voice/model.onnx")
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 
     static var senseVoiceTokens: URL? {
-        Bundle.main.url(forResource: "tokens", withExtension: "txt", subdirectory: "models/sense-voice")
+        let url = modelsDirectory.appendingPathComponent("sense-voice/tokens.txt")
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 
     static var vadModel: URL? {
-        Bundle.main.url(forResource: "silero_vad", withExtension: "onnx", subdirectory: "models")
+        let url = modelsDirectory.appendingPathComponent("silero_vad.onnx")
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 
     static var isReady: Bool {
-        senseVoiceModel != nil && senseVoiceTokens != nil
+        senseVoiceModel != nil && senseVoiceTokens != nil && vadModel != nil
     }
 }
 ```
 
 - [ ] **Step 4：实现 SenseVoiceRecognizer**
 
+关键点（都已对着 v2.0.4 源码核过）：
+
+- 配置必须用**顶层工厂函数**构造，参数顺序/名字如下：
+  - `sherpaOnnxOfflineSenseVoiceModelConfig(model:language:useInverseTextNormalization:)`
+    —— `useInverseTextNormalization` 是 `Bool`。
+  - `sherpaOnnxOfflineModelConfig(tokens:...senseVoice:...)`
+    —— **`tokens` 是模型级参数**，不是 SenseVoice 级的。
+  - `sherpaOnnxFeatureConfig(sampleRate:featureDim:)`
+  - `sherpaOnnxOfflineRecognizerConfig(featConfig:modelConfig:...)`
+- `SherpaOnnxOfflineRecognizer(config:)` 的 init 收的是
+  `UnsafePointer<SherpaOnnxOfflineRecognizerConfig>`，官方示例写的是
+  `SherpaOnnxOfflineRecognizer(config: &config)`。
+- 识别直接用 `recognizer.decode(samples:sampleRate:)` 一把梭，
+  返回 `SherpaOnnxOfflineRecognitionResult`，取 `.text`。
+- `language` 合法值：`auto, zh, en, ja, ko, yue`（空串 = 不指定）。
+- SenseVoice 的输出带 `<|zh|><|NEUTRAL|>` 这类标签，要剥掉。
+
 ```swift
 import Foundation
-import sherpa_onnx
+import SherpaOnnx
 import WorkToolsCore
 
 final class SenseVoiceRecognizer {
     private let recognizer: SherpaOnnxOfflineRecognizer
 
-    init(model: URL, tokens: URL, language: String = "auto") throws {
-        let config = SherpaOnnxOfflineSenseVoiceModelConfig(
+    enum RecognizerError: LocalizedError {
+        case cannotCreate
+
+        var errorDescription: String? {
+            "识别模型初始化失败"
+        }
+    }
+
+    init(model: URL, tokens: URL, language: String = "auto", numThreads: Int = 2) throws {
+        let senseVoiceConfig = sherpaOnnxOfflineSenseVoiceModelConfig(
             model: model.path,
             language: language,
-            useInverseTextNormalization: 1
+            useInverseTextNormalization: true
         )
-        let modelConfig = SherpaOnnxOfflineModelConfig(
-            senseVoice: config,
-            transducer: nil,
-            paraformer: nil,
-            nemoCtc: nil,
-            whisper: nil,
-            telespeech: nil,
-            sherpaOnnxCtc: nil
+
+        let modelConfig = sherpaOnnxOfflineModelConfig(
+            tokens: tokens.path,
+            numThreads: numThreads,
+            debug: 0,
+            provider: "cpu",
+            senseVoice: senseVoiceConfig
         )
-        let recognizerConfig = SherpaOnnxOfflineRecognizerConfig(
+
+        let featConfig = sherpaOnnxFeatureConfig(
+            sampleRate: 16_000,
+            featureDim: 80
+        )
+
+        var config = sherpaOnnxOfflineRecognizerConfig(
+            featConfig: featConfig,
             modelConfig: modelConfig,
             decodingMethod: "greedy_search",
-            numThreads: 2,
-            debug: false,
-            provider: "cpu",
             maxActivePaths: 4,
-            hotwordsFile: "",
             hotwordsScore: 0,
             blankPenalty: 0
         )
-        recognizer = try SherpaOnnxOfflineRecognizer(config: recognizerConfig)
+
+        recognizer = SherpaOnnxOfflineRecognizer(config: &config)
     }
 
     func transcribe(_ pcm: PCM) throws -> String {
-        let stream = recognizer.createStream()
-        stream.acceptWaveform(samples: pcm.samples, sampleRate: pcm.sampleRate)
-        recognizer.decode(stream: stream)
-        let result = recognizer.getResult(stream: stream)
-        // SenseVoice 会带上语言/情绪标记，剥掉
-        let cleaned = result.text.replacingOccurrences(
+        let result = recognizer.decode(samples: pcm.samples, sampleRate: pcm.sampleRate)
+        return SenseVoiceRecognizer.clean(result.text)
+    }
+
+    /// 剥掉 SenseVoice 的语言/情绪/事件标签，例如 `<|zh|><|NEUTRAL|><|Speech|>`。
+    static func clean(_ raw: String) -> String {
+        let stripped = raw.replacingOccurrences(
             of: "<\\|[^|]*\\|>",
             with: "",
             options: .regularExpression
         )
-        return cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
+        return stripped.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 ```
 
-> **Swift API 名字必须以 `sherpa-onnx` 包里的实际 Swift 接口为准**（`swift-api-examples` 目录）。
-> 实施时先 `grep -r "func acceptWaveform" node_modules` 或看包的
-> `Sources/SherpaOnnx/*.swift`，按真实签名改。不要照抄上面的猜测。
-
 - [ ] **Step 5：实现 VadSegmenter**
+
+关键点（已核过）：
+
+- `sherpaOnnxSileroVadModelConfig(model:threshold:minSilenceDuration:minSpeechDuration:windowSize:maxSpeechDuration:)`
+  —— **窗口大小 512、采样率 16000 是 Silero VAD v5 的硬要求**。
+- `sherpaOnnxVadModelConfig(sileroVad:tenVad:sampleRate:numThreads:provider:debug:)`
+- `SherpaOnnxVoiceActivityDetectorWrapper(config:buffer_size_in_seconds:)`
+  —— init 同样收 `UnsafePointer`，官方示例写
+  `SherpaOnnxVoiceActivityDetectorWrapper(config: &vadModelConfig, buffer_size_in_seconds: 120)`。
+- `vad.acceptWaveform(samples:)` 要按 512 一段一段喂；喂完调 `vad.flush()`。
+- 取出语音段：`vad.front()` 得到 `SherpaOnnxSpeechSegmentWrapper`，
+  它有 `.start`（**采样点下标，不是秒**）、`.n`、`.samples`（该段的样本）。
+  官方示例直接用 `s.samples` 去识别 —— 我们也这么做，不用自己切。
 
 ```swift
 import Foundation
-import sherpa_onnx
+import SherpaOnnx
 import WorkToolsCore
 
 enum VadSegmenter {
+    static let windowSize = 512
+
+    enum VadError: LocalizedError {
+        case cannotCreate
+
+        var errorDescription: String? {
+            "语音分段模型初始化失败"
+        }
+    }
+
     static func segment(
         _ pcm: PCM,
         model: URL,
@@ -3043,46 +3162,47 @@ enum VadSegmenter {
         minSilenceMs: Int = 500,
         maxSegmentSec: Int = 30
     ) throws -> [PCM] {
-        let config = SherpaOnnxVadModelConfig(
-            sileroVad: SherpaOnnxSileroVadModelConfig(model: model.path),
-            tenVad: nil,
-            snsileroVad: nil
-        )
-        let vadConfig = SherpaOnnxVadConfig(
-            model: config,
+        var sileroConfig = sherpaOnnxSileroVadModelConfig(
+            model: model.path,
             threshold: threshold,
-            minSilenceDuration: Double(minSilenceMs) / 1000,
+            minSilenceDuration: Float(minSilenceMs) / 1000,
             minSpeechDuration: 0.25,
-            maxSpeechDuration: Double(maxSegmentSec),
-            debug: false,
-            numThreads: 1
+            windowSize: windowSize,
+            maxSpeechDuration: Float(maxSegmentSec)
         )
-        let vad = SherpaOnnxVad(modelConfig: vadConfig, bufferSizeInSeconds: 32)
+        var vadModelConfig = sherpaOnnxVadModelConfig(
+            sileroVad: sileroConfig,
+            sampleRate: Int32(pcm.sampleRate),
+            numThreads: 1,
+            provider: "cpu",
+            debug: 0
+        )
 
-        let window = 512
-        var samples = pcm.samples
+        let vad = SherpaOnnxVoiceActivityDetectorWrapper(
+            config: &vadModelConfig,
+            buffer_size_in_seconds: 120
+        )
+
+        let samples = pcm.samples
         var offset = 0
-        while offset + window <= samples.count {
-            vad.acceptWaveform(samples: Array(samples[offset..<(offset + window)]))
-            offset += window
+        while offset < samples.count {
+            let end = min(offset + windowSize, samples.count)
+            vad.acceptWaveform(samples: Array(samples[offset..<end]))
+            offset = end
         }
         vad.flush()
 
         var result: [PCM] = []
         while !vad.isEmpty() {
-            let seg = vad.front
+            let segment = vad.front()
             vad.pop()
-            let startSample = Int(seg.start * Float(pcm.sampleRate))
-            let endSample = Int(seg.end * Float(pcm.sampleRate))
-            guard endSample > startSample, endSample <= pcm.samples.count else { continue }
-            result.append(PCM(sampleRate: pcm.sampleRate, samples: Array(pcm.samples[startSample..<endSample])))
+            guard !segment.samples.isEmpty else { continue }
+            result.append(PCM(sampleRate: pcm.sampleRate, samples: segment.samples))
         }
         return result
     }
 }
 ```
-
-> 同上：Swift API 名字以包内实际接口为准，实施时核对。
 
 - [ ] **Step 6：CI 验证**
 
@@ -3091,7 +3211,8 @@ git add -A && git commit -m "feat(ios): sherpa-onnx 集成 —— SenseVoice 识
 git push
 ```
 
-Expected: CI 全绿。
+Expected: CI 全绿（`xcodebuild` 会拉 sherpa-onnx + onnxruntime-libs 两个包，
+首次拉取慢一点是正常的）。
 
 ---
 
@@ -3179,8 +3300,11 @@ Expected: CI 全绿。
 
 - Produces: `final class TranscribePipeline`
   - `init(recognizer: SenseVoiceRecognizer, vadModel: URL)`
-  - `func run(pcm: PCM, settings: AppSettings, onProgress: (Double, String) -> Void) throws -> Transcript`
+  - `func run(pcm: PCM, sourceName: String, settings: AppSettings, onProgress: (Double, String) -> Void) throws -> Transcript`
 - Produces: `struct AudioToTextView: View`
+
+> `sourceName` 传进来是因为 `Transcript` 要记来源文件名；
+> 原版在流水线里硬编码了空串，这里补上。
 
 - [ ] **Step 1：实现流水线**
 
@@ -3199,6 +3323,7 @@ final class TranscribePipeline {
 
     func run(
         pcm: PCM,
+        sourceName: String,
         settings: AppSettings,
         onProgress: (Double, String) -> Void
     ) throws -> Transcript {
@@ -3208,7 +3333,7 @@ final class TranscribePipeline {
         guard !segments.isEmpty else {
             return Transcript(
                 title: "未识别到语音",
-                sourceName: "",
+                sourceName: sourceName,
                 sourceDuration: pcm.durationSeconds(),
                 text: "",
                 issues: [],
@@ -3231,7 +3356,7 @@ final class TranscribePipeline {
         onProgress(1.0, "完成")
         return Transcript(
             title: "识别结果",
-            sourceName: "",
+            sourceName: sourceName,
             sourceDuration: pcm.durationSeconds(),
             text: normalized,
             issues: issues,
@@ -3245,7 +3370,12 @@ final class TranscribePipeline {
 
 结构：
 
-1. 模型状态卡片（绿色对勾 +「本地识别模型已就绪」+「全程离线识别，文件不出本机。」）
+1. **模型状态卡片** —— 分三种状态：
+   - `ModelPaths.isReady == true`：绿色对勾 +「本地识别模型已就绪」+「全程离线识别，文件不出本机。」
+   - 模型缺失：**橙色提示**「还没下载识别模型（约 228 MB，下载后即可离线识别）」+
+     【下载模型】按钮 → 调 `ModelDownloader` 从 hf-mirror 拉，带进度条。
+     **下载中禁用【开始提取】**
+   - 下载出错：红色提示 + 错误信息 + 重试按钮
 2. 术语表折叠区（`TermsEditorView` 的简化版，显示条数 + 跳转到设置）
 3. 空状态 / 已选文件卡片（**不显示路径**）
 4. 存储说明卡片：「识别结果会保存在本 App 的历史记录里，不需要选择保存目录。」
@@ -3253,6 +3383,72 @@ final class TranscribePipeline {
 6. 右上「更多」→ `SettingsView`
 7. 提取中显示进度条 + 「识别中 3/12」
 8. 提取完成 → `NavigationLink` 到 `TranscriptResultView`
+
+**`ModelDownloader`**（新建 `App/Sources/ASR/ModelDownloader.swift`）：
+
+```swift
+import Foundation
+
+enum ModelDownloader {
+    struct FileSpec {
+        let repo: String
+        let file: String
+        let dest: String
+    }
+
+    static let endpoint = "https://hf-mirror.com"
+
+    static let files: [FileSpec] = [
+        FileSpec(
+            repo: "csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17",
+            file: "model.int8.onnx",
+            dest: "sense-voice/model.onnx"
+        ),
+        FileSpec(
+            repo: "csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17",
+            file: "tokens.txt",
+            dest: "sense-voice/tokens.txt"
+        ),
+        FileSpec(repo: "csukuangfj/vad", file: "silero_vad_v5.onnx", dest: "silero_vad.onnx")
+    ]
+
+    /// 依次下载所有缺失的模型。onProgress 收到 (已完成文件数, 总文件数, 当前文件名)。
+    static func downloadAll(
+        into directory: URL,
+        onProgress: @escaping (Int, Int, String) -> Void
+    ) async throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+        for (index, spec) in files.enumerated() {
+            let target = directory.appendingPathComponent(spec.dest)
+            if FileManager.default.fileExists(atPath: target.path) {
+                onProgress(index + 1, files.count, spec.dest)
+                continue
+            }
+            let urlString = "\(endpoint)/\(spec.repo)/resolve/main/\(spec.file)"
+            guard let url = URL(string: urlString) else {
+                throw NSError(domain: "ModelDownloader", code: 1,
+                              userInfo: [NSLocalizedDescriptionKey: "模型地址无效"])
+            }
+            try FileManager.default.createDirectory(
+                at: target.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
+
+            let (tempURL, response) = try await URLSession.shared.download(from: url)
+            guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+                throw NSError(domain: "ModelDownloader", code: 2,
+                              userInfo: [NSLocalizedDescriptionKey: "下载失败：\(spec.file)"])
+            }
+            try FileManager.default.moveItem(at: tempURL, to: target)
+            onProgress(index + 1, files.count, spec.dest)
+        }
+    }
+}
+```
+
+> 下载目录用 `ModelPaths.modelsDirectory`（Documents/models）。
+> 首次下载后 `ModelPaths.isReady` 就变 true，UI 切到「已就绪」。
 
 - [ ] **Step 3：把首页接上**
 
@@ -3340,8 +3536,8 @@ Expected: CI 全绿。
 
 | 风险 | 影响 | 处理 |
 |---|---|---|
-| **sherpa-onnx 的 Swift API 名字与本计划里的猜测不一致** | C2 编译不过 | C2 Step 4/5 已标注「以包内实际接口为准」，实施时先看 `swift-api-examples` 目录的真实签名 |
-| **模型文件体积大（SenseVoice int8 约 230 MB）** | 不能直接进 git | C2 Step 2 已给出方向：Git LFS 或 CI 下载 |
+| ~~**sherpa-onnx 的 Swift API 名字与本计划里的猜测不一致**~~ | ~~C2 编译不过~~ | **已解决**：C2 的代码已按 v2.0.4 的 `swift-api-examples/SherpaOnnx.swift` 与官方示例逐条核对（配置要用顶层工厂函数、`tokens` 是模型级参数、`init` 收 `UnsafePointer`） |
+| **模型文件体积大（SenseVoice int8 约 228 MB）** | 不能直接进 git | 已定方案：**不进 git**，App 首次进入「音视频文案提取」页时从 hf-mirror 下载到 Documents/models（`ModelDownloader`，Task C4）；`tools/fetch-models.sh` 给开发机用 |
 | **CI 上 `brew install xcodegen` 可能慢** | CI 变慢 | 只装一次，runner 缓存 |
 | **iOS 模拟器上 `xcodebuild test` 需要模拟器运行时** | 测试可能失败 | CI job 里加 `xcodebuild -downloadPlatform iOS` 或直接用 `build` 而非 `test`（如果只有纯逻辑测试在 Core 包里，ubuntu job 已经覆盖） |
 | **Windows 本机没有 Swift** | 阶段 A 的测试要在 Linux 机器上跑 | 已装 Swift 6.3.3 的 Linux 机器；也可以靠 CI 的 ubuntu job |
