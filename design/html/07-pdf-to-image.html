@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>PDF 转图片 PDF - 办公常用工具</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2563EB",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111621",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: "PingFang SC", "Public Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+    .ios-device-frame {
+      width: 393px;
+      height: 852px;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light min-h-screen flex items-center justify-center p-0 sm:p-6">
+<!-- iPhone 15 / iOS 17 Portrait Container (393x852) -->
+<div class="ios-device-frame bg-background-light flex flex-col overflow-hidden sm:rounded-[2.75rem] sm:border-[8px] sm:border-gray-900 sm:shadow-2xl relative">
+<!-- iOS Status Bar -->
+<div class="w-full h-11 px-6 flex items-center justify-between bg-white shrink-0 select-none">
+<span class="text-[15px] font-semibold text-gray-900 tracking-tight">9:41</span>
+<div class="w-24 h-7 bg-gray-900 rounded-full hidden sm:block"></div>
+<div class="flex items-center gap-1.5 text-gray-900">
+<span class="material-symbols-outlined text-[18px]" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="battery_full">battery_full</span>
+</div>
+</div>
+<!-- Top Navigation Bar (NavigationStack style) -->
+<header class="flex justify-between items-center w-full px-4 py-3 bg-white shrink-0">
+<button class="flex items-center text-primary active:opacity-70 transition-opacity duration-150 -ml-1.5 pr-2 py-1" onclick="handleBack()" type="button">
+<span class="material-symbols-outlined text-[26px]" data-icon="chevron_left">chevron_left</span>
+</button>
+<h1 class="text-[17px] font-semibold text-gray-800 tracking-tight text-center">PDF 转图片 PDF</h1>
+<button class="text-[16px] font-normal text-primary active:opacity-70 transition-opacity duration-150 pl-2 py-1" type="button">
+        更多
+      </button>
+</header>
+<!-- Scrolling Content -->
+<main class="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+<!-- SECTION 1 — Preview Card -->
+<section class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col items-center">
+<!-- Rendered A4 PDF Page Preview (~240pt wide) -->
+<div class="w-[240px] aspect-[1/1.414] bg-white rounded-sm shadow-[0_2px_12px_rgba(0,0,0,0.08)] border border-gray-100 p-5 flex flex-col justify-between my-2">
+<!-- Top Document Header Placeholder -->
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<div class="h-2.5 w-24 bg-gray-300 rounded-full"></div>
+<div class="h-2 w-10 bg-gray-200 rounded-full"></div>
+</div>
+<div class="h-px w-full bg-gray-100"></div>
+<!-- Paragraph Lines -->
+<div class="space-y-1.5 pt-1">
+<div class="h-1.5 w-full bg-gray-200 rounded-full"></div>
+<div class="h-1.5 w-11/12 bg-gray-200 rounded-full"></div>
+<div class="h-1.5 w-4/5 bg-gray-200 rounded-full"></div>
+</div>
+<!-- Small Gray Chart Box -->
+<div class="w-full h-24 bg-gray-50 border border-gray-100 rounded-md p-2.5 flex items-end justify-between gap-2 my-2">
+<div class="w-1/5 h-8 bg-gray-200 rounded-t-sm"></div>
+<div class="w-1/5 h-14 bg-gray-300 rounded-t-sm"></div>
+<div class="w-1/5 h-10 bg-gray-200 rounded-t-sm"></div>
+<div class="w-1/5 h-16 bg-gray-300 rounded-t-sm"></div>
+<div class="w-1/5 h-12 bg-gray-200 rounded-t-sm"></div>
+</div>
+<!-- Bottom Paragraph Lines -->
+<div class="space-y-1.5">
+<div class="h-1.5 w-full bg-gray-200 rounded-full"></div>
+<div class="h-1.5 w-10/12 bg-gray-200 rounded-full"></div>
+<div class="h-1.5 w-full bg-gray-200 rounded-full"></div>
+<div class="h-1.5 w-3/4 bg-gray-200 rounded-full"></div>
+</div>
+</div>
+<!-- Footer Page Number Placeholder -->
+<div class="flex justify-center pt-2">
+<div class="h-1.5 w-8 bg-gray-200 rounded-full"></div>
+</div>
+</div>
+<!-- Page Indicator -->
+<p class="mt-3 text-[12px] text-gray-400 text-center">第 1 页 · 共 24 页</p>
+</section>
+<!-- SECTION 2 — Primary Action Button -->
+<section>
+<button class="w-full h-[50px] bg-primary text-white rounded-xl flex items-center justify-center gap-2 text-[16px] font-medium active:opacity-80 transition-opacity duration-150" id="convertBtn" onclick="startConversion()" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="autorenew" id="convertIcon">autorenew</span>
+<span id="convertText">开始转换</span>
+</button>
+</section>
+<!-- SECTION 3 — Note Row -->
+<section class="flex items-start gap-1.5 px-1">
+<span class="material-symbols-outlined text-[15px] text-gray-400 shrink-0 mt-0.5" data-icon="info">info</span>
+<p class="text-[12px] text-gray-400 leading-relaxed">每一页都会转成图片，文件大小可能变大。</p>
+</section>
+</main>
+<!-- iOS Home Indicator -->
+<div class="w-full h-8 flex items-center justify-center shrink-0">
+<div class="w-32 h-1.5 bg-gray-900 rounded-full opacity-20"></div>
+</div>
+<button class="w-full py-3.5 bg-white rounded-xl text-[16px] text-primary font-semibold active:bg-gray-100" type="button">取消</button>
+</div>
+</div>
+<script>
+    function handleBack() {
+      const btn = document.getElementById('convertBtn');
+      btn.classList.remove('opacity-75');
+    }
+
+
+    function startConversion() {
+      const btn = document.getElementById('convertBtn');
+      const icon = document.getElementById('convertIcon');
+      const text = document.getElementById('convertText');
+
+      if (btn.dataset.converting === 'true') return;
+      btn.dataset.converting = 'true';
+      btn.classList.add('opacity-85');
+      icon.classList.add('animate-spin');
+      text.textContent = '正在转换 (1/24)...';
+
+      setTimeout(() => {
+        icon.classList.remove('animate-spin');
+        icon.textContent = 'check_circle';
+        text.textContent = '转换完成';
+        btn.dataset.converting = 'false';
+        btn.classList.remove('opacity-85');
+
+        setTimeout(() => {
+          icon.textContent = 'autorenew';
+          text.textContent = '开始转换';
+        }, 2000);
+      }, 1600);
+    }
+  </script>
+</body></html>

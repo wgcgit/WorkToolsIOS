@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>办公常用工具</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2563EB",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111621",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: "PingFang SC", "Public Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light min-h-screen flex items-center justify-center p-0 sm:p-6">
+<div class="w-full max-w-[393px] min-h-screen sm:min-h-[852px] bg-background-light sm:rounded-[2.5rem] sm:border sm:border-gray-200 flex flex-col justify-between overflow-hidden">
+<div>
+<!-- iOS Status Bar -->
+<div class="flex items-center justify-between px-6 pt-3 pb-2 text-xs font-semibold text-gray-900 select-none">
+<span>9:41</span>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px]" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[15px]" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined text-[17px]" data-icon="battery_full">battery_full</span>
+</div>
+</div>
+<!-- TopAppBar / Large Title Header -->
+<header class="px-5 pt-4 pb-5">
+<div class="flex items-center justify-between mb-1">
+<h1 class="text-[32px] leading-[38px] font-bold tracking-tight text-gray-900">办公常用工具</h1>
+</div>
+<p class="text-[14px] leading-[20px] text-gray-500">本地运行，无需上传，保护隐私</p>
+</header>
+<!-- Main Content: 5 Full-Width Tool Cards -->
+<main class="px-4 flex flex-col gap-3">
+<!-- Row 1: PDF 加水印 -->
+<button class="w-full text-left bg-white border border-gray-200 rounded-xl p-4 flex items-center gap-3.5 active:opacity-70 transition-opacity duration-150" type="button">
+<div class="w-11 h-11 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24" width="22">
+<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+<polyline points="14 2 14 8 20 8"></polyline>
+<line x1="8" x2="16" y1="13" y2="13"></line>
+<line x1="8" x2="13" y1="17" y2="17"></line>
+</svg>
+</div>
+<div class="min-w-0 flex-1">
+<div class="text-[17px] leading-[22px] font-semibold text-gray-800 truncate">PDF 加水印</div>
+<div class="text-[13px] leading-[18px] text-gray-500 truncate mt-0.5">为 PDF 文档添加文字水印</div>
+</div>
+</button>
+<!-- Row 2: PDF 转图片 PDF -->
+<button class="w-full text-left bg-white border border-gray-200 rounded-xl p-4 flex items-center gap-3.5 active:opacity-70 transition-opacity duration-150" type="button">
+<div class="w-11 h-11 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24" width="22">
+<rect height="16" rx="2" width="18" x="3" y="4"></rect>
+<circle cx="8.5" cy="9.5" r="1.5"></circle>
+<path d="M21 15l-4.5-4.5a1.5 1.5 0 0 0-2.1 0L7 18"></path>
+</svg>
+</div>
+<div class="min-w-0 flex-1">
+<div class="text-[17px] leading-[22px] font-semibold text-gray-800 truncate">PDF 转图片 PDF</div>
+<div class="text-[13px] leading-[18px] text-gray-500 truncate mt-0.5">将 PDF 转换为图片 PDF</div>
+</div>
+</button>
+<!-- Row 3: PDF 压缩 -->
+<button class="w-full text-left bg-white border border-gray-200 rounded-xl p-4 flex items-center gap-3.5 active:opacity-70 transition-opacity duration-150" type="button">
+<div class="w-11 h-11 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24" width="22">
+<path d="M12 3v11"></path>
+<polyline points="8 10 12 14 16 10"></polyline>
+<path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path>
+<line x1="8" x2="16" y1="17" y2="17"></line>
+</svg>
+</div>
+<div class="min-w-0 flex-1">
+<div class="text-[17px] leading-[22px] font-semibold text-gray-800 truncate">PDF 压缩</div>
+<div class="text-[13px] leading-[18px] text-gray-500 truncate mt-0.5">减小 PDF 文件体积</div>
+</div>
+</button>
+<!-- Row 4: 视频转音频 -->
+<button class="w-full text-left bg-white border border-gray-200 rounded-xl p-4 flex items-center gap-3.5 active:opacity-70 transition-opacity duration-150" type="button">
+<div class="w-11 h-11 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24" width="22">
+<path d="M9 17V5l11-2v12"></path>
+<circle cx="6.5" cy="17.5" r="2.5"></circle>
+<circle cx="17.5" cy="15.5" r="2.5"></circle>
+</svg>
+</div>
+<div class="min-w-0 flex-1">
+<div class="text-[17px] leading-[22px] font-semibold text-gray-800 truncate">视频转音频</div>
+<div class="text-[13px] leading-[18px] text-gray-500 truncate mt-0.5">把视频音轨提取成 mp3</div>
+</div>
+</button>
+<!-- Row 5: 音视频文案提取 -->
+<button class="w-full text-left bg-white border border-gray-200 rounded-xl p-4 flex items-center gap-3.5 active:opacity-70 transition-opacity duration-150" type="button">
+<div class="w-11 h-11 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewbox="0 0 24 24" width="22">
+<rect height="11" rx="3" width="6" x="9" y="3"></rect>
+<path d="M5 11a7 7 0 0 0 14 0"></path>
+<line x1="12" x2="12" y1="18" y2="21"></line>
+<line x1="8" x2="16" y1="21" y2="21"></line>
+</svg>
+</div>
+<div class="min-w-0 flex-1">
+<div class="text-[17px] leading-[22px] font-semibold text-gray-800 truncate">音视频文案提取</div>
+<div class="text-[13px] leading-[18px] text-gray-500 truncate mt-0.5">本地识别语音，输出文稿 txt</div>
+</div>
+</button>
+</main>
+</div>
+<!-- Footer -->
+<footer class="px-4 pt-6 pb-8 text-center">
+<p class="text-[12px] leading-[16px] text-gray-400">所有处理均在本机完成，不上传任何文件</p>
+</footer>
+</div>
+</body></html>

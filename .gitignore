@@ -1,0 +1,6 @@
+node_modules/
+design/screens/*.log
+design/html/*.b64
+design/screens/prev/
+design/screens/small/
+.DS_Store

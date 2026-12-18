@@ -1,0 +1,20 @@
+Design an iOS 17 native SwiftUI screen (iPhone portrait 393x852) showing the COMPLETED result of the 音视频文案提取 tool in a Chinese utility app 办公常用工具.
+
+NavigationStack: nav bar title 音视频文案提取, back chevron top-left, right-side text button 更多.
+
+Scrolling content:
+
+SECTION 1 — success card (white rounded card 12pt radius, 1px #E5E7EB border, centered):
+  - A green checkmark inside a pale green circle (#D1FAE5 fill, #10B981 check), 64pt
+  - Bold title 提取完成 in 17pt
+  - Below in 13pt gray: 输出文件：/Users/wgc/Documents/访谈/客户访谈录音.txt
+  - Below, a row of two small buttons: a bordered button 保存到文件 and a bordered button 在访达中显示 (use 在文件中查看 for iOS)
+
+SECTION 2 — transcript card (white rounded card 12pt radius, 1px #E5E7EB border, 16pt padding):
+  - A small header line in 12pt muted gray: 文稿预览：点一下高亮的词可以替换成术语表里的写法。
+  - Then a paragraph of Chinese transcript text in 15pt, line-height 1.9, color #1F2937. Within the text, two or three WRONG words are highlighted with a light blue background (#EFF6FF) and blue (#2563EB) text, with a rounded 3px corner — these are the "suspected typo" terms. Example transcript:
+    今天我们请到了章伟来分享他的经验。他在这次项目中负责了整个后端的架构设计，包括数据库设计、接口联调，还有后面的性能优化工作。整个团队大概花了三个月的时间把这套系统从零搭起来。上线以后日活从两千涨到了八千，这个结果还是超出预期的。
+    (Highlight 章伟 and 后端 and 日活 as the highlighted terms.)
+  - At the bottom of the card, a row of small buttons: 保存修改到文件 (blue filled) and 重新识别 (gray bordered)
+
+iOS native look: light mode, grouped background #F8FAFC, white cards with 1px #E5E7EB borders, 12pt corner radius, primary blue #2563EB, primary text #1F2937, secondary #6B7280, muted #9CA3AF, success green #10B981, thin SF-Symbols-like icons, no gradients, Chinese PingFang SC, 16pt horizontal padding on cards.

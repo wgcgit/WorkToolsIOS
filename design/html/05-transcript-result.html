@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>音视频文案提取 - 办公常用工具</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2563EB",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111621",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Public Sans", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .ios-grouped-bg {
+      background-color: #F8FAFC;
+    }
+    .ios-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+    }
+    .ios-success-circle {
+      width: 64px;
+      height: 64px;
+      background-color: #D1FAE5;
+      color: #10B981;
+      border-radius: 9999px;
+    }
+    .ios-text-primary {
+      color: #1F2937;
+    }
+    .ios-text-secondary {
+      color: #6B7280;
+    }
+    .ios-text-muted {
+      color: #9CA3AF;
+    }
+    .ios-highlight-term {
+      background-color: #EFF6FF;
+      color: #2563EB;
+      border-radius: 3px;
+      padding: 1px 4px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+    .ios-highlight-term:active {
+      opacity: 0.7;
+    }
+    .ios-btn-bordered {
+      border: 1px solid #E5E7EB;
+      background-color: #FFFFFF;
+      color: #1F2937;
+      border-radius: 8px;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+    .ios-btn-bordered:active {
+      background-color: #F3F4F6;
+      opacity: 0.8;
+    }
+    .ios-btn-primary {
+      background-color: #2563EB;
+      color: #FFFFFF;
+      border-radius: 8px;
+      transition: opacity 0.15s ease;
+    }
+    .ios-btn-primary:active {
+      opacity: 0.8;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light min-h-screen flex items-center justify-center p-0 sm:p-6">
+<!-- iPhone 15 / iOS 17 Portrait Frame (393x852) -->
+<div class="relative w-full max-w-[393px] h-[852px] ios-grouped-bg sm:rounded-[44px] sm:shadow-2xl sm:border-[6px] sm:border-gray-900 overflow-hidden flex flex-col">
+<!-- iOS 17 Status Bar -->
+<div class="h-[47px] px-6 flex items-center justify-between bg-white/90 backdrop-blur-md shrink-0 select-none z-20">
+<span class="text-[15px] font-semibold ios-text-primary tracking-tight">9:41</span>
+<div class="w-[120px] h-[32px] bg-black rounded-full hidden sm:block"></div>
+<div class="flex items-center gap-1.5 ios-text-primary">
+<span class="material-symbols-outlined text-[16px]" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="battery_full">battery_full</span>
+</div>
+</div>
+<!-- iOS 17 NavigationStack Bar (No bottom border per Shell Border Ban) -->
+<header class="h-[44px] px-2 flex items-center justify-between bg-white/90 backdrop-blur-md shadow-[0_1px_3px_rgba(0,0,0,0.03)] shrink-0 z-10">
+<button class="flex items-center text-primary px-2 py-1 rounded-lg active:opacity-60 transition-opacity" onclick="showToast('返回 办公常用工具')" type="button">
+<span class="material-symbols-outlined text-[24px] -ml-1" data-icon="chevron_left">chevron_left</span>
+</button>
+<h1 class="text-[17px] font-bold ios-text-primary tracking-tight">音视频文案提取</h1>
+<button class="text-[15px] font-medium text-primary px-3 py-1 rounded-lg active:opacity-60 transition-opacity" onclick="showToast('更多选项：导出格式 / 术语表设置')" type="button">更多</button>
+</header>
+<!-- Scrolling Content -->
+<main class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-4">
+<!-- SECTION 1: Success Card -->
+<section class="ios-card p-6 flex flex-col items-center text-center">
+<div class="ios-success-circle flex items-center justify-center mb-3.5">
+<span class="material-symbols-outlined text-[34px]" data-icon="check" style="font-variation-settings: 'FILL' 0, 'wght' 500;">check</span>
+</div>
+<h2 class="text-[17px] font-bold ios-text-primary mb-1.5">提取完成</h2>
+<p class="text-[13px] ios-text-secondary leading-relaxed break-all px-2 mb-5">
+          输出文件：/Users/wgc/Documents/访谈/客户访谈录音.txt
+        </p>
+<div class="flex items-center justify-center gap-2.5 w-full">
+<button class="ios-btn-bordered flex items-center justify-center gap-1.5 px-3.5 py-2 text-[13px] font-medium" onclick="showToast('已保存到文件：客户访谈录音.txt')" type="button">
+<span class="material-symbols-outlined text-[16px] ios-text-secondary" data-icon="download">download</span>
+<span>保存到文件</span>
+</button>
+<button class="ios-btn-bordered flex items-center justify-center gap-1.5 px-3.5 py-2 text-[13px] font-medium" onclick="showToast('正在打开“文件”App...')" type="button">
+<span class="material-symbols-outlined text-[16px] ios-text-secondary" data-icon="folder_open">folder_open</span>
+<span>在文件中查看</span>
+</button>
+</div>
+</section>
+<!-- SECTION 2: Transcript Card -->
+<section class="ios-card p-4 flex flex-col">
+<p class="text-[12px] ios-text-muted mb-3">
+          文稿预览：点一下高亮的词可以替换成术语表里的写法。
+        </p>
+<div class="text-[15px] leading-[1.9] ios-text-primary mb-5" id="transcript-body">
+          今天我们请到了<button class="ios-highlight-term font-medium" onclick="toggleTerm(this, '章伟', '张伟（特邀嘉宾）')" type="button">章伟</button>来分享他的经验。他在这次项目中负责了整个<button class="ios-highlight-term font-medium" onclick="toggleTerm(this, '后端', '服务端架构')" type="button">后端</button>的架构设计，包括数据库设计、接口联调，还有后面的性能优化工作。整个团队大概花了三个月的时间把这套系统从零搭起来。上线以后<button class="ios-highlight-term font-medium" onclick="toggleTerm(this, '日活', 'DAU（日活跃用户）')" type="button">日活</button>从两千涨到了八千，这个结果还是超出预期的。
+        </div>
+<div class="flex items-center gap-2.5 pt-1">
+<button class="ios-btn-primary flex-1 py-2.5 px-3 text-[13px] font-medium flex items-center justify-center gap-1.5" onclick="showToast('已将修改后的文稿保存至原文件')" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="save">save</span>
+<span>保存修改到文件</span>
+</button>
+<button class="ios-btn-bordered py-2.5 px-3.5 text-[13px] font-medium flex items-center justify-center gap-1.5" onclick="showToast('正在重新识别音视频...')" type="button">
+<span class="material-symbols-outlined text-[16px] ios-text-secondary" data-icon="refresh">refresh</span>
+<span>重新识别</span>
+</button>
+</div>
+</section>
+</main>
+<!-- iOS Home Indicator -->
+<div class="h-[24px] flex items-center justify-center shrink-0 ios-grouped-bg">
+<div class="w-[134px] h-[5px] bg-gray-900/80 rounded-full"></div>
+</div>
+<!-- Subtle iOS Toast Feedback -->
+<div class="pointer-events-none opacity-0 transition-opacity duration-200 absolute bottom-12 left-1/2 -translate-x-1/2 bg-gray-900/85 backdrop-blur-md text-white text-[13px] font-medium px-4 py-2 rounded-full shadow-lg whitespace-nowrap z-30" id="ios-toast">
+      已保存
+    </div>
+</div>
+<script>
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toast = document.getElementById('ios-toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2000);
+    }
+
+    function toggleTerm(el, originalText, glossaryText) {
+      const current = el.textContent.trim();
+      if (current === originalText) {
+        el.textContent = glossaryText;
+        showToast(`已替换为术语：${glossaryText}`);
+      } else {
+        el.textContent = originalText;
+        showToast(`已还原为：${originalText}`);
+      }
+    }
+  </script>
+</body></html>

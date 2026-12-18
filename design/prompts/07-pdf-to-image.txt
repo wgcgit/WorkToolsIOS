@@ -1,0 +1,15 @@
+Design an iOS 17 native SwiftUI screen (iPhone portrait 393x852) for the PDF 转图片 PDF tool inside a Chinese utility app 办公常用工具.
+
+NavigationStack: nav bar title PDF 转图片 PDF, back chevron top-left, right-side text button 更多.
+
+This screen is the state AFTER a PDF has been picked and a preview rendered. Scrolling content:
+
+SECTION 1 — preview card (white rounded card 12pt radius, 1px #E5E7EB border, 16pt padding):
+  - A rendered image of the first PDF page — a white A4 page with some gray text lines and a small gray chart box, centered, about 240pt wide, with a subtle gray page shadow
+  - Below it, centered in 12pt muted gray: 第 1 页 · 共 24 页
+
+SECTION 2 — a full-width prominent blue button (#2563EB, corner radius 12, height 50) with a small circular-arrow icon inside and the label 开始转换
+
+SECTION 3 — a note row in 12pt muted gray with a small info icon: 每一页都会转成图片，文件大小可能变大。
+
+iOS native look: light mode, grouped background #F8FAFC, white cards with 1px #E5E7EB borders, 12pt corner radius, primary blue #2563EB, primary text #1F2937, secondary #6B7280, muted #9CA3AF, thin SF-Symbols-like icons, no gradients, Chinese PingFang SC.

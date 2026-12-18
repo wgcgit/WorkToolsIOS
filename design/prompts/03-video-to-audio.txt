@@ -1,0 +1,24 @@
+Design an iOS 17 native SwiftUI screen (iPhone portrait 393x852) for the 视频转音频 (video to audio) tool inside a Chinese utility app 办公常用工具.
+
+NavigationStack: nav bar title 视频转音频, back chevron top-left, right-side text button 更多.
+
+This screen shows the state AFTER a file has been selected, so it is a scrolling Form with these sections:
+
+SECTION 1 — the selected file card (white rounded card, 12pt radius, 1px #E5E7EB border, 16pt padding):
+  - Row 1: file name in 17pt semibold: 产品发布会回放.mp4
+  - Row 2: metadata in 13pt gray: 42:18 · 186.4 MB
+  - Row 3: the file path in 12pt muted gray, wrapped to 2 lines: /Users/wgc/Movies/2026/产品发布会回放.mp4
+
+SECTION 2 — 音质 (Quality): two selectable preset cards side by side in a 2-column grid (each a rounded card 12pt radius):
+  - Left card, SELECTED (blue 2pt border, #EFF6FF background): title 标准 in 15pt semibold, subtitle in 12pt gray on two lines: 16 kHz · 单声道 · 64 kbps
+  - Right card, unselected (gray 1px border, white): title 高音质, subtitle: 44.1 kHz · 立体声 · 192 kbps
+
+SECTION 3 — output info card:
+  - Row: 预计输出体积 约 20.2 MB (value in gray on the right)
+  - Row: 输出目录, value on the right in gray: 与源文件同目录（默认）, and a small blue text button 选择目录 next to it
+
+SECTION 4 — a horizontal row of two buttons:
+  - Left, secondary (white fill, 1px gray border, gray-dark text): 移除
+  - Right, primary (solid #2563EB, white text): 开始转换
+
+iOS native look: light mode, grouped background #F8FAFC, white grouped cards with 1px #E5E7EB borders, 12pt corner radius, primary blue #2563EB, primary text #1F2937, secondary #6B7280, muted #9CA3AF, thin SF-Symbols-like icons, no gradients, Chinese PingFang SC, rows 44pt tall with 16pt horizontal padding.

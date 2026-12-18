@@ -1,0 +1,19 @@
+Design an iOS 17 native SwiftUI screen (iPhone portrait 393x852) for the PDF 压缩 (PDF compress) tool inside a Chinese utility app 办公常用工具.
+
+NavigationStack: nav bar title PDF 压缩, back chevron top-left, right-side text button 更多.
+
+This screen is the SETUP state after a PDF has been picked. Scrolling Form:
+
+SECTION 1 — 原文件信息 card (white rounded card 12pt radius, 1px #E5E7EB border, 16pt padding), title in 13pt gray 原文件信息, then three rows each with a gray label on the left and a darker value on the right:
+  - 文件名: 季度报告.pdf
+  - 页数: 24
+  - 原大小: 8421.6 KB
+
+SECTION 2 — 目标大小 card:
+  - A row labeled 目标文件大小 (KB) with a numeric value field on the right showing 1024, with small stepper up/down arrows
+
+SECTION 3 — a note row in 12pt muted gray with a small info icon: 压缩会在本机完成，可能需要几秒到几十秒。
+
+Bottom, a full-width prominent blue button (#2563EB, corner radius 12, height 50): 开始压缩
+
+iOS native look: light mode, grouped background #F8FAFC, white grouped cards with 1px #E5E7EB borders, 12pt corner radius, primary blue #2563EB, primary text #1F2937, secondary #6B7280, muted #9CA3AF, thin SF-Symbols-like icons, no gradients, Chinese PingFang SC, rows 44pt tall with 16pt horizontal padding.

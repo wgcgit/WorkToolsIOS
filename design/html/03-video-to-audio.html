@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>视频转音频 - 办公常用工具</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2563EB",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111621",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: "PingFang SC", "Public Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-slate-200 min-h-screen flex items-center justify-center p-0 sm:p-6 font-display text-gray-800">
+<!-- iPhone 15 / iOS 17 Portrait Frame (393x852) -->
+<div class="w-full max-w-[393px] h-[852px] bg-slate-50 sm:rounded-[44px] sm:shadow-2xl sm:border-[8px] sm:border-gray-900 overflow-hidden flex flex-col relative">
+<!-- iOS Status Bar -->
+<div class="bg-slate-50 px-6 pt-3 pb-1.5 flex items-center justify-between text-[13px] font-semibold text-gray-900 select-none shrink-0">
+<span>9:41</span>
+<div class="w-24 h-6 bg-gray-900 rounded-full mx-auto hidden sm:block"></div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[16px]">wifi</span>
+<span class="material-symbols-outlined text-[18px]">battery_full</span>
+</div>
+</div>
+<!-- NavigationStack Top Bar -->
+<header class="bg-slate-50/95 backdrop-blur-md px-3 h-11 flex items-center justify-between shrink-0">
+<button class="flex items-center text-primary active:opacity-60 transition-opacity py-1 pr-2" type="button">
+<span class="material-symbols-outlined text-[26px] -ml-1">chevron_left</span>
+<span class="text-[17px] leading-none">返回</span>
+</button>
+<h1 class="text-[17px] font-semibold text-gray-900 tracking-tight absolute left-1/2 -translate-x-1/2">
+        视频转音频
+      </h1>
+<button class="text-primary text-[17px] font-normal active:opacity-60 transition-opacity py-1 px-2" type="button">
+        更多
+      </button>
+</header>
+<!-- Scrolling Form Content -->
+<main class="flex-1 overflow-y-auto px-4 pt-3 pb-8 space-y-6">
+<!-- SECTION 1: Selected File Card -->
+<section aria-label="已选文件">
+<div class="bg-white rounded-xl border border-gray-200 p-4 space-y-2">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-9 h-9 rounded-lg bg-blue-50 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">movie</span>
+</div>
+<div class="min-w-0">
+<h2 class="text-[17px] font-semibold text-gray-800 leading-snug truncate">
+                  产品发布会回放.mp4
+                </h2>
+<p class="text-[13px] text-gray-500 mt-0.5">
+                  42:18 · 186.4 MB
+                </p>
+</div>
+</div>
+</div>
+<p class="text-[12px] text-gray-400 leading-relaxed break-all line-clamp-2 pt-1">
+            /Users/wgc/Movies/2026/产品发布会回放.mp4
+          </p>
+</div>
+</section>
+<!-- SECTION 2: 音质 (Quality) -->
+<section aria-label="音质设置">
+<div class="px-1 mb-2">
+<h3 class="text-[13px] font-medium text-gray-500">音质</h3>
+</div>
+<div class="grid grid-cols-2 gap-3" id="quality-grid">
+<!-- Left Card: SELECTED -->
+<button class="quality-card text-left rounded-xl border-2 border-primary bg-blue-50 p-3.5 transition-all active:scale-[0.98]" data-quality="standard" data-size="约 20.2 MB" type="button">
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-[15px] font-semibold text-gray-800">标准</span>
+<span class="material-symbols-outlined text-[18px] text-primary check-icon" style="font-variation-settings: 'FILL' 1, 'wght' 400;">check_circle</span>
+</div>
+<p class="text-[12px] text-gray-500 leading-snug">
+              16 kHz · 单声道<br/>64 kbps
+            </p>
+</button>
+<!-- Right Card: Unselected -->
+<button class="quality-card text-left rounded-xl border border-gray-200 bg-white p-3.5 transition-all active:scale-[0.98]" data-quality="high" data-size="约 60.6 MB" type="button">
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-[15px] font-semibold text-gray-800">高音质</span>
+<span class="material-symbols-outlined text-[18px] text-gray-300 check-icon hidden">check_circle</span>
+</div>
+<p class="text-[12px] text-gray-500 leading-snug">
+              44.1 kHz · 立体声<br/>192 kbps
+            </p>
+</button>
+</div>
+</section>
+<!-- SECTION 3: Output Info Card -->
+<section aria-label="输出信息">
+<div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-200 overflow-hidden">
+<!-- Row 1: 预计输出体积 -->
+<div class="min-h-[44px] px-4 py-2.5 flex items-center justify-between gap-3">
+<span class="text-[15px] text-gray-800">预计输出体积</span>
+<span class="text-[15px] text-gray-500" id="estimated-size">约 20.2 MB</span>
+</div>
+<!-- Row 2: 输出目录 -->
+<div class="min-h-[44px] px-4 py-2.5 flex items-center justify-between gap-2">
+<span class="text-[15px] text-gray-800 shrink-0">输出目录</span>
+<div class="flex items-center gap-2 min-w-0 justify-end">
+<span class="text-[13px] text-gray-500 truncate">与源文件同目录（默认）</span>
+<button class="text-[13px] font-medium text-primary shrink-0 active:opacity-60 transition-opacity" type="button">
+                选择目录
+              </button>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 4: Action Buttons -->
+<section aria-label="操作按钮" class="pt-2">
+<div class="grid grid-cols-2 gap-3">
+<button class="h-11 rounded-xl bg-white border border-gray-200 text-gray-700 text-[15px] font-medium flex items-center justify-center active:bg-gray-50 transition-colors" type="button">
+            移除
+          </button>
+<button class="h-11 rounded-xl bg-primary text-white text-[15px] font-semibold flex items-center justify-center active:opacity-90 transition-opacity" type="button">
+            开始转换
+          </button>
+</div>
+</section>
+</main>
+<!-- iOS Home Indicator -->
+<div class="bg-slate-50 pb-2 pt-1 flex justify-center shrink-0">
+<div class="w-32 h-1 bg-gray-900/20 rounded-full"></div>
+</div>
+</div>
+<script>
+    const cards = document.querySelectorAll('.quality-card');
+    const sizeLabel = document.getElementById('estimated-size');
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        cards.forEach(c => {
+          c.classList.remove('border-2', 'border-primary', 'bg-blue-50');
+          c.classList.add('border', 'border-gray-200', 'bg-white');
+          const icon = c.querySelector('.check-icon');
+          if (icon) icon.classList.add('hidden');
+        });
+
+        card.classList.remove('border', 'border-gray-200', 'bg-white');
+        card.classList.add('border-2', 'border-primary', 'bg-blue-50');
+        const activeIcon = card.querySelector('.check-icon');
+        if (activeIcon) activeIcon.classList.remove('hidden');
+
+        if (sizeLabel && card.dataset.size) {
+          sizeLabel.textContent = card.dataset.size;
+        }
+      });
+    });
+  </script>
+</body></html>

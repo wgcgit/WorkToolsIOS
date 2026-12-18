@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PDF 压缩 - 办公常用工具</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2563EB",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111621",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Public Sans", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-gray-200 min-h-screen flex items-center justify-center p-0 sm:p-6">
+<!-- iPhone 15 / iOS 17 Portrait Frame (393x852) -->
+<div class="w-[393px] h-[852px] bg-slate-50 flex flex-col overflow-hidden sm:rounded-[44px] sm:shadow-2xl sm:border-[8px] sm:border-gray-900 relative">
+<!-- iOS Status Bar -->
+<div class="h-[48px] px-6 flex items-center justify-between bg-slate-50 shrink-0 select-none">
+<span class="text-[15px] font-semibold text-gray-900 tracking-tight">9:41</span>
+<div class="flex items-center gap-1.5 text-gray-900">
+<span class="material-symbols-outlined text-[18px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[18px]">wifi</span>
+<span class="material-symbols-outlined text-[20px]">battery_full</span>
+</div>
+</div>
+<!-- NavigationStack TopAppBar -->
+<header class="flex justify-between items-center w-full px-4 py-3 bg-slate-50 shrink-0">
+<button class="flex items-center gap-0.5 text-primary active:opacity-70 transition-opacity duration-150 -ml-1.5 px-1.5 py-1 rounded-lg" type="button">
+<span class="material-symbols-outlined text-[24px]">chevron_left</span>
+<span class="text-[17px] font-normal">返回</span>
+</button>
+<h1 class="text-[17px] font-bold text-gray-800 tracking-tight absolute left-1/2 -translate-x-1/2">PDF 压缩</h1>
+<button class="text-[17px] font-normal text-primary active:opacity-70 transition-opacity duration-150 px-1.5 py-1 rounded-lg" type="button">
+        更多
+      </button>
+</header>
+<!-- Scrolling Form Content -->
+<main class="flex-1 overflow-y-auto px-4 pt-3 pb-8 space-y-5">
+<!-- SECTION 1: 原文件信息 -->
+<section aria-labelledby="section-source-info">
+<h2 class="text-[13px] font-normal text-gray-500 px-4 mb-2" id="section-source-info">原文件信息</h2>
+<div class="bg-white rounded-[12px] border border-gray-200 overflow-hidden">
+<!-- Row 1: 文件名 -->
+<div class="h-[44px] px-4 flex items-center justify-between border-b border-gray-200">
+<span class="text-[15px] text-gray-500">文件名</span>
+<span class="text-[15px] font-medium text-gray-800 truncate max-w-[210px]">季度报告.pdf</span>
+</div>
+<!-- Row 2: 页数 -->
+<div class="h-[44px] px-4 flex items-center justify-between border-b border-gray-200">
+<span class="text-[15px] text-gray-500">页数</span>
+<span class="text-[15px] font-medium text-gray-800 tabular-nums">24</span>
+</div>
+<!-- Row 3: 原大小 -->
+<div class="h-[44px] px-4 flex items-center justify-between">
+<span class="text-[15px] text-gray-500">原大小</span>
+<span class="text-[15px] font-medium text-gray-800 tabular-nums">8421.6 KB</span>
+</div>
+</div>
+</section>
+<!-- SECTION 2: 目标大小 -->
+<section aria-labelledby="section-target-size">
+<div class="bg-white rounded-[12px] border border-gray-200 overflow-hidden">
+<div class="h-[44px] px-4 flex items-center justify-between">
+<label class="text-[15px] text-gray-800" for="target-size-input">目标文件大小 (KB)</label>
+<div class="flex items-center gap-2">
+<input class="w-20 text-right text-[15px] font-medium text-gray-800 tabular-nums bg-transparent border-0 p-0 focus:ring-0" id="target-size-input" max="8400" min="64" type="number" value="1024"/>
+<div class="flex flex-col border border-gray-200 rounded-md overflow-hidden bg-slate-50">
+<button aria-label="增加目标大小" class="w-6 h-[15px] flex items-center justify-center text-gray-500 hover:bg-gray-200 active:bg-gray-300 transition-colors border-b border-gray-200" id="step-up" type="button">
+<span class="material-symbols-outlined text-[14px] leading-none">keyboard_arrow_up</span>
+</button>
+<button aria-label="减少目标大小" class="w-6 h-[15px] flex items-center justify-center text-gray-500 hover:bg-gray-200 active:bg-gray-300 transition-colors" id="step-down" type="button">
+<span class="material-symbols-outlined text-[14px] leading-none">keyboard_arrow_down</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 3: Note Row -->
+<section class="px-2 flex items-start gap-2 text-gray-400">
+<span class="material-symbols-outlined text-[16px] shrink-0 mt-0.5">info</span>
+<p class="text-[12px] leading-[18px]">压缩会在本机完成，可能需要几秒到几十秒。</p>
+</section>
+</main>
+<!-- Bottom Action Area -->
+<footer class="px-4 pt-3 pb-8 bg-slate-50 shrink-0">
+<button class="w-full h-[50px] bg-primary text-white text-[17px] font-semibold rounded-[12px] active:opacity-80 transition-opacity duration-150 flex items-center justify-center" id="compress-btn" type="button">
+        开始压缩
+      </button>
+<!-- iOS Home Indicator -->
+<div class="w-[134px] h-[5px] bg-gray-900 rounded-full mx-auto mt-5 opacity-80"></div>
+</footer>
+</div>
+<script>
+    const input = document.getElementById('target-size-input');
+    const stepUp = document.getElementById('step-up');
+    const stepDown = document.getElementById('step-down');
+    const compressBtn = document.getElementById('compress-btn');
+
+    stepUp.addEventListener('click', () => {
+      const current = parseInt(input.value, 10) || 1024;
+      input.value = Math.min(8400, current + 128);
+    });
+
+    stepDown.addEventListener('click', () => {
+      const current = parseInt(input.value, 10) || 1024;
+      input.value = Math.max(64, current - 128);
+    });
+
+    compressBtn.addEventListener('click', () => {
+      const originalText = compressBtn.textContent;
+      compressBtn.textContent = '正在准备压缩...';
+      compressBtn.classList.add('opacity-80');
+      setTimeout(() => {
+        compressBtn.textContent = originalText;
+        compressBtn.classList.remove('opacity-80');
+      }, 1200);
+    });
+  </script>
+</body></html>
