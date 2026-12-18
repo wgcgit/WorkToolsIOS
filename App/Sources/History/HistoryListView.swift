@@ -16,6 +16,9 @@ struct HistoryListView: View {
         let list = keyword.isEmpty
             ? app.transcripts
             : app.transcripts.filter { $0.title.localizedCaseInsensitiveContains(keyword) }
+        // 空态文案先用 String 变量算好：直接写 if/else 再接修饰符，
+        // Swift 会报 "instance member 'font' cannot be used on type 'View'"。
+        let emptyText = app.transcripts.isEmpty ? "暂无历史记录" : "没有匹配的文稿"
 
         VStack(spacing: 0) {
             // 搜索框：#F3F4F6 底、圆角 10pt、左侧放大镜、placeholder「搜索文稿」
@@ -36,13 +39,9 @@ struct HistoryListView: View {
 
             if list.isEmpty {
                 Spacer()
-                if app.transcripts.isEmpty {
-                    Text("暂无历史记录")
-                } else {
-                    Text("没有匹配的文稿")
-                }
-                .font(.system(size: 15))
-                .foregroundStyle(Theme.textMuted)
+                Text(emptyText)
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.textMuted)
                 Spacer()
             } else {
                 // 文稿列表：白卡 + 1px #E5E7EB 分隔线，行高约 66pt（设计稿第 10 屏）

@@ -3184,8 +3184,8 @@ final class SenseVoiceRecognizer {
         let modelConfig = sherpaOnnxOfflineModelConfig(
             tokens: tokens.path,
             numThreads: numThreads,
-            debug: 0,
             provider: "cpu",
+            debug: 0,
             senseVoice: senseVoiceConfig
         )
 
