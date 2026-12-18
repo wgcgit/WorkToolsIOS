@@ -3335,30 +3335,107 @@ import AVFoundation
 import WorkToolsCore
 
 enum VideoToAudioConverter {
+    enum ConvertError: LocalizedError {
+        case cannotReadTrack
+        case cannotCreateWriter
+
+        var errorDescription: String? {
+            switch self {
+            case .cannotReadTrack: return "这个文件里没有音轨"
+            case .cannotCreateWriter: return "无法创建音频文件"
+            }
+        }
+    }
+
     /// 从视频里抽音轨，按质量档输出 m4a（AAC）。
+    ///
+    /// 用 **AVAssetReader + AVAssetWriter** 而不是 `AVAssetExportSession`：
+    /// 后者的采样率/码率由 preset 决定，**没法按音质档调**
+    /// （`AVAssetExportPresetAppleM4A` 固定一套参数），
+    /// 而「标准 16 kHz 单声道 64 kbps / 高音质 44.1 kHz 立体声 192 kbps」
+    /// 正是设置页里用户能选的东西。
+    ///
+    /// 流程：Reader 按目标格式吐 PCM 的 CMSampleBuffer → 直接喂给
+    /// Writer 的 AAC 输入 → 落盘成 m4a。
     static func convert(videoURL: URL, quality: AudioQuality, outputURL: URL) throws -> URL {
         let asset = AVURLAsset(url: videoURL)
-        guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A) else {
-            throw NSError(domain: "VideoToAudio", code: 1, userInfo: [NSLocalizedDescriptionKey: "无法创建导出会话"])
+        guard let track = asset.tracks(withMediaType: .audio).first else {
+            throw ConvertError.cannotReadTrack
         }
 
-        let settings: [String: Any] = [
-            AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
-            AVSampleRateKey: quality == .high ? 44100 : 16000,
-            AVNumberOfChannelsKey: quality == .high ? 2 : 1,
-            AVEncoderBitRateKey: quality == .high ? 192000 : 64000,
-        ]
-        session.outputFileType = .m4a
-        session.audioMix = nil
-        session.shouldOptimizeForNetworkUse = true
-        session.timeRange = CMTimeRange(start: .zero, duration: asset.duration)
+        let sampleRate = quality == .high ? 44_100 : 16_000
+        let channels = quality == .high ? 2 : 1
+        let bitRate = quality == .high ? 192_000 : 64_000
+
+        try? FileManager.default.removeItem(at: outputURL)
+
+        let reader = try AVAssetReader(asset: asset)
+        let readerOutput = AVAssetReaderTrackOutput(
+            track: track,
+            outputSettings: [
+                AVFormatIDKey: kAudioFormatLinearPCM,
+                AVSampleRateKey: Double(sampleRate),
+                AVNumberOfChannelsKey: channels,
+                AVLinearPCMBitDepthKey: 16,
+                AVLinearPCMIsFloatKey: false,
+                AVLinearPCMIsBigEndianKey: false,
+                AVLinearPCMIsNonInterleaved: false,
+            ]
+        )
+        guard reader.canAdd(readerOutput) else { throw ConvertError.cannotReadTrack }
+        reader.add(readerOutput)
+
+        let writer = try AVAssetWriter(outputURL: outputURL, fileType: .m4a)
+        let writerInput = AVAssetWriterInput(
+            mediaType: .audio,
+            outputSettings: [
+                AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
+                AVSampleRateKey: sampleRate,
+                AVNumberOfChannelsKey: channels,
+                AVEncoderBitRateKey: bitRate,
+            ]
+        )
+        writerInput.expectsMediaDataInRealTime = false
+        guard writer.canAdd(writerInput) else { throw ConvertError.cannotCreateWriter }
+        writer.add(writerInput)
+
+        guard writer.startWriting() else {
+            throw writer.error ?? ConvertError.cannotCreateWriter
+        }
+        writer.startSession(atSourceTime: .zero)
 
         let semaphore = DispatchSemaphore(value: 0)
-        session.exportAsynchronously { semaphore.signal() }
+        let queue = DispatchQueue(label: "video-to-audio")
+        var readError: Error?
+
+        reader.startReading()
+        writerInput.requestMediaDataWhenReady(on: queue) {
+            while writerInput.isReadyForMoreMediaData {
+                guard let buffer = readerOutput.copyNextSampleBuffer() else {
+                    writerInput.markAsFinished()
+                    semaphore.signal()
+                    return
+                }
+                if !writerInput.append(buffer) {
+                    readError = writer.error
+                    writerInput.markAsFinished()
+                    semaphore.signal()
+                    return
+                }
+            }
+        }
+
         semaphore.wait()
 
-        if session.status != .completed {
-            throw session.error ?? NSError(domain: "VideoToAudio", code: 2, userInfo: [NSLocalizedDescriptionKey: "导出失败"])
+        if let readError { throw readError }
+        guard reader.status == .completed else {
+            throw reader.error ?? ConvertError.cannotReadTrack
+        }
+        guard writer.status == .completed else {
+            throw writer.error ?? ConvertError.cannotCreateWriter
+        }
+        guard writer.finishWriting() else {
+            throw writer.error ?? ConvertError.cannotCreateWriter
         }
         return outputURL
     }

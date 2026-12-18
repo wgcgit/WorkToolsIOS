@@ -71,6 +71,17 @@ struct PDFWatermarkView: View {
         .background(Theme.background)
         .navigationTitle("PDF 加水印")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink {
+                    SettingsView()
+                } label: {
+                    Text("更多")
+                        .font(.system(size: 15))
+                        .foregroundStyle(Theme.primary)
+                }
+            }
+        }
         .sheet(isPresented: $showPicker) {
             DocumentPickerView(allowedTypes: [.pdf]) { url in
                 handlePicked(url)

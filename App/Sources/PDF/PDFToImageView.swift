@@ -49,6 +49,17 @@ struct PDFToImageView: View {
         .background(Theme.background)
         .navigationTitle("PDF 转图片 PDF")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink {
+                    SettingsView()
+                } label: {
+                    Text("更多")
+                        .font(.system(size: 15))
+                        .foregroundStyle(Theme.primary)
+                }
+            }
+        }
         .sheet(isPresented: $showPicker) {
             DocumentPickerView(allowedTypes: [.pdf]) { url in
                 handlePicked(url)
