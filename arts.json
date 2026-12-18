@@ -1,25 +1,6 @@
 {
-  "total_count": 1,
+  "total_count": 0,
   "artifacts": [
-    {
-      "id": 17249277170,
-      "node_id": "MDg6QXJ0aWZhY3QxNzI0OTI3NzE3MA==",
-      "name": "ios-ipa",
-      "size_in_bytes": 12119875,
-      "url": "https://api.github.com/repos/wgcgit/WorkToolsIOS/actions/artifacts/17249277170",
-      "archive_download_url": "https://api.github.com/repos/wgcgit/WorkToolsIOS/actions/artifacts/17249277170/zip",
-      "expired": false,
-      "digest": "sha256:d8b465e6d411d17701621e05306ed4b85d4203a6acf1aa05ec1baadeeaeb4e1b",
-      "created_at": "2026-12-18T17:08:50Z",
-      "updated_at": "2026-12-18T17:08:50Z",
-      "expires_at": "2027-03-18T17:07:53Z",
-      "workflow_run": {
-        "id": 50345813896,
-        "repository_id": 1501536961,
-        "head_repository_id": 1501536961,
-        "head_branch": "master",
-        "head_sha": "d27cb6b062d318747986fd66f7a5390a0fde7a7c"
-      }
-    }
+
   ]
 }

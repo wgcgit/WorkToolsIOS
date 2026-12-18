@@ -22,6 +22,13 @@ import zipfile
 import urllib.request
 import urllib.error
 
+# Windows 控制台默认 GBK，输出中文 + 进度条（\r 频繁 flush）时
+# 会在多字节字符中间断开，显示成乱码。统一走 UTF-8。
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 REPO = "wgcgit/WorkToolsIOS"
@@ -57,6 +64,61 @@ def api_get(url, token, timeout=60):
     req.add_header("User-Agent", "worktools-fetch-ipa")
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read()
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """不让 urllib 自动跟跳转 —— 我们要自己拿着 Location 去下载。"""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def download_artifact(url, token, zip_path):
+    """下载 artifact 的 zip。
+
+    要点：**跳转后的那个地址不能带 Authorization 头**。
+    GitHub 把 artifact 存在 Azure Blob 上，那个链接自带签名（?sig=...）；
+    再带上 Bearer 头的话 Blob 会报 `InvalidAuthenticationInfo`。
+    所以这里分两步：先问 GitHub 要跳转地址，再干干净净地去取。
+
+    （走 --proxy 时 gh-proxy 会自己跟完跳转、直接返回字节，
+      这时响应是 200 而不是 3xx，下面也兼容。）
+    """
+    req = urllib.request.Request(url)
+    req.add_header("Authorization", "Bearer %s" % token)
+    req.add_header("Accept", "application/vnd.github+json")
+    req.add_header("User-Agent", "worktools-fetch-ipa")
+
+    opener = urllib.request.build_opener(_NoRedirect)
+    try:
+        resp = opener.open(req, timeout=120)
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (301, 302, 303, 307, 308):
+            raise
+        location = exc.headers.get("Location")
+        if not location:
+            raise
+        # 关键：不带任何 Authorization 头
+        with urllib.request.urlopen(location, timeout=900) as r, open(zip_path, "wb") as out:
+            return _copy(r, out)
+
+    with resp:
+        with open(zip_path, "wb") as out:
+            return _copy(resp, out)
+
+
+def _copy(resp, out):
+    total = 0
+    while True:
+        chunk = resp.read(1 << 16)
+        if not chunk:
+            break
+        out.write(chunk)
+        total += len(chunk)
+        sys.stdout.write("\r  %.1f MB" % (total / 1024 / 1024))
+        sys.stdout.flush()
+    print()
+    return total
 
 
 def main():
@@ -114,21 +176,8 @@ def main():
 
     url = "%s/repos/%s/actions/artifacts/%s/zip" % (base, REPO, artifact["id"])
     print("下载中…")
-    req = urllib.request.Request(url)
-    req.add_header("Authorization", "Bearer %s" % token)
-    req.add_header("User-Agent", "worktools-fetch-ipa")
     try:
-        with urllib.request.urlopen(req, timeout=600) as resp, open(zip_path, "wb") as out:
-            total = 0
-            while True:
-                chunk = resp.read(1 << 16)
-                if not chunk:
-                    break
-                out.write(chunk)
-                total += len(chunk)
-                sys.stdout.write("\r  %.1f MB" % (total / 1024 / 1024))
-                sys.stdout.flush()
-        print()
+        download_artifact(url, token, zip_path)
     except Exception as exc:
         print("下载失败：%s" % exc)
         return 1
