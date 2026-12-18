@@ -19,11 +19,13 @@ set -euo pipefail
 export LC_ALL="${LC_ALL:-en_US.UTF-8}"
 
 cd "$(dirname "$0")/.."
+# 一律用绝对路径：脚本里会 cd 到别的目录，相对路径会指错地方。
+ROOT="$(pwd)"
 
 CONFIG="${1:-Release}"
-DD="build/device-dd"
+DD="$ROOT/build/device-dd"
 APP="$DD/Build/Products/$CONFIG-iphoneos/WorkToolsIOS.app"
-OUT="build/WorkToolsIOS.ipa"
+OUT="$ROOT/build/WorkToolsIOS.ipa"
 
 if [ ! -f WorkToolsIOS.xcodeproj/project.pbxproj ]; then
   echo "==> 先生成 Xcode 工程"
@@ -52,12 +54,12 @@ if [ ! -d "$APP" ]; then
 fi
 
 echo "==> 打成 ipa：$OUT"
-rm -rf "$OUT" build/Payload
-mkdir -p build/Payload
+rm -rf "$OUT" "$ROOT/build/Payload"
+mkdir -p "$ROOT/build/Payload"
 
 # ipa 就是个 zip，里面是 Payload/xxx.app
-cp -R "$APP" build/Payload/
-( cd build && zip -q -r -X "$OUT" Payload )
+cp -R "$APP" "$ROOT/build/Payload/"
+( cd "$ROOT/build" && zip -q -r -X "$OUT" Payload )
 
 # 顺手报一下体积和架构，方便确认装的是真机版
 echo "    体积：$(du -h "$OUT" | cut -f1)"
@@ -67,9 +69,9 @@ if [ -f "$BIN" ]; then
   echo "    架构：$(lipo -archs "$BIN" 2>/dev/null || echo '（读不出来）')"
 fi
 
-if [ -d build/Payload/WorkToolsIOS.app/Frameworks ]; then
+if [ -d "$ROOT/build/Payload/WorkToolsIOS.app/Frameworks" ]; then
   echo "    内嵌框架："
-  ls build/Payload/WorkToolsIOS.app/Frameworks | sed 's/^/      - /'
+  ls "$ROOT/build/Payload/WorkToolsIOS.app/Frameworks" | sed 's/^/      - /'
 fi
 
 echo "==> 完成。下一步：用 Sideloadly 选这个 ipa + 你的 Apple ID 装到 iPhone。"

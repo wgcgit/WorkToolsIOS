@@ -37,6 +37,9 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_FILE: App/Resources/Info.plist
         GENERATE_INFOPLIST_FILE: NO
+        # 不设这个的话 Xcode 不会把 AppIcon.appiconset 里的图标编进 bundle，
+        # 桌面上就是一个白色默认方块。
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
         ENABLE_USER_SCRIPT_SANDBOXING: YES
 

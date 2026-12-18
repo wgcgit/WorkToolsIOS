@@ -47,8 +47,12 @@ jobs:
         run: brew install xcodegen
       - name: Generate Xcode project
         run: bash tools/gen-project.sh
+      - name: Self-test the ipa checker
+        run: python3 tools/selftest-check-ipa.py
       - name: Build ipa for device
         run: bash tools/build-device.sh Release
+      - name: Verify the ipa really is a device build
+        run: python3 tools/check_ipa.py build/WorkToolsIOS.ipa
       - name: Upload ipa
         uses: actions/upload-artifact@v4
         with:
