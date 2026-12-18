@@ -12,7 +12,7 @@ struct HomeView: View {
         Tool(title: "PDF 加水印", subtitle: "为 PDF 文档添加文字水印", icon: "doc.text.fill"),
         Tool(title: "PDF 转图片 PDF", subtitle: "将 PDF 转换为图片 PDF", icon: "photo.on.rectangle"),
         Tool(title: "PDF 压缩", subtitle: "减小 PDF 文件体积", icon: "arrow.down.right.and.arrow.up.left"),
-        Tool(title: "视频转音频", subtitle: "把视频音轨提取成 mp3", icon: "waveform"),
+        Tool(title: "视频转音频", subtitle: "把视频音轨提取成 m4a", icon: "waveform"),
         Tool(title: "音视频文案提取", subtitle: "本地识别语音，输出文稿 txt", icon: "text.bubble"),
     ]
 

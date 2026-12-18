@@ -120,7 +120,7 @@ Status Bar
 │ ▢ PDF 压缩                        │
 │   减小 PDF 文件体积                 │
 │ ▢ 视频转音频                      │
-│   把视频音轨提取成 mp3             │
+│   把视频音轨提取成 m4a             │
 │ ▢ 音视频文案提取                    │
 │   本地识别语音，输出文稿 txt         │
 ├─────────────────────────────────┤
@@ -417,11 +417,11 @@ Mac 版是「**结果直接写 txt 文件到源文件同目录**」。iOS 版改
 iOS 没有「源文件同目录可写」这回事（沙盒限制），所以：
 
 ```
-转换完成 → mp3 落在 App 内 Documents/转换结果/
+转换完成 → m4a 落在 App 内 Documents/转换结果/
         → 【导出到文件】走 UIActivityViewController / UIDocumentPicker
 ```
 
-保留 Mac 版的「重名不覆盖」规则（`a_1.mp3`、`a_2.mp3`…上限 10000）。
+保留 Mac 版的「重名不覆盖」规则（`a_1.m4a`、`a_2.m4a`…上限 10000）。
 
 ---
 
@@ -435,7 +435,7 @@ iOS 没有「源文件同目录可写」这回事（沙盒限制），所以：
 | 结果写 txt 文件 | 用户要的是「随时能翻的文稿」 | 改成本地表 + 历史列表（v2 已改） |
 | sherpa-onnx + SenseVoice ONNX（~230MB，Node） | Node 绑定不能用在 iOS | **sherpa-onnx 官方 iOS XCFramework**（`sherpa-onnx-v2.0.4-ios-static.xcframework.zip`，含 iOS arm64 + 模拟器 slice，最低 iOS 15）+ `SherpaOnnx.swift` 桥接 |
 | ffmpeg 抽音轨 | iOS 无 ffmpeg | AVFoundation `AVAssetReader` 抽 16kHz 单声道 PCM |
-| mp3 编码（libmp3lame） | — | `AudioConverter` → `kAudioFormatMPEGLayer3`（系统自带编码器） |
+| mp3 编码（libmp3lame） | **iOS 系统没有 MP3 编码器**（`kAudioFormatProperty_EncodeFormatIDs` 在 iOS 上不含 `kAudioFormatMPEGLayer3`，只有 macOS 有） | `AVAssetReader` + `AVAssetWriter` → **AAC / `.m4a`**。想要真 mp3 只能自己塞 libmp3lame（LGPL），本期不做 |
 | 菜单栏「文件 > 打开…」 | iOS 无菜单栏 | 首页卡片直接进选文件页 |
 | `settings.json` | 无 UI 的设置项无处安放 | 新增设置页（第 9 屏） |
 
@@ -532,7 +532,7 @@ Mac 版无配置控件，iOS 版一致。
 |---|---|---|
 | 输入格式（前端提示 8 种） | 文件选择器 | ✅ |
 | Mac 版拖放区 | **空状态 + action sheet（PHPicker 图库 / UIDocumentPicker 文件）** | ⚠️ v4 平台差异 |
-| 输出 mp3 | AVFoundation / AudioConverter | ⚠️ 实现差异 |
+| 输出 mp3 | AVAssetReader + AVAssetWriter → AAC / `.m4a`（iOS 无 MP3 编码器） | ⚠️ 实现差异 |
 | 两档音质 | 两栏卡片 | ✅ |
 | 预估输出体积 | 「约 20.2 MB」 | ✅ |
 | 输出目录选择 | 改为「输出位置：应用内文件」+ 导出 | ✅ v2 |

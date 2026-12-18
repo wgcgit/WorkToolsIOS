@@ -3075,7 +3075,7 @@ Expected: CI 全绿（`PCMTests` 也在 CI 的 ubuntu job 跑）。
 
 - [ ] **Step 2：写 tools/fetch-models.sh（下载模型）**
 
-模型跟 Mac 版完全同源，走 hf-mirror（国内可直连）。SenseVoice int8 约 228 MB，
+模型跟 Mac 版完全同源，走 hf-mirror（国内可直连）。SenseVoice int8 约 228 MB，三个模型合计约 231 MB，
 **不进 git**。
 
 ```bash
@@ -3548,7 +3548,7 @@ final class TranscribePipeline {
 
 1. **模型状态卡片** —— 分三种状态：
    - `ModelPaths.isReady == true`：绿色对勾 +「本地识别模型已就绪」+「全程离线识别，文件不出本机。」
-   - 模型缺失：**橙色提示**「还没下载识别模型（约 228 MB，下载后即可离线识别）」+
+   - 模型缺失：**橙色提示**「还没下载识别模型（约 231 MB，下载后即可离线识别）」+
      【下载模型】按钮 → 调 `ModelDownloader` 从 hf-mirror 拉，带进度条。
      **下载中禁用【开始提取】**
    - 下载出错：红色提示 + 错误信息 + 重试按钮
@@ -3562,7 +3562,7 @@ final class TranscribePipeline {
 
 **`ModelDownloader`**（新建 `App/Sources/ASR/ModelDownloader.swift`）：
 
-跟 Mac 版 `electron/lib/models.js` 对齐：**按字节报进度**（228 MB 的文件，
+跟 Mac 版 `electron/lib/models.js` 对齐：**按字节报进度**（231 MB 的文件，
 只报「文件 1/3」没法做进度条），并且**记住每个文件的预期大小**，
 用来判断「下了一半的文件不算就绪」。
 
@@ -3868,7 +3868,7 @@ Expected: CI 全绿。
 | 风险 | 影响 | 处理 |
 |---|---|---|
 | ~~**sherpa-onnx 的 Swift API 名字与本计划里的猜测不一致**~~ | ~~C2 编译不过~~ | **已解决**：C2 的代码已按 v2.0.4 的 `swift-api-examples/SherpaOnnx.swift` 与官方示例逐条核对（配置要用顶层工厂函数、`tokens` 是模型级参数、`init` 收 `UnsafePointer`） |
-| **模型文件体积大（SenseVoice int8 约 228 MB）** | 不能直接进 git | 已定方案：**不进 git**，App 首次进入「音视频文案提取」页时从 hf-mirror 下载到 Documents/models（`ModelDownloader`，Task C4）；`tools/fetch-models.sh` 给开发机用 |
+| **模型文件体积大（SenseVoice int8 约 228 MB，三个模型合计约 231 MB）** | 不能直接进 git | 已定方案：**不进 git**，App 首次进入「音视频文案提取」页时从 hf-mirror 下载到 Documents/models（`ModelDownloader`，Task C4）；`tools/fetch-models.sh` 给开发机用 |
 | **CI 上 `brew install xcodegen` 可能慢** | CI 变慢 | 只装一次，runner 缓存 |
 | **iOS 模拟器上 `xcodebuild test` 需要模拟器运行时** | 测试可能失败 | CI job 里加 `xcodebuild -downloadPlatform iOS` 或直接用 `build` 而非 `test`（如果只有纯逻辑测试在 Core 包里，ubuntu job 已经覆盖） |
 | **Windows 本机没有 Swift** | 阶段 A 的测试要在 Linux 机器上跑 | 已装 Swift 6.3.3 的 Linux 机器；也可以靠 CI 的 ubuntu job |
