@@ -1493,7 +1493,9 @@ Expected: CI 的 `iOS` job 显示 `** BUILD SUCCEEDED **`。若失败，看日�
 - Produces: `struct DocumentPickerView: UIViewControllerRepresentable`
   - `init(allowedTypes: [UTType], onPick: @escaping (URL) -> Void)`
 - Produces: `struct PickEmptyStateView: View`
-  - `init(supportedFormats: String, showsActionSheet: Bool, onPick: @escaping () -> Void)`
+  - `init(supportedFormats: String, showsActionSheet: Bool, onPhotoLibrary: @escaping () -> Void, onFileProvider: @escaping () -> Void)`
+  - 两个来源必须分开回调 —— 合图库和从文件走的是**不同的选择器**
+    （PHPicker vs UIDocumentPicker），不能一个回调混着走
 - Produces: `enum MediaSource` —— `photoLibrary` / `fileProvider`
 
 **关键实现约束（来自设计规格「文件选择：两个选择器」）：**
@@ -1786,7 +1788,9 @@ git push
 
 Expected: CI 的 `Test` step 全绿。
 
-> 注：本 Task 的 action sheet 只有一个「选择来源」回调（`onPick`），实际接入时由调用方根据来源决定展示 `MediaPicker` 还是 `DocumentPicker`。B6/C3 里会接上。
+> 注：action sheet 的两个来源是**分开回调**（`onPhotoLibrary` / `onFileProvider`），
+> 由调用方分别接 `MediaPicker` 和 `DocumentPicker` —— 两者是完全不同的选择器，
+> 混在一个回调里没法区分用户选了哪个。B6/C3 里会接上。
 
 ---
 
