@@ -6,14 +6,16 @@ struct HomeView: View {
         let title: String
         let subtitle: String
         let icon: String
+        /// 点卡片进去的页面。
+        let destination: AnyView
     }
 
     private let tools: [Tool] = [
-        Tool(title: "PDF 加水印", subtitle: "为 PDF 文档添加文字水印", icon: "doc.text.fill"),
-        Tool(title: "PDF 转图片 PDF", subtitle: "将 PDF 转换为图片 PDF", icon: "photo.on.rectangle"),
-        Tool(title: "PDF 压缩", subtitle: "减小 PDF 文件体积", icon: "arrow.down.right.and.arrow.up.left"),
-        Tool(title: "视频转音频", subtitle: "把视频音轨提取成 m4a", icon: "waveform"),
-        Tool(title: "音视频文案提取", subtitle: "本地识别语音，输出文稿 txt", icon: "text.bubble"),
+        Tool(title: "PDF 加水印", subtitle: "为 PDF 文档添加文字水印", icon: "doc.text.fill", destination: AnyView(PDFWatermarkView())),
+        Tool(title: "PDF 转图片 PDF", subtitle: "将 PDF 转换为图片 PDF", icon: "photo.on.rectangle", destination: AnyView(PDFToImageView())),
+        Tool(title: "PDF 压缩", subtitle: "减小 PDF 文件体积", icon: "arrow.down.right.and.arrow.up.left", destination: AnyView(PDFCompressView())),
+        Tool(title: "视频转音频", subtitle: "把视频音轨提取成 m4a", icon: "waveform", destination: AnyView(VideoToAudioView())),
+        Tool(title: "音视频文案提取", subtitle: "本地识别语音，输出文稿 txt", icon: "text.bubble", destination: AnyView(AudioToTextView())),
     ]
 
     var body: some View {
@@ -28,7 +30,7 @@ struct HomeView: View {
 
                     ForEach(tools) { tool in
                         NavigationLink {
-                            PlaceholderView(title: tool.title)
+                            tool.destination
                         } label: {
                             WTCard {
                                 HStack(spacing: 12) {
@@ -68,23 +70,5 @@ struct HomeView: View {
             .navigationTitle("办公常用工具")
             .navigationBarTitleDisplayMode(.inline)
         }
-    }
-}
-
-struct PlaceholderView: View {
-    let title: String
-
-    var body: some View {
-        VStack {
-            Spacer()
-            Text(title)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Theme.textPrimary)
-            Spacer()
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.background)
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
