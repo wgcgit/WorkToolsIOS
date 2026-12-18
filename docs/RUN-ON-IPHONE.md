@@ -227,8 +227,8 @@ iOS 16 及更低的机器装不上。
 
 ### 3.4 App 图标
 
-目前**没有 App 图标**（`Assets.xcassets` 是空的），
-所以桌面上显示的是一个白色默认方块。功能不受影响。
+已经有了（`App/Resources/Assets.xcassets`，纯 Python 生成的 1024 图标，
+见 `tools/make-appicon.py`）。桌面上显示「办公常用工具」的蓝色文档图标。
 
 ---
 

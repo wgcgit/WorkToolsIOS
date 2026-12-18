@@ -7,18 +7,24 @@ WorkToolsMac（macOS/Windows Electron 版）的 iOS 原生移植版，SwiftUI �
 - **UI 设计**：Stitch 项目「办公常用工具 iOS 版」（projectId `16201920599506923031`），11 个屏幕
 - **设计规格**：[`docs/DESIGN-SPEC.md`](docs/DESIGN-SPEC.md)
 - **代码**：11 个屏幕已全部实现（SwiftUI，31 个源文件 + `WorkToolsCore` 可移植包）
+- **装到自己的 iPhone 上**：[`docs/RUN-ON-IPHONE.md`](docs/RUN-ON-IPHONE.md)
+  （有 Mac 走 Xcode；只有 Windows 走 CI 出 ipa + Sideloadly）
 - **验证**：
   - `WorkToolsCore` 的纯逻辑 → `swift test`（CI 的 `ubuntu-24.04` job）
   - App 层编译 → `xcodebuild build`（CI 的 `macos-15` job）
   - App 层**运行时** → `xcodebuild test` 在模拟器上真跑一遍 UI 冒烟测试
     （CI 的 `macos-15` job，artifact `ui-screenshots` 里有每个页面的截图）
+  - App 层**真机包** → `xcodebuild build -destination 'generic/platform=iOS'` 打成 ipa，
+    并用 `tools/check_ipa.py` 验架构确实是 arm64
+    （CI 的 `macos-15` job，artifact `ios-ipa`）
 
 ### 还没做的
 
-- App 图标（`Assets.xcassets` 空着）
 - `PrivacyInfo.xcprivacy`（`PDFService` 用了 `FileManager.attributesOfItem(atPath:)`，
-  上架前必须补 `NSPrivacyAccessedAPICategoryFileTimestamp` / `C617.1`）
-- 识别模型的下载断点续传 + 字节数校验（当前只验 HTTP 状态码）
+  **上架前**必须补 `NSPrivacyAccessedAPICategoryFileTimestamp` / `C617.1`；
+  只在自己手机上跑的话不影响）
+- 识别模型的下载断点续传（当前是「下不完就整个重下」，并且会按字节数校验，
+  对不上会删掉让你重来）
 
 ## 目录
 
@@ -39,6 +45,10 @@ tools/                  Stitch MCP 客户端脚本（本机 MCP 连接超时时�
 |---|---|
 | `tools/gen-project.sh` | `xcodegen generate` —— `project.yml` 是唯一事实来源，`.xcodeproj` 不入 git |
 | `tools/run-ui-tests.sh` | 在模拟器上真跑一遍 App，导出截图到 `build/screenshots`（CI 里叫 `ui-screenshots`） |
+| `tools/build-device.sh` | 编真机版并打成 `build/WorkToolsIOS.ipa`（未签名，用 Sideloadly 签） |
+| `tools/check_ipa.py` | 验 ipa 确实是 **arm64 真机版**（Windows 上就能跑，纯 Python） |
+| `tools/selftest-check-ipa.py` | 上面那个工具的自测 |
+| `tools/make-appicon.py` | 生成 App 图标（纯 Python，不依赖 PIL/numpy） |
 | `tools/test-core.sh` | 把 `WorkToolsCore` 同步到一台 Linux 机器上跑 `swift test` |
 
 ## 11 个屏幕
