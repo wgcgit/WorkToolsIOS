@@ -1,0 +1,357 @@
+{
+  "total_count": 4,
+  "jobs": [
+    {
+      "id": 155346115409,
+      "run_id": 50356211803,
+      "workflow_name": "CI",
+      "head_branch": "master",
+      "run_url": "https://api.github.com/repos/wgcgit/WorkToolsIOS/actions/runs/50356211803",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWX-iwc8AAAAkK1mbUQ",
+      "head_sha": "e75652564978b6f0bbf7959b0497d60724c55cab",
+      "url": "https://api.github.com/repos/wgcgit/WorkToolsIOS/actions/jobs/155346115409",
+      "html_url": "https://github.com/wgcgit/WorkToolsIOS/actions/runs/50356211803/job/155346115409",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-18T18:03:40Z",
+      "started_at": "2026-12-18T18:03:43Z",
+      "completed_at": null,
+      "name": "Core (portable logic, swift test)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-18T18:03:44Z",
+          "completed_at": "2026-12-18T18:03:45Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-18T18:03:45Z",
+          "completed_at": "2026-12-18T18:03:47Z"
+        },
+        {
+          "name": "Run swift-actions/setup-swift@v2",
+          "status": "in_progress",
+          "conclusion": null,
+          "number": 3,
+          "started_at": "2026-12-18T18:03:47Z",
+          "completed_at": null
+        },
+        {
+          "name": "swift test",
+          "status": "pending",
+          "conclusion": null,
+          "number": 4,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "pending",
+          "conclusion": null,
+          "number": 8,
+          "started_at": null,
+          "completed_at": null
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/wgcgit/WorkToolsIOS/check-runs/155346115409",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000000402,
+      "runner_name": "GitHub Actions 1000000402",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 155346116110,
+      "run_id": 50356211803,
+      "workflow_name": "CI",
+      "head_branch": "master",
+      "run_url": "https://api.github.com/repos/wgcgit/WorkToolsIOS/actions/runs/50356211803",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWX-iwc8AAAAkK1meDg",
+      "head_sha": "e75652564978b6f0bbf7959b0497d60724c55cab",
+      "url": "https://api.github.com/repos/wgcgit/WorkToolsIOS/actions/jobs/155346116110",
+      "html_url": "https://github.com/wgcgit/WorkToolsIOS/actions/runs/50356211803/job/155346116110",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-18T18:03:40Z",
+      "started_at": "2026-12-18T18:03:42Z",
+      "completed_at": null,
+      "name": "iOS (模拟器 UI 冒烟测试)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-18T18:03:43Z",
+          "completed_at": "2026-12-18T18:03:44Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-18T18:03:44Z",
+          "completed_at": "2026-12-18T18:03:45Z"
+        },
+        {
+          "name": "show Xcode version",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-18T18:03:45Z",
+          "completed_at": "2026-12-18T18:03:45Z"
+        },
+        {
+          "name": "Install XcodeGen",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-18T18:03:45Z",
+          "completed_at": "2026-12-18T18:03:49Z"
+        },
+        {
+          "name": "Generate Xcode project",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-18T18:03:49Z",
+          "completed_at": "2026-12-18T18:03:49Z"
+        },
+        {
+          "name": "Run UI smoke tests on simulator",
+          "status": "in_progress",
+          "conclusion": null,
+          "number": 6,
+          "started_at": "2026-12-18T18:03:49Z",
+          "completed_at": null
+        },
+        {
+          "name": "Upload screenshots",
+          "status": "pending",
+          "conclusion": null,
+          "number": 7,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "pending",
+          "conclusion": null,
+          "number": 14,
+          "started_at": null,
+          "completed_at": null
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/wgcgit/WorkToolsIOS/check-runs/155346116110",
+      "labels": [
+        "macos-15"
+      ],
+      "runner_id": 1000000403,
+      "runner_name": "GitHub Actions 1000000403",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 155346116150,
+      "run_id": 50356211803,
+      "workflow_name": "CI",
+      "head_branch": "master",
+      "run_url": "https://api.github.com/repos/wgcgit/WorkToolsIOS/actions/runs/50356211803",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWX-iwc8AAAAkK1meNg",
+      "head_sha": "e75652564978b6f0bbf7959b0497d60724c55cab",
+      "url": "https://api.github.com/repos/wgcgit/WorkToolsIOS/actions/jobs/155346116150",
+      "html_url": "https://github.com/wgcgit/WorkToolsIOS/actions/runs/50356211803/job/155346116150",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-18T18:03:40Z",
+      "started_at": "2026-12-18T18:03:43Z",
+      "completed_at": null,
+      "name": "iOS (xcodebuild)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-18T18:03:43Z",
+          "completed_at": "2026-12-18T18:03:43Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-18T18:03:43Z",
+          "completed_at": "2026-12-18T18:03:45Z"
+        },
+        {
+          "name": "show Xcode version",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-18T18:03:45Z",
+          "completed_at": "2026-12-18T18:03:45Z"
+        },
+        {
+          "name": "Install XcodeGen",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-18T18:03:45Z",
+          "completed_at": "2026-12-18T18:03:48Z"
+        },
+        {
+          "name": "Generate Xcode project",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-18T18:03:48Z",
+          "completed_at": "2026-12-18T18:03:49Z"
+        },
+        {
+          "name": "Build",
+          "status": "in_progress",
+          "conclusion": null,
+          "number": 6,
+          "started_at": "2026-12-18T18:03:49Z",
+          "completed_at": null
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "pending",
+          "conclusion": null,
+          "number": 12,
+          "started_at": null,
+          "completed_at": null
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/wgcgit/WorkToolsIOS/check-runs/155346116150",
+      "labels": [
+        "macos-15"
+      ],
+      "runner_id": 1000000405,
+      "runner_name": "GitHub Actions 1000000405",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 155346116394,
+      "run_id": 50356211803,
+      "workflow_name": "CI",
+      "head_branch": "master",
+      "run_url": "https://api.github.com/repos/wgcgit/WorkToolsIOS/actions/runs/50356211803",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWX-iwc8AAAAkK1mfKg",
+      "head_sha": "e75652564978b6f0bbf7959b0497d60724c55cab",
+      "url": "https://api.github.com/repos/wgcgit/WorkToolsIOS/actions/jobs/155346116394",
+      "html_url": "https://github.com/wgcgit/WorkToolsIOS/actions/runs/50356211803/job/155346116394",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-18T18:03:40Z",
+      "started_at": "2026-12-18T18:03:43Z",
+      "completed_at": null,
+      "name": "iOS (真机 ipa，未签名)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-18T18:03:42Z",
+          "completed_at": "2026-12-18T18:03:43Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-18T18:03:43Z",
+          "completed_at": "2026-12-18T18:03:44Z"
+        },
+        {
+          "name": "show Xcode version",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-18T18:03:44Z",
+          "completed_at": "2026-12-18T18:03:45Z"
+        },
+        {
+          "name": "Install XcodeGen",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-18T18:03:45Z",
+          "completed_at": "2026-12-18T18:03:49Z"
+        },
+        {
+          "name": "Generate Xcode project",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-18T18:03:49Z",
+          "completed_at": "2026-12-18T18:03:49Z"
+        },
+        {
+          "name": "Self-test the ipa checker",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-18T18:03:49Z",
+          "completed_at": "2026-12-18T18:03:49Z"
+        },
+        {
+          "name": "Build ipa for device",
+          "status": "in_progress",
+          "conclusion": null,
+          "number": 7,
+          "started_at": "2026-12-18T18:03:49Z",
+          "completed_at": null
+        },
+        {
+          "name": "Verify the ipa really is a device build",
+          "status": "pending",
+          "conclusion": null,
+          "number": 8,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "Upload ipa",
+          "status": "pending",
+          "conclusion": null,
+          "number": 9,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "pending",
+          "conclusion": null,
+          "number": 18,
+          "started_at": null,
+          "completed_at": null
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/wgcgit/WorkToolsIOS/check-runs/155346116394",
+      "labels": [
+        "macos-15"
+      ],
+      "runner_id": 1000000404,
+      "runner_name": "GitHub Actions 1000000404",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

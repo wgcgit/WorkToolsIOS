@@ -19,6 +19,20 @@
 **建议**：先用**路 B**把 App 装上、确认能用（这条路本仓库已经全部自动化了）；
 等确认功能没问题了，如果想改代码调试，再买/借一台 Mac 走路 A。
 
+> **如果你手上已经有 Mac + iPhone** —— 直接看 **§2**，那条路能装、能调、能改代码，
+> 是有 Mac 时的推荐路线。（§1 的路 B 留着给「只有 Windows」的情况。）
+> 一句话版本：
+> ```bash
+> # Mac 上
+> brew install xcodegen
+> git clone git@github.com:wgcgit/WorkToolsIOS.git   # 私有仓库，要先配 SSH key
+> cd WorkToolsIOS && bash tools/gen-project.sh && open WorkToolsIOS.xcodeproj
+> # 然后在 Xcode 里：Settings → Accounts → 登录 Apple ID
+> #                  Target → Signing → Team 选 Personal Team、改 Bundle ID
+> #                  选你的 iPhone → ⌘R
+> ```
+> 完整步骤和所有坑见 §2。
+
 ### 路 B 的「一条龙」（三步）
 
 ```bash
@@ -153,62 +167,175 @@ AltStore 的坑是：**iPhone 必须和电脑连着网**（同一 Wi-Fi 或 USB�
 
 ## 2. 路 A：有 Mac，用 Xcode 直接装
 
-这条路适合「想改代码、想调试」。
+这条路适合「想改代码、想调试」，也是**有 Mac 时的推荐路线**。
 
-### 2.1 环境准备
+### 2.0 开始之前先确认三件事
+
+| 检查项 | 要求 | 怎么查 |
+|---|---|---|
+| macOS 版本 | 14.5 以上（Xcode 16 要求） | 左上角  → 关于本机 |
+| Xcode | **15 或更高**（要 iOS 17 SDK；推荐 16.x） | `xcodebuild -version` |
+| 网络 | 能连 `github.com` 和 `objects.githubusercontent.com` | 见 §4 排查表 |
+
+磁盘：Xcode 本体十几 GB，SPM 依赖还要再下 ~40 MB。
+
+### 2.1 装 Xcode
+
+- App Store 搜 "Xcode" 安装，或从 <https://developer.apple.com/download/> 下载
+- **第一次打开 Xcode 会自动装 iOS SDK**，等它跑完（十几分钟），
+  期间 Xcode 界面可能是空的
+- 装完确认命令行工具：
+  ```bash
+  xcodebuild -version      # 应该输出 Xcode 16.x + Build version
+  xcode-select -p          # 应该指向 /Applications/Xcode.app/...
+  ```
+  如果指向 Command Line Tools：`sudo xcode-select -s /Applications/Xcode.app`
+
+### 2.2 装 XcodeGen（生成 Xcode 工程用）
+
+仓库里的 `.xcodeproj` **不入 git**，每次都是用 `project.yml` 现场生成的。
 
 ```bash
-# 1. Xcode：从 App Store 或 developer.apple.com 下载（免费，十几 GB）
-xcodebuild -version          # 确认装好了
-
-# 2. 装 XcodeGen（仓库的 .xcodeproj 不入 git，靠它生成）
+# 有 Homebrew 的话（推荐）
 brew install xcodegen
 
-# 3. 拉代码
-git clone https://github.com/wgcgit/WorkToolsIOS.git
-cd WorkToolsIOS
+# 没有 Homebrew：直接下二进制
+cd ~/Downloads
+curl -LO https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+unzip xcodegen.zip
+sudo mv xcodegen /usr/local/bin/
+xcodegen --version        # 应该是 2.49.1
+```
 
-# 4. 生成 Xcode 工程
-bash tools/gen-project.sh    # 等价于 xcodegen generate --spec project.yml
+### 2.3 拉代码（**这个仓库是私有的**，要用你的 GitHub 账号）
+
+仓库地址：<https://github.com/wgcgit/WorkToolsIOS>（owner 就是你自己）
+
+**方式一：GitHub Desktop（最省心，Mac 上推荐）**
+
+1. 装 <https://desktop.github.com>
+2. 菜单 **File → Clone Repository…**
+3. 选 `wgcgit/WorkToolsIOS` → Clone
+4. 它会自动处理登录（浏览器里授权一次就行）
+
+**方式二：命令行 + SSH**
+
+```bash
+# 1. 有没有现成的 key？
+ls ~/.ssh/id_ed25519.pub || ssh-keygen -t ed25519 -C "你的邮箱"
+
+# 2. 复制公钥，粘到 GitHub → Settings → SSH and GPG keys → New SSH key
+pbcopy < ~/.ssh/id_ed25519.pub
+
+# 3. 拉代码
+cd ~
+git clone git@github.com:wgcgit/WorkToolsIOS.git
+```
+
+**方式三：命令行 + Personal Access Token**
+
+1. <https://github.com/settings/tokens> → Generate new token (classic) → 勾 `repo`
+2. ```bash
+   cd ~
+   git clone https://github.com/wgcgit/WorkToolsIOS.git
+   # Username: wgcgit
+   # Password: 粘贴那个 token（GitHub 早就不接受账号密码了）
+   ```
+
+### 2.4 生成 Xcode 工程
+
+```bash
+cd ~/WorkToolsIOS
+bash tools/gen-project.sh      # 等价于 xcodegen generate --spec project.yml
 open WorkToolsIOS.xcodeproj
 ```
 
-### 2.2 签名设置（第一次必须做）
+**第一次打开会先解析 Swift Package 依赖**（右下角有进度条）：
 
-1. Xcode 打开后，左侧点项目图标（蓝色 `WorkToolsIOS`）→ 顶部选 **Target `WorkToolsIOS`**
-   → **Signing & Capabilities** 标签页
-2. **Team**：下拉框里选你的 Apple ID 那一项（Xcode 会自动列出来；
-   没有的话点 **Add an Account…**，用你的 Apple ID 登录）
-3. **Bundle Identifier**：默认是 `com.worktools.ios`。
-   - 如果 Apple 说「这个 ID 已经被别人用了」（别人也用 `com.worktools.ios`），
-     改成你自己的，比如 `com.yourname.worktools`
-   - **注意**：改了之后 `project.yml` 里也要同步改，否则下次 `gen-project.sh` 又被覆盖回去
-4. 勾上 **Automatically manage signing**
+| 包 | 下载量 | 干什么 |
+|---|---|---|
+| `sherpa-onnx` 2.0.4 | ~25 MB | 语音识别内核（**含 ios-arm64 真机切片**） |
+| `onnxruntime-libs` 1.28.2 | ~15 MB | ONNX 推理引擎 |
 
-### 2.3 装到手机上
+等它跑完。**别急着点 Run** —— 依赖没下完会报奇怪的错。
 
-1. 数据线连 iPhone，手机上点「信任」
-2. iPhone：**设置 → 隐私与安全性 → 开发者模式 → 打开** → 重启手机
-3. Xcode 顶部工具栏的设备下拉框里选你的 iPhone
-   - **列表里没有？** 手机上「设置 → 通用 → VPN与设备管理」信任你的证书；
-     或者 Xcode → Window → Devices and Simulators 看看报什么错
-4. 点 ▶️ **Run**（或 ⌘R）
-5. 第一次会报 **"Unable to install" / 证书不受信任**：
-   手机上「设置 → 通用 → VPN与设备管理」→ 点你的 Apple ID → **信任**
-6. 装好后 Xcode 可能提示「Personal Team 只能签 7 天」，到点重跑一次就行
+### 2.5 登录 Apple ID（拿签名证书）
 
-### 2.4 在 Xcode 里看日志 / 断点
+1. Xcode 菜单 **Xcode → Settings…**（或 ⌘,）→ **Accounts** → 左下角 **+** → **Apple ID**
+2. 填 Apple ID + 密码 → 输 2FA 验证码（发到你其他设备上）
+3. 登录成功后，右边会多出一个 **Personal Team**（形如 `你的名字 (Personal Team)`）
+
+> 证书是 Apple 发的，需要跟 Apple 的开发者服务通信 —— 这一步**只有 macOS 上的
+> Xcode 能做**。用 Apple ID 登录电脑的话 2FA 码会发到手机/其他设备上。
+
+### 2.6 改 Bundle ID（**大概率必须改**）
+
+默认是 `com.worktools.ios`，这个 ID 全网唯一，很可能已经被别人注册了，
+Apple 会报 "Failed to register bundle identifier"。
+
+改成你自己的，比如 `com.你的名字.worktools`。**两处都要改**：
+
+1. Xcode 里：左侧点项目图标（蓝色 `WorkToolsIOS`）→ 顶部选 **Target `WorkToolsIOS`**
+   → **Signing & Capabilities** → **Bundle Identifier** → 改成 `com.你的名字.worktools`
+2. `project.yml` 里：把 `PRODUCT_BUNDLE_IDENTIFIER: com.worktools.ios` 改成一样的
+   —— 不改的话，下次跑 `tools/gen-project.sh` 又会被覆盖回去
+
+### 2.7 设置签名
+
+还在 **Signing & Capabilities** 页：
+
+- **Team**：下拉选 **你的名字 (Personal Team)**
+- 勾上 **Automatically manage signing**
+
+### 2.8 iPhone 准备
+
+1. **数据线连电脑**，手机解锁，弹出「信任此电脑吗」→ 点**信任**
+2. iPhone 上：**设置 → 隐私与安全性 → 开发者模式** → 打开 → **手机会重启**
+3. 重启后再进 **设置 → 隐私与安全性 → 开发者模式**，确认还是打开的状态
+   （第一次打开需要再确认一次）
+
+> 开发者模式是 iOS 16+ 的硬性要求。没开的话装上去会闪退，
+> 而且**提示只在第一次启动时出现一次**，很容易错过。
+
+### 2.9 跑起来
+
+1. Xcode 顶部工具栏的设备下拉框 → 选你的 iPhone
+   - **列表里没有？** 打开 **Window → Devices and Simulators** 看它报什么错
+2. 点 **▶ Run**（或 **⌘R**）
+3. Xcode 会自动编译 → 签名 → 装机 → 启动。第一次要几分钟
+4. 装完手机上会多出「**办公常用工具**」图标
+
+### 2.10 第一次可能还要做一次「信任」
+
+如果点开就闪退，或者提示「不受信任的开发者」：
+
+- iPhone：**设置 → 通用 → VPN与设备管理**
+- 找到 **开发者 App** → 点你的 Apple ID → **信任**
+
+### 2.11 装完就能用了吗？还差一步
+
+- 首页 5 个卡片里的 **4 个**（PDF 水印 / PDF 转图片 / PDF 压缩 / 视频转音频）
+  立刻能用
+- **「音视频文案提取」** 第一次用要先点【下载模型】，联网下 **231 MB**
+  （国内走 hf-mirror 镜像，不用梯子）。下完才能识别
+
+### 2.12 以后怎么改代码
+
+- 改完 Swift 代码 → 直接 **⌘R**，Xcode 会重新编译装到手机上（几秒钟）
+- 改 `project.yml`（比如换了依赖、加了文件）→ 先跑 `bash tools/gen-project.sh` 再 ⌘R
+- 语音识别的模型和推理代码在 `Packages/WorkToolsCore`，改完跑 `swift test` 验证
+
+### 2.13 在 Xcode 里看日志 / 断点
 
 - Xcode 直接跑（⌘R）时，底部 Console 面板就是 App 的 `print` 输出
-- 用 Xcode 跑会自动附加调试器，可以下断点、看变量
-- 如果是**从 CI 装的包**（路 B），就没有调试器了。要看日志得用：
-  ```bash
-  # iPhone 连着电脑时（Windows/Mac 都行，需要 libimobiledevice）
-  idevicesyslog | grep -i WorkToolsIOS
-  ```
-  或者 iPhone 上装 **Console** App（App Store 有）直接看。
+- 可以下断点、单步、看变量 —— 这是路 B（CI 出的包）做不到的
 
-### 2.5 用 Xcode 打一个 ipa（如果想跟 CI 的产物一致）
+### 2.14 签名有效期
+
+- 免费 Apple ID 签的：**7 天**。到期后 App 打不开，**重新 ⌘R 一次**就好
+- 想一年不用管：Apple Developer Program，99 美元/年，选成付费 Team 即可
+
+### 2.15 用 Xcode 打一个 ipa（如果想跟 CI 的产物一致）
 
 ```bash
 bash tools/build-device.sh Release
@@ -265,7 +392,11 @@ iOS 16 及更低的机器装不上。
 | 现象 | 大概率原因 | 怎么办 |
 |---|---|---|
 | 装的时候报 **bundle id 已被占用** | `com.worktools.ios` 别人也在用 | Sideloadly 里改 bundle id，或者在 `project.yml` 里改成你自己的 |
-| 装上了，**点开就闪退** | ① 7 天签名过期 ② 装的是模拟器包 | 先重新签一次装；再跑 `python tools/check_ipa.py` 确认是 arm64 |
+| 装上了，**点开就闪退** | ① 7 天签名过期 ② 装的是模拟器包 ③ 没开开发者模式 ④ 没信任证书 | 见 §2.8 / §2.10；再跑 `python tools/check_ipa.py` 确认是 arm64 |
+| Xcode 报 **Failed to register bundle identifier** | Bundle ID 被别人占了 | 改 Bundle ID（§2.6），**`project.yml` 里也要一起改** |
+| Xcode 设备列表里没有你的 iPhone | 没点「信任此电脑」/ 开发者模式没开 | §2.8 一步步来；**Window → Devices and Simulators** 看具体报错 |
+| Xcode 卡在「Resolve Package Dependencies」 | github.com 连不上 | 国内网络要开代理再开 Xcode；或改用 §1 的路 B |
+| 装完打开是白屏 / 一进去就退 | 缺 `.xcprivacy` 之类资源？ | 正常应该不会；把 Xcode Console 里的报错发我 |
 | 装上了，**过几天打不开** | 免费 Apple ID 的 7 天到期 | 重新装一遍 |
 | **提示开发者模式没开** | iOS 16+ 的硬性要求 | 设置 → 隐私与安全性 → 开发者模式 → 打开 → 重启 |
 | 语音识别**一点就闪退** | 模型没下全（以前是这个 bug，现在会提示「下载不完整」并让你重下） | 删掉重下模型 |
