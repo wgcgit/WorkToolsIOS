@@ -169,6 +169,15 @@ AltStore 的坑是：**iPhone 必须和电脑连着网**（同一 Wi-Fi 或 USB�
 
 这条路适合「想改代码、想调试」，也是**有 Mac 时的推荐路线**。
 
+> **⚡ 你 Mac 上有 AI Agent 的话 —— 别手动照着做。**
+> 仓库里有一套专门给 AI Agent 的东西：
+> - [`docs/MAC-AGENT-RUNBOOK.md`](MAC-AGENT-RUNBOOK.md) —— 分 Phase 的操作手册，
+>   每步带「完成判据」，并明确标出哪几步必须人来做
+> - `tools/mac-preflight.sh` —— 环境自检（一条命令）
+> - `tools/mac-install.sh` —— 编译 + 签名 + 装机 + 启动 + 验收（一条命令）
+>
+> 把 `docs/MAC-AGENT-RUNBOOK.md` 甩给那个 Agent，让它照着跑就行。
+
 ### 2.0 开始之前先确认三件事
 
 | 检查项 | 要求 | 怎么查 |
