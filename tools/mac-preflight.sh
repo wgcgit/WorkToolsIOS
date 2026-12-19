@@ -51,9 +51,15 @@ echo "[2] Xcode"
 if command -v xcodebuild >/dev/null 2>&1; then
     XCODE_PATH="$(xcode-select -p 2>/dev/null || echo '?')"
     info "xcode-select -p → $XCODE_PATH"
+    # 注意：Xcode 也可能装在带版本号的路径下（/Applications/Xcode_16.4.app），
+    # 所以不能只认「Xcode.app」—— 要看它是不是 Command Line Tools。
     case "$XCODE_PATH" in
-        /Applications/Xcode.app*) ok "当前选中的是完整的 Xcode" ;;
-        *) warn "当前选中的是 Command Line Tools，需要执行：sudo xcode-select -s /Applications/Xcode.app" ;;
+        *CommandLineTools*)
+            warn "当前选中的是 Command Line Tools，需要执行：sudo xcode-select -s /Applications/Xcode.app"
+            ;;
+        *)
+            ok "当前选中的是完整的 Xcode"
+            ;;
     esac
     XCODE_VER="$(xcodebuild -version 2>/dev/null | head -1 | awk '{print $2}')"
     XCODE_MAJOR="${XCODE_VER%%.*}"
