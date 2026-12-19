@@ -14,6 +14,21 @@
 
 最终用户看到的效果：iPhone 桌面上出现一个叫「**办公常用工具**」的图标，点开能进首页。
 
+### 0.0 还没拿到代码？先拿代码
+
+这份手册在仓库里。如果你的工作目录还不是仓库，**第一步先克隆**（仓库是私有的，
+需要用户自己的 GitHub 凭据）：
+
+```bash
+cd ~ && git clone git@github.com:wgcgit/WorkToolsIOS.git
+cd WorkToolsIOS && cat docs/MAC-AGENT-RUNBOOK.md     # 就是这份手册
+```
+
+克隆不了（SSH 没配、没 PAT）就**停下来问用户**要一个 PAT
+（<https://github.com/settings/tokens> 生成，勾 `repo`），不要自己猜凭据。
+
+> 用户如果已经在 Mac 上把仓库克隆好了，就直接进仓库根目录读这份手册。
+
 ## 0.1 硬规则（务必遵守）
 
 1. **每一步都要验证，不要假设成功。** 跑完命令要看输出，输出不对就按「失败怎么办」处理。
@@ -262,3 +277,20 @@ grep -iE "crash|fatal|error" /tmp/wt-console.log | head -30
 - ❌ 不要用 `sudo` 干除了装 xcodegen 之外的事
 - ❌ 不要把 Apple ID 密码写进任何文件或命令行参数（`xcodebuild` 的 `-allowProvisioningUpdates` 会自己用 Xcode 里存的凭据）
 - ❌ 不要上传任何东西到 App Store / TestFlight —— 用户明确说了**只在自己手机上跑**
+
+---
+
+## 附：用户可以直接复制给 Agent 的开场白
+
+> 帮我把 WorkToolsIOS 这个 iOS App 编译、签名、装到我现在用数据线连着的 iPhone 上并启动它。
+>
+> 操作手册在仓库里：`docs/MAC-AGENT-RUNBOOK.md`（仓库是私有的，
+> `git@github.com:wgcgit/WorkToolsIOS.git`；如果克隆不了，跟我要一个 PAT）。
+>
+> 手册里每一步都有「完成判据」，请一步步做、一步步验证。
+> 标了 `[需要人]` 的步骤停下来把要做的事告诉我，我做完再继续。
+> 不要改业务代码来绕过编译错误 —— 报给我。
+>
+> 仓库里有两个现成的脚本能省事：
+> - `bash tools/mac-preflight.sh` —— 环境自检
+> - `bash tools/mac-install.sh` —— 编译 + 签名 + 装机 + 启动 + 验收
