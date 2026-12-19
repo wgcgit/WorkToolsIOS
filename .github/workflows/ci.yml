@@ -60,6 +60,34 @@ jobs:
           path: build/WorkToolsIOS.ipa
           if-no-files-found: error
 
+  # macOS 上的「装机脚本」是给用户在自己 Mac 上跑 AI Agent 用的，
+  # 这里在 macOS runner 上先验一遍：脚本语法没问题、preflight 能跑完不崩。
+  # 不指望它能装到真机（runner 上没有 iPhone），只验脚本本身。
+  mac-scripts:
+    name: macOS (装机脚本自检)
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: show Xcode version
+        run: xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Syntax-check every shell script
+        run: |
+          set -e
+          for f in tools/*.sh; do
+            echo "--- $f"
+            bash -n "$f"
+          done
+          echo "全部语法 OK"
+      - name: Run the macOS preflight script
+        run: bash tools/mac-preflight.sh
+      - name: Check the device-build script still works
+        run: bash tools/build-device.sh Release
+      - name: Verify the ipa
+        run: python3 tools/check_ipa.py build/WorkToolsIOS.ipa
+
   # 编译通过 ≠ 能跑。这一段把 App 真的在模拟器上启动起来，
   # 逐个页面点进去 —— 抓 SwiftUI 的运行时崩溃（body 求值、EnvironmentObject、
   # 导航目标构造）这类编译期看不见的坑。
