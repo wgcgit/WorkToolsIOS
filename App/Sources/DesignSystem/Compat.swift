@@ -122,7 +122,7 @@ struct WTPushLink<D: View>: View {
         if #available(iOS 16.0, *) {
             EmptyView()
         } else {
-            NavigationLink(isActive: isPresented) {
+            NavigationLink(isActive: $isPresented) {
                 destination()
             } label: {
                 EmptyView()
