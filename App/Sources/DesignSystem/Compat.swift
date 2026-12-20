@@ -205,51 +205,64 @@ extension View {
 
 // MARK: - 弹窗
 
+/// 弹窗里的一个按钮。
+///
+/// 为什么不是 ViewBuilder 而是数组：iOS 14 那档要把按钮拼成
+/// `ActionSheet.Button`，需要「文案 + 动作」成对拿到，光有 View 是不够的。
+enum WTDialogAction {
+    /// 普通按钮。
+    case normal(String, () -> Void)
+    /// 危险操作（红色）。
+    case destructive(String, () -> Void)
+    /// 取消。
+    case cancel(String)
+}
+
 extension View {
     /// 确认弹窗。
-    /// - iOS 15+：用带 `titleVisibility` 的 `confirmationDialog`。
-    /// - iOS 14：`confirmationDialog` / `actionSheet` 在新 SDK 里都被 UIKit 的
-    ///   `UIActionSheet` 重载抢走了（编译器报 "expected to return 'ActionSheet'"），
-    ///   所以这一档退回 `alert` —— iOS 13 就有的老 API，签名唯一，稳。
+    ///
+    /// - iOS 15+：`confirmationDialog(_:isPresented:titleVisibility:actions:)`。
+    /// - iOS 14：`confirmationDialog` 要 iOS 15，
+    ///   `actionSheet(isPresented:content:)` 在新 SDK 里也只剩
+    ///   `ActionSheet` 结构体那一个重载（ViewBuilder 那个已经没了），
+    ///   所以这一档退回 `actionSheet(isPresented:)` + `ActionSheet`。
+    ///
+    /// 两个重载在 iPhone 上长得一样，都是从底部弹出的列表。
     @ViewBuilder
-    func wtConfirmationDialog<A: View>(
+    func wtConfirmationDialog(
         _ title: String,
         isPresented: Binding<Bool>,
-        @ViewBuilder actions: () -> A
+        actions: [WTDialogAction]
     ) -> some View {
         if #available(iOS 15.0, *) {
-            self.confirmationDialog(title, isPresented: isPresented, titleVisibility: .visible, actions: actions)
-        } else {
-            // TODO(probe): 临时占位，等探针结果出来再定
-            self
-        }
-    }
-
-    /// 破坏性按钮。iOS 15+ 用 `role: .destructive`；iOS 14 没有 role，退回红色文字。
-    @ViewBuilder
-    func wtDestructiveButton(_ title: String, action: @escaping () -> Void) -> some View {
-        if #available(iOS 15.0, *) {
-            Button(role: .destructive, action: action) {
-                Text(title)
+            self.confirmationDialog(title, isPresented: isPresented, titleVisibility: .visible) {
+                ForEach(actions.indices, id: \.self) { index in
+                    switch actions[index] {
+                    case .normal(let text, let action):
+                        Button(text, action: action)
+                    case .destructive(let text, let action):
+                        Button(text, role: .destructive, action: action)
+                    case .cancel(let text):
+                        Button(text, role: .cancel) {}
+                    }
+                }
             }
         } else {
-            Button(action: action) {
-                Text(title)
-                    .foregroundColor(Color.red)
-            }
-        }
-    }
-
-    /// 取消按钮。iOS 15+ 用 `role: .cancel`；iOS 14 就是一个普通按钮。
-    @ViewBuilder
-    func wtCancelButton(_ title: String, action: @escaping () -> Void) -> some View {
-        if #available(iOS 15.0, *) {
-            Button(role: .cancel, action: action) {
-                Text(title)
-            }
-        } else {
-            Button(action: action) {
-                Text(title)
+            self.actionSheet(isPresented: isPresented) {
+                ActionSheet(
+                    title: Text(title),
+                    message: nil,
+                    buttons: actions.map { item in
+                        switch item {
+                        case .normal(let text, let action):
+                            return ActionSheet.Button.`default`(Text(text)) { action }
+                        case .destructive(let text, let action):
+                            return ActionSheet.Button.destructive(Text(text)) { action }
+                        case .cancel(let text):
+                            return ActionSheet.Button.cancel(Text(text))
+                        }
+                    }
+                )
             }
         }
     }

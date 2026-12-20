@@ -67,10 +67,14 @@ struct PickEmptyStateView: View {
                     .wtForeground(Theme.textMuted)
             }
         }
-        .wtConfirmationDialog("选择来源", isPresented: $showSheet) {
-            Button("从图库选择") { onPhotoLibrary() }
-            Button("从文件中选择") { onFileProvider() }
-            wtCancelButton("取消") {}
-        }
+        .wtConfirmationDialog(
+            "选择来源",
+            isPresented: $showSheet,
+            actions: [
+                .normal("从图库选择") { onPhotoLibrary() },
+                .normal("从文件中选择") { onFileProvider() },
+                .cancel("取消"),
+            ]
+        )
     }
 }

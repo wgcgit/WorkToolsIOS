@@ -121,11 +121,12 @@ struct HistoryListView: View {
         }
         .wtConfirmationDialog(
             "清空后无法恢复，确定清空全部 \(app.transcripts.count) 条记录？",
-            isPresented: $showClearConfirm
-        ) {
-            wtDestructiveButton("清空") { app.clearTranscripts() }
-            wtCancelButton("取消") {}
-        }
+            isPresented: $showClearConfirm,
+            actions: [
+                .destructive("清空") { app.clearTranscripts() },
+                .cancel("取消"),
+            ]
+        )
     }
 
     /// 底部「清空历史记录」按钮。

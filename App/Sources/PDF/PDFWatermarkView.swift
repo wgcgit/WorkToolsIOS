@@ -93,18 +93,20 @@ struct PDFWatermarkView: View {
                 PDFShareSheet(urls: [resultURL])
             }
         }
-        .wtConfirmationDialog("字体", isPresented: $showFontDialog) {
-            ForEach(PDFService.fontChoices, id: \.self) { name in
-                Button(name) { fontName = name }
-            }
-            wtCancelButton("取消") {}
-        }
-        .wtConfirmationDialog("字号", isPresented: $showSizeDialog) {
-            ForEach(PDFService.fontSizes, id: \.self) { size in
-                Button("\(Int(size))号") { fontSize = CGFloat(size) }
-            }
-            wtCancelButton("取消") {}
-        }
+        .wtConfirmationDialog(
+            "字体",
+            isPresented: $showFontDialog,
+            actions: PDFService.fontChoices.map { name in
+                WTDialogAction.normal(name) { fontName = name }
+            } + [WTDialogAction.cancel("取消")]
+        )
+        .wtConfirmationDialog(
+            "字号",
+            isPresented: $showSizeDialog,
+            actions: PDFService.fontSizes.map { size in
+                WTDialogAction.normal("\(Int(size))号") { fontSize = CGFloat(size) }
+            } + [WTDialogAction.cancel("取消")]
+        )
     }
 
     // MARK: - 空状态

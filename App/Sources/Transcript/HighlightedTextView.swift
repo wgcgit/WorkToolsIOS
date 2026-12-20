@@ -24,13 +24,11 @@ struct HighlightedTextView: View {
             isPresented: Binding(
                 get: { activeIssue != nil },
                 set: { if !$0 { activeIssue = nil } }
-            )
-        ) {
-            if let issue = activeIssue {
-                Button(issue.suggestion) { onReplace(issue, issue.suggestion) }
-                wtCancelButton("取消") {}
-            }
-        }
+            ),
+            actions: (activeIssue.map { issue in
+                [WTDialogAction.normal(issue.suggestion) { onReplace(issue, issue.suggestion) }]
+            } ?? []) + [WTDialogAction.cancel("取消")]
+        )
     }
 
     /// 把原文按 issue 切成「普通段 / 可点击高亮段」
