@@ -218,11 +218,13 @@ extension View {
         if #available(iOS 15.0, *) {
             self.confirmationDialog(title, isPresented: isPresented, titleVisibility: .visible, actions: actions)
         } else {
-            self.actionSheet(isPresented: isPresented) {
+            // 必须显式写 `content:`：UIKit 还有一个 `actionSheet(isPresented:actionSheet:)`
+            // 重载（参数是 `UIActionSheet`），写尾随闭包会被它抢走。
+            self.actionSheet(isPresented: isPresented, content: {
                 // actionSheet 没有独立的标题参数，用一个不可点的 Text 顶上。
                 Text(title)
                 actions()
-            }
+            })
         }
     }
 
