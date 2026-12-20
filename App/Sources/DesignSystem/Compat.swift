@@ -220,7 +220,8 @@ extension View {
         if #available(iOS 15.0, *) {
             self.confirmationDialog(title, isPresented: isPresented, titleVisibility: .visible, actions: actions)
         } else {
-            self.alert(Text(title), isPresented: isPresented, actions: actions)
+            // TODO(probe): 临时占位，等探针结果出来再定
+            self
         }
     }
 
