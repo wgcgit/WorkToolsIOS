@@ -114,7 +114,7 @@ struct WTPushLink<D: View>: View {
     private let destination: () -> D
 
     init(isPresented: Binding<Bool>, @ViewBuilder destination: @escaping () -> D) {
-        self.isPresented = isPresented
+        self._isPresented = isPresented
         self.destination = destination
     }
 
