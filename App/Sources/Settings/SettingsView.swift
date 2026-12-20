@@ -6,7 +6,7 @@ struct SettingsView: View {
 
     var body: some View {
         List {
-            Section("通用") {
+            Section(header: Text("通用")) {
                 Toggle("数字规范化", isOn: $app.settings.normalizeNumbers)
                     .wtTint(Theme.primary)
                 NavigationLink {
@@ -23,7 +23,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settings.terms")
             }
 
-            Section("默认音质") {
+            Section(header: Text("默认音质")) {
                 Picker("音质", selection: $app.settings.quality) {
                     ForEach(AudioQuality.allCases) { q in
                         Text("\(q.displayName) · \(q.detail)").tag(q)
@@ -33,7 +33,7 @@ struct SettingsView: View {
                 .labelsHidden()
             }
 
-            Section("识别模型") {
+            Section(header: Text("识别模型")) {
                 HStack {
                     Image(systemName: ModelPaths.isReady ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                         .wtForeground(
@@ -59,7 +59,7 @@ struct SettingsView: View {
                     .wtForeground(Theme.textMuted)
             }
 
-            Section("关于") {
+            Section(header: Text("关于")) {
                 HStack {
                     Text("版本")
                     Spacer()

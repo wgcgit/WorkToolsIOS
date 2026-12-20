@@ -53,13 +53,10 @@ extension Color {
         }
     }
 
-    /// `Color` → `UIColor`。iOS 15+ 用官方的 `uiColor`，iOS 14 用 `UIColor(self)`。
+    /// `Color` → `UIColor`。
+    /// `UIColor.init(_ color: Color)` 从 iOS 14 就有，不需要分版本处理。
     var wtUIColor: UIColor {
-        if #available(iOS 15.0, *) {
-            return uiColor
-        } else {
-            return UIColor(self)
-        }
+        UIColor(self)
     }
 }
 
@@ -77,6 +74,51 @@ struct WTNavigationStack<Content: View>: View {
             NavigationStack { content }
         } else {
             NavigationView { content }
+        }
+    }
+}
+
+extension View {
+    /// 「按需跳转到一个页面」。
+    ///
+    /// - iOS 16+：用官方的 `navigationDestination(isPresented:)`。
+    /// - iOS 14/15：SwiftUI 没有这个 API，**这个修饰符什么也不做** ——
+    ///   那一档走老式的 `NavigationLink(isActive:)`，见 `WTPushLink`。
+    ///
+    /// 老写法必须**作为兄弟节点放在视图层级里**（塞进 `.background` 不可靠），
+    /// 所以调用方要在布局里额外放一个 `WTPushLink` 占位。
+    @ViewBuilder
+    func wtNavigationDestination<D: View>(
+        isPresented: Binding<Bool>,
+        @ViewBuilder destination: () -> D
+    ) -> some View {
+        if #available(iOS 16.0, *) {
+            self.navigationDestination(isPresented: isPresented, destination: destination)
+        } else {
+            self
+        }
+    }
+}
+
+/// iOS 14/15 上的「隐藏跳转链接」。
+///
+/// iOS 16+ 渲染成空视图（那一档走 `navigationDestination`）。
+/// iOS 14/15 渲染成老式的 `NavigationLink(isActive:)` —— 注意这个初始化器
+/// **必须同时给 label**，所以 label 用 `EmptyView()`，再整体 `.hidden()`。
+struct WTPushLink<D: View>: View {
+    @Binding var isPresented: Bool
+    @ViewBuilder var destination: () -> D
+
+    var body: some View {
+        if #available(iOS 16.0, *) {
+            EmptyView()
+        } else {
+            NavigationLink(isActive: isPresented) {
+                destination()
+            } label: {
+                EmptyView()
+            }
+            .hidden()
         }
     }
 }
@@ -156,7 +198,8 @@ extension View {
 
 extension View {
     /// 确认弹窗。iOS 15+ 用带 `titleVisibility` 的重载；
-    /// iOS 14 只有 `confirmationDialog(isPresented:title:actions:)` 这一种写法。
+    /// iOS 14/15 的 `confirmationDialog` 没有那个重载，退回 `actionSheet`
+    /// （iPhone 上两者长得一模一样，都是从底部弹出的列表）。
     @ViewBuilder
     func wtConfirmationDialog<A: View>(
         _ title: String,
@@ -166,7 +209,11 @@ extension View {
         if #available(iOS 15.0, *) {
             self.confirmationDialog(title, isPresented: isPresented, titleVisibility: .visible, actions: actions)
         } else {
-            self.confirmationDialog(isPresented: isPresented, title: { Text(title) }, actions: actions)
+            self.actionSheet(isPresented: isPresented) {
+                // actionSheet 没有独立的标题参数，用一个不可点的 Text 顶上。
+                Text(title)
+                actions()
+            }
         }
     }
 

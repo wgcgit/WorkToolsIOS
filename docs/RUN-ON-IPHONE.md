@@ -5,6 +5,25 @@
 
 ---
 
+## ⚠️ 先看这条：目标机是 iPhone 11 / iOS 14.2
+
+本项目的 **deployment target 是 iOS 14.0**，为的是能装到 **iPhone 11（iOS 14.2）** 上。
+这带来两条**绕不开的工具链约束**，先知道能少走很多弯路：
+
+| 约束 | 原因 | 怎么办 |
+|---|---|---|
+| **Xcode 26 编不出这个包** | iOS 26 SDK 的底座（`SDKSettings.json` 里的 `MinimumDeploymentTarget`）是 **iOS 15.0**，deployment target 14.0 会被 SDK 拒掉 | 用 **Xcode 15.x / 16.x**；或者**直接用 CI 产出的 ipa**（CI 跑的是 Xcode 16.4，正好支持降到 iOS 12） |
+| **Xcode 16+ 认不出 iOS 14.2 的设备** | Xcode 16 的「设备支持下限」是 iOS 15，`devicectl` 装不上去 | 装机走 **Sideloadly**（Windows 上就能跑）或 **TrollStore**（iOS 14.0–14.8.1 支持永久安装） |
+
+> 只有 **Xcode 15.4** 是「既能编出 14.0 的包、又能装到 iOS 14.2 真机上」的版本。
+> 但 Xcode 15.4 要求 macOS 14.5 以下的新版本系统，装在 macOS 26 上多半装不了。
+>
+> **所以对「Windows 开发 + iPhone 11」这个组合，最省事的路线是：**
+> **CI 编包 → Windows 上用 Sideloadly 装 → 手机上开 App**（就是下面的「路 B」）。
+> 整条路不需要 Mac，也不需要 Xcode 26。
+
+---
+
 ## 0. 先看这里：两条路，选一条
 
 | | **路 A：有 Mac** | **路 B：没有 Mac（只有 Windows）** |
@@ -97,18 +116,20 @@ python tools/check_ipa.py path/to/WorkToolsIOS.ipa
 检查 ipa：WorkToolsIOS.ipa（11.6 MB）
   可执行文件：WorkToolsIOS
   架构：arm64
-  平台：iOS（最低 17.0.0，SDK 18.5.0）
+  平台：iOS（最低 14.0.0，SDK 18.5.0）
   Bundle ID：com.worktools.ios
   版本：1.0.0 (1)
   内嵌框架：SherpaOnnxC.framework, onnxruntime.framework
     SherpaOnnxC.framework：arm64
     onnxruntime.framework：arm64
   签名：未签（正常，用 Sideloadly 签）
-  提示：最低系统版本要求 iOS 17.0
+  提示：最低系统版本要求 iOS 14.0
 [OK] 是能装到 iPhone 上的真机包。
 ```
 
 如果它说 `[FAIL] 没有 arm64 架构`，那这个包是废的，别浪费时间装。
+如果「最低系统版本要求」比手机上的 iOS 还高，那就**装不上**，让 CI 重新编一个
+（deployment target 在 `project.yml` 里改，改完要重新 push 才生效）。
 
 ### 1.3 装 Sideloadly
 
@@ -121,6 +142,7 @@ Apple ID 给一个 ipa 签名并装进 iPhone」这件事。
    - 第一次连会弹「信任此电脑吗」→ 点**信任**
    - iPhone 上「设置 → 隐私与安全性 → 开发者模式」→ **打开**（iOS 16+ 必须）
      - 打开后要**重启手机**
+     - **iOS 14 不需要开发者模式**（那是 iOS 16 才引入的），跳过这步
    - iPhone 上「设置 → 通用 → VPN与设备管理」→ 信任你的 Apple ID
      （这一步 Sideloadly 会提示你做）
 
@@ -152,9 +174,9 @@ Sideloadly 窗口里：
    密码不会离开你的电脑，但既然你在用一个第三方工具，
    用小号的意义也在这里。
 
-### 1.6 备选：AltStore
+### 1.6 备选：AltStore / TrollStore
 
-如果你更希望在 iPhone 上直接装（不想每次开电脑）：
+**AltStore**（如果你更希望在 iPhone 上直接装，不想每次开电脑）：
 
 1. iPhone 上装 **AltStore**（或 AltStore 官方的 AltServer）
 2. 把 ipa 传到 iPhone 上，用 AltStore 打开它 → 用你的 Apple ID 签名 → 安装
@@ -162,6 +184,16 @@ Sideloadly 窗口里：
 
 AltStore 的坑是：**iPhone 必须和电脑连着网**（同一 Wi-Fi 或 USB）才能刷新，
 过 7 天没刷新就会失效。
+
+**TrollStore**（iOS 14.0–14.8.1 专属，装完永久有效、不过期、不用电脑）：
+
+1. iPhone 上用 **TrollInstallerX**（或对应的安装方式）装好 TrollStore
+   —— TrollStore 靠的是系统漏洞做永久签名，不需要 Apple ID，也就没有 7 天过期
+2. 把 ipa 传到 iPhone（隔空投送 / 邮件 / 云盘都行），用 **TrollStore** 打开它安装
+3. 装完这个 App 就一直在，没有过期时间
+
+> iPhone 11 跑 iOS 14.2，正好落在 TrollStore 的支持范围内（14.0–14.8.1）。
+> 如果不想被 7 天过期折腾，这是最省心的方案。
 
 ---
 
@@ -183,10 +215,23 @@ AltStore 的坑是：**iPhone 必须和电脑连着网**（同一 Wi-Fi 或 USB�
 | 检查项 | 要求 | 怎么查 |
 |---|---|---|
 | macOS 版本 | 14.5 以上（Xcode 16 要求） | 左上角  → 关于本机 |
-| Xcode | **15 或更高**（要 iOS 17 SDK；推荐 16.x） | `xcodebuild -version` |
+| Xcode | **15.x 或 16.x**。⚠️ **Xcode 26 编不出 iOS 14 的包**（SDK 底座是 iOS 15） | `xcodebuild -version` |
 | 网络 | 能连 `github.com` 和 `objects.githubusercontent.com` | 见 §4 排查表 |
 
-磁盘：Xcode 本体十几 GB，SPM 依赖还要再下 ~40 MB。
+磁盘：Xcode 本体十几 GB，SPM 依赖还要再下 ~60 MB。
+
+> **为什么 Xcode 26 不行？** iOS 26 SDK 把自己的最低 deployment target 提到了
+> **iOS 15.0**，Xcode 会直接报
+> `the range of supported deployment target versions is 15.0 to 26.x`，
+> 或者链接时报 `building for iOS 14.0, but linking in dylib built for iOS 15.0`。
+> 这跟本项目的代码无关，是 SDK 本身的限制 —— 只能换 Xcode，或者用 CI 出的包。
+
+> **Xcode 16 也不行？** Xcode 16 能编出 14.0 的包，但它的**设备支持下限是 iOS 15**，
+> 也就是说 Xcode 认不出 iOS 14.2 的 iPhone，装不上。
+> **只有 Xcode 15.4 能既编又能装到 iOS 14.2 的真机。**
+> 如果你就是想在 Mac 上直接 ⌘R 装到那台 iPhone 11，装 Xcode 15.4；
+> 如果不想折腾 Xcode 版本，走 §1 的 Sideloadly 路线。
+
 
 ### 2.1 装 Xcode
 
@@ -264,7 +309,19 @@ open WorkToolsIOS.xcodeproj
 | 包 | 下载量 | 干什么 |
 |---|---|---|
 | `sherpa-onnx` 2.0.4 | ~25 MB | 语音识别内核（**含 ios-arm64 真机切片**） |
-| `onnxruntime-libs` 1.28.2 | ~15 MB | ONNX 推理引擎 |
+| `onnxruntime-libs` 1.28.2 | ~34 MB | ONNX 推理引擎 |
+
+> 这两个包在仓库里是**本地镜像**（`Packages/SherpaOnnxIOS/`），不是直接指向上游：
+> 上游的清单写死 `platforms: [.iOS(.v15)]`，会把 deployment target 14.0 的依赖解析
+> 直接卡死。镜像包的二进制 URL 和 checksum 与上游**逐字一致**，只把清单底座降到
+> `.iOS(.v13)` —— 这两个 xcframework 实测的真正最低系统版本就是 **iOS 13.0**。
+> 详见 [`Packages/SherpaOnnxIOS/NOTICE.md`](../Packages/SherpaOnnxIOS/NOTICE.md)。
+
+> **网络下不动 github.com？** 先把二进制抓到本地，清单会自动改用本地路径：
+> ```bash
+> bash tools/fetch-asr-binaries.sh                       # 直连
+> PROXY=https://gh-proxy.com bash tools/fetch-asr-binaries.sh   # 走代理
+> ```
 
 等它跑完。**别急着点 Run** —— 依赖没下完会报奇怪的错。
 
@@ -305,6 +362,8 @@ Apple 会报 "Failed to register bundle identifier"。
 
 > 开发者模式是 iOS 16+ 的硬性要求。没开的话装上去会闪退，
 > 而且**提示只在第一次启动时出现一次**，很容易错过。
+>
+> **iOS 14 不用开开发者模式** —— 这一步跳过。
 
 ### 2.9 跑起来
 
@@ -380,8 +439,29 @@ bash tools/build-device.sh Release
 
 ### 3.2 系统版本要求
 
-**iOS 17.0 或更高**（`project.yml` 里的 `deploymentTarget: iOS 17.0`）。
-iOS 16 及更低的机器装不上。
+**iOS 14.0 或更高**（`project.yml` 里的 `deploymentTarget: iOS 14.0`）。
+iOS 13 及更低的机器装不上。
+
+代码里凡是 iOS 15/16/17 才有的 SwiftUI API 都做了降级，
+统一收口在 [`App/Sources/DesignSystem/Compat.swift`](../App/Sources/DesignSystem/Compat.swift)：
+
+| 功能 | iOS 15+ | iOS 14 上的做法 |
+|---|---|---|
+| 前景色 | `foregroundStyle` | `foregroundColor` |
+| 导航容器 | `NavigationStack` | `NavigationView` |
+| 条件跳转 | `navigationDestination(isPresented:)` | 隐藏的 `NavigationLink(isActive:)` |
+| 列表背景 | `scrollContentBackground(.hidden)` | `UITableView` 全局外观 |
+| 行分隔线 | `listRowSeparatorTint` | `UITableView` 全局外观 |
+| 左滑删除 | `swipeActions` | 长按菜单里删除（提示文案同步改） |
+| 底部固定区 | `safeAreaInset` | `Spacer` 顶到底 |
+| 输入框聚焦 | `@FocusState` | 无（旁边有「添加」按钮，不影响用） |
+| 数字输入框 | `TextField(value:format:)` | 字符串中转 |
+| 媒体时长 | `await asset.load(.duration)` | 同步的 `asset.duration` |
+
+**iOS 14 上的已知差异**（都是有意为之，不是 bug）：
+- 历史列表里删除记录是**长按**而不是左滑（iOS 14 的 SwiftUI `List` 没有左滑手势）
+- 术语表输入框点【添加】不会自动聚焦（`@FocusState` 是 iOS 15 才有的）
+- 术语表输入框的回车键不触发添加（`.onSubmit` 是 iOS 15 才有的），旁边的【添加】按钮照常
 
 ### 3.3 iPad
 
@@ -400,14 +480,18 @@ iOS 16 及更低的机器装不上。
 
 | 现象 | 大概率原因 | 怎么办 |
 |---|---|---|
+| Xcode 报 **the range of supported deployment target versions is 15.0 to …** | Xcode 26 的 iOS 26 SDK 底座是 iOS 15，编不出 14.0 的包 | 换 **Xcode 15.x / 16.x**；或直接用 CI 出的 ipa（§1） |
+| Xcode 报 **building for iOS 14.0, but linking in dylib built for iOS 15.0** | 同上 | 同上 |
+| Xcode 设备列表里没有 iOS 14.2 的 iPhone | Xcode 16+ 的设备支持下限是 iOS 15 | 用 **Xcode 15.4**，或走 Sideloadly / TrollStore（§1） |
+| 依赖解析报 **requires minimum platform version 15.0 for the iOS platform** | 用了上游的 `sherpa-onnx` 包 | 本仓库已改成本地镜像包 `Packages/SherpaOnnxIOS`；确认 `project.yml` 里 `sherpa-onnx` 指向的是 `path:` 而不是 `url:` |
 | 装的时候报 **bundle id 已被占用** | `com.worktools.ios` 别人也在用 | Sideloadly 里改 bundle id，或者在 `project.yml` 里改成你自己的 |
 | 装上了，**点开就闪退** | ① 7 天签名过期 ② 装的是模拟器包 ③ 没开开发者模式 ④ 没信任证书 | 见 §2.8 / §2.10；再跑 `python tools/check_ipa.py` 确认是 arm64 |
 | Xcode 报 **Failed to register bundle identifier** | Bundle ID 被别人占了 | 改 Bundle ID（§2.6），**`project.yml` 里也要一起改** |
-| Xcode 设备列表里没有你的 iPhone | 没点「信任此电脑」/ 开发者模式没开 | §2.8 一步步来；**Window → Devices and Simulators** 看具体报错 |
-| Xcode 卡在「Resolve Package Dependencies」 | github.com 连不上 | 国内网络要开代理再开 Xcode；或改用 §1 的路 B |
+| Xcode 卡在「Resolve Package Dependencies」 | github.com 连不上 | 跑 `bash tools/fetch-asr-binaries.sh`（可加 `PROXY=` 走代理）把二进制放本地；或改用 §1 的路 B |
 | 装完打开是白屏 / 一进去就退 | 缺 `.xcprivacy` 之类资源？ | 正常应该不会；把 Xcode Console 里的报错发我 |
-| 装上了，**过几天打不开** | 免费 Apple ID 的 7 天到期 | 重新装一遍 |
-| **提示开发者模式没开** | iOS 16+ 的硬性要求 | 设置 → 隐私与安全性 → 开发者模式 → 打开 → 重启 |
+| 装上了，**过几天打不开** | 免费 Apple ID 的 7 天到期 | 重新装一遍；或改用 TrollStore 永久安装（§1.6） |
+| **提示开发者模式没开** | iOS 16+ 的硬性要求 | 设置 → 隐私与安全性 → 开发者模式 → 打开 → 重启（**iOS 14 不用**） |
+| iOS 14 上历史列表删不掉 | iOS 14 的 List 没有左滑手势，改成了长按菜单 | 长按那条记录 → 删除 |
 | 语音识别**一点就闪退** | 模型没下全（以前是这个 bug，现在会提示「下载不完整」并让你重下） | 删掉重下模型 |
 | 模型**下载不动** | 网络到不了 hf-mirror | 换个网络/代理；或自己在电脑上把三个文件下好，用「文件」App 传到手机，再从 App 的 Documents 用 iOS 的「文件」App 放进去（路径：我的 iPhone → 办公常用工具 → Documents → models） |
 | **PDF 相关的功能没反应** | iOS 的文件访问授权 | 按提示在「设置 → 办公常用工具」里允许「文件」访问 |

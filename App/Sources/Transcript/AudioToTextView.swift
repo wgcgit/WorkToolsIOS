@@ -271,16 +271,10 @@ struct AudioToTextView: View {
 
                 actionButtons(settings: settings)
 
-                // 跳结果页。
-                // `navigationDestination(isPresented:)` 是 iOS 16 才有的 API，
-                // 这里用 iOS 14 时代的经典写法 —— 隐藏的 `NavigationLink(isActive:)`，
-                // iOS 16+ 上照样能跳（只是被标了 deprecated）。
-                NavigationLink(isActive: $showResult) {
-                    if let draft {
-                        TranscriptResultView(transcript: draft, onRetry: { retryExtraction(settings: settings) })
-                    }
+                // iOS 14/15 的跳转入口（iOS 16+ 上是空视图）。
+                WTPushLink(isPresented: $showResult) {
+                    resultDestination(settings: settings)
                 }
-                .hidden()
             }
             .padding(16)
             .padding(.bottom, 24)
@@ -288,6 +282,10 @@ struct AudioToTextView: View {
         .background(Theme.background)
         .navigationTitle("音视频文案提取")
         .navigationBarTitleDisplayMode(.inline)
+        // iOS 16+ 的条件跳转；iOS 14/15 走上面那个 WTPushLink。
+        .wtNavigationDestination(isPresented: $showResult) {
+            resultDestination(settings: settings)
+        }
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 NavigationLink {
@@ -704,6 +702,15 @@ struct AudioToTextView: View {
         // 只退栈，不清空草稿 —— 新结果出来前页面不会闪空。
         showResult = false
         startExtraction(settings: settings)
+    }
+
+    /// 结果页。
+    /// iOS 16+ 走 `navigationDestination`，iOS 14/15 走 `WTPushLink`，两边共用这一份。
+    @ViewBuilder
+    private func resultDestination(settings: AppSettings) -> some View {
+        if let draft {
+            TranscriptResultView(transcript: draft, onRetry: { retryExtraction(settings: settings) })
+        }
     }
 
     // MARK: - 文案

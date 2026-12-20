@@ -433,7 +433,7 @@ iOS 没有「源文件同目录可写」这回事（沙盒限制），所以：
 | NSOpenPanel 拿路径 | iOS 用 `UIDocumentPickerViewController` | 拿沙盒副本 URL，用 `.startAccessingSecurityScopedResource()` |
 | 输出目录设置项 | 无意义 | 删掉（v2 已删） |
 | 结果写 txt 文件 | 用户要的是「随时能翻的文稿」 | 改成本地表 + 历史列表（v2 已改） |
-| sherpa-onnx + SenseVoice ONNX（~230MB，Node） | Node 绑定不能用在 iOS | **sherpa-onnx 官方 iOS XCFramework**（`sherpa-onnx-v2.0.4-ios-static.xcframework.zip`，含 iOS arm64 + 模拟器 slice，最低 iOS 15）+ `SherpaOnnx.swift` 桥接 |
+| sherpa-onnx + SenseVoice ONNX（~230MB，Node） | Node 绑定不能用在 iOS | **sherpa-onnx 官方 iOS XCFramework**（`sherpa-onnx-v2.0.4-ios-static.xcframework.zip`，含 iOS arm64 + 模拟器 slice）+ `SherpaOnnx.swift` 桥接。**实测该 xcframework 的真正最低系统版本是 iOS 13.0**（xcframework 的 `MinimumOSVersion` 与每个 Mach-O 的 `LC_BUILD_VERSION` 都是 13.0）——上游清单里那个 `platforms: [.iOS(.v15)]` 只是保守声明，不是二进制本身的限制，所以本仓库用本地镜像包把它降到 `.iOS(.v13)`，见 `Packages/SherpaOnnxIOS/NOTICE.md` |
 | ffmpeg 抽音轨 | iOS 无 ffmpeg | AVFoundation `AVAssetReader` 抽 16kHz 单声道 PCM |
 | mp3 编码（libmp3lame） | **iOS 系统没有 MP3 编码器**（`kAudioFormatProperty_EncodeFormatIDs` 在 iOS 上不含 `kAudioFormatMPEGLayer3`，只有 macOS 有） | `AVAssetReader` + `AVAssetWriter` → **AAC / `.m4a`**。想要真 mp3 只能自己塞 libmp3lame（LGPL），本期不做 |
 | 菜单栏「文件 > 打开…」 | iOS 无菜单栏 | 首页卡片直接进选文件页 |

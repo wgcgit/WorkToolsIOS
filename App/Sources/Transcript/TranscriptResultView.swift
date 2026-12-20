@@ -30,13 +30,10 @@ struct TranscriptResultView: View {
                 successCard
                 transcriptCard
 
-                // 跳历史页。
-                // `navigationDestination(isPresented:)` 是 iOS 16 才有的 API，
-                // 这里用 iOS 14 时代的隐藏 `NavigationLink(isActive:)` 写法，iOS 16+ 照样能跳。
-                NavigationLink(isActive: $showHistory) {
+                // iOS 14/15 的跳转入口（iOS 16+ 上是空视图）。
+                WTPushLink(isPresented: $showHistory) {
                     HistoryListView()
                 }
-                .hidden()
             }
             .padding(16)
         }
@@ -45,6 +42,10 @@ struct TranscriptResultView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showShare) {
             ShareSheet(items: [transcript.text])
+        }
+        // iOS 16+ 的条件跳转；iOS 14/15 走上面那个 WTPushLink。
+        .wtNavigationDestination(isPresented: $showHistory) {
+            HistoryListView()
         }
     }
 
