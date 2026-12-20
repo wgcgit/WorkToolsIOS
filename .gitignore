@@ -42,3 +42,7 @@ _*.swift
 # ASR 预编译二进制（约 58MB，不入 git；
 # 用 tools/fetch-asr-binaries.sh 下载到 Packages/SherpaOnnxIOS/Vendor/）
 Packages/SherpaOnnxIOS/Vendor/
+
+# CI 日志/临时文件
+_*.zip
+_*.log
