@@ -67,7 +67,11 @@ extension Color {
 /// 用 `NavigationView` 而不是 `NavigationStack` 的原因见 `docs/RUN-ON-IPHONE.md`：
 /// `NavigationStack` 是 iOS 16 才有的 API。
 struct WTNavigationStack<Content: View>: View {
-    @ViewBuilder var content: Content
+    private let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
 
     var body: some View {
         if #available(iOS 16.0, *) {
@@ -107,7 +111,12 @@ extension View {
 /// **必须同时给 label**，所以 label 用 `EmptyView()`，再整体 `.hidden()`。
 struct WTPushLink<D: View>: View {
     @Binding var isPresented: Bool
-    @ViewBuilder var destination: () -> D
+    private let destination: () -> D
+
+    init(isPresented: Binding<Bool>, @ViewBuilder destination: @escaping () -> D) {
+        self.isPresented = isPresented
+        self.destination = destination
+    }
 
     var body: some View {
         if #available(iOS 16.0, *) {
