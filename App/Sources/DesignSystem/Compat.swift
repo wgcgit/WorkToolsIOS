@@ -206,9 +206,11 @@ extension View {
 // MARK: - 弹窗
 
 extension View {
-    /// 确认弹窗。iOS 15+ 用带 `titleVisibility` 的重载；
-    /// iOS 14/15 的 `confirmationDialog` 没有那个重载，退回 `actionSheet`
-    /// （iPhone 上两者长得一模一样，都是从底部弹出的列表）。
+    /// 确认弹窗。
+    /// - iOS 15+：用带 `titleVisibility` 的 `confirmationDialog`。
+    /// - iOS 14：`confirmationDialog` / `actionSheet` 在新 SDK 里都被 UIKit 的
+    ///   `UIActionSheet` 重载抢走了（编译器报 "expected to return 'ActionSheet'"），
+    ///   所以这一档退回 `alert` —— iOS 13 就有的老 API，签名唯一，稳。
     @ViewBuilder
     func wtConfirmationDialog<A: View>(
         _ title: String,
@@ -218,13 +220,7 @@ extension View {
         if #available(iOS 15.0, *) {
             self.confirmationDialog(title, isPresented: isPresented, titleVisibility: .visible, actions: actions)
         } else {
-            // 必须显式写 `content:`：UIKit 还有一个 `actionSheet(isPresented:actionSheet:)`
-            // 重载（参数是 `UIActionSheet`），写尾随闭包会被它抢走。
-            self.actionSheet(isPresented: isPresented, content: {
-                // actionSheet 没有独立的标题参数，用一个不可点的 Text 顶上。
-                Text(title)
-                actions()
-            })
+            self.alert(Text(title), isPresented: isPresented, actions: actions)
         }
     }
 
