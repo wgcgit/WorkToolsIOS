@@ -9,6 +9,9 @@ WorkToolsMac（macOS/Windows Electron 版）的 iOS 原生移植版，SwiftUI �
 - **代码**：11 个屏幕已全部实现（SwiftUI，31 个源文件 + `WorkToolsCore` 可移植包）
 - **装到自己的 iPhone 上**：[`docs/RUN-ON-IPHONE.md`](docs/RUN-ON-IPHONE.md)
   （有 Mac 走 Xcode；只有 Windows 走 CI 出 ipa + Sideloadly）
+- **最低系统版本**：**iOS 14.0**（目标机 iPhone 11 / iOS 14.2）。
+  iOS 15/16/17 才有的 SwiftUI API 都做了降级，收口在
+  [`App/Sources/DesignSystem/Compat.swift`](App/Sources/DesignSystem/Compat.swift)
 - **Mac 上有 AI Agent？** 用 [`docs/MAC-AGENT-RUNBOOK.md`](docs/MAC-AGENT-RUNBOOK.md)
   —— 分 Phase 的操作手册 + `tools/mac-preflight.sh` / `tools/mac-install.sh` 两个脚本
 - **验证**：

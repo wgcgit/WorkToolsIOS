@@ -456,6 +456,7 @@ iOS 13 及更低的机器装不上。
 | 底部固定区 | `safeAreaInset` | `Spacer` 顶到底 |
 | 输入框聚焦 | `@FocusState` | 无（旁边有「添加」按钮，不影响用） |
 | 数字输入框 | `TextField(value:format:)` | 字符串中转 |
+| 确认弹窗 | `confirmationDialog` | `actionSheet` + `ActionSheet` 结构体（iOS 14 的 `confirmationDialog` 要 iOS 15） |
 | 媒体时长 | `await asset.load(.duration)` | 同步的 `asset.duration` |
 
 **iOS 14 上的已知差异**（都是有意为之，不是 bug）：

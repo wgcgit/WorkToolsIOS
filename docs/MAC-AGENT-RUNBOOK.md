@@ -48,7 +48,7 @@ cd WorkToolsIOS && cat docs/MAC-AGENT-RUNBOOK.md     # 就是这份手册
 | 主分支 | `master` |
 | Xcode 工程 | **不入 git**，靠 `project.yml` + XcodeGen 现场生成 |
 | XcodeGen 版本 | 2.49.1（CI 里用的就是这个版本） |
-| 最低 iOS | 17.0 |
+| 最低 iOS | 14.0（目标机是 iPhone 11 / iOS 14.2，见 `docs/RUN-ON-IPHONE.md`） |
 | Swift Package 依赖 | `sherpa-onnx` 2.0.4（~25 MB）、`onnxruntime-libs` 1.28.2（~15 MB） |
 | 首次要下的模型 | 231 MB（走 hf-mirror 镜像，在 App 里点「下载模型」触发，不归你管） |
 | 免费 Apple ID 签名有效期 | **7 天** |
