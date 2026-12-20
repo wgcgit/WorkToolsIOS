@@ -255,9 +255,9 @@ extension View {
                     buttons: actions.map { item in
                         switch item {
                         case .normal(let text, let action):
-                            return ActionSheet.Button.`default`(Text(text)) { action }
+                            return ActionSheet.Button.`default`(Text(text)) { action() }
                         case .destructive(let text, let action):
-                            return ActionSheet.Button.destructive(Text(text)) { action }
+                            return ActionSheet.Button.destructive(Text(text)) { action() }
                         case .cancel(let text):
                             return ActionSheet.Button.cancel(Text(text))
                         }
