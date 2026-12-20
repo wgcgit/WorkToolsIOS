@@ -18,18 +18,18 @@ struct TermsEditorView: View {
                     input = ""
                 }
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Theme.primary)
+                .wtForeground(Theme.primary)
             }
 
             ForEach(app.settings.terms, id: \.correct) { term in
                 HStack {
                     Text(term.correct)
                         .font(.system(size: 15))
-                        .foregroundStyle(Theme.textPrimary)
+                        .wtForeground(Theme.textPrimary)
                     Spacer()
                     Button("移除") { app.removeTerm(correct: term.correct) }
                         .font(.system(size: 13))
-                        .foregroundStyle(Theme.textMuted)
+                        .wtForeground(Theme.textMuted)
                 }
                 .padding(.vertical, 8)
                 Divider()

@@ -8,7 +8,7 @@ struct SettingsView: View {
         List {
             Section("通用") {
                 Toggle("数字规范化", isOn: $app.settings.normalizeNumbers)
-                    .tint(Theme.primary)
+                    .wtTint(Theme.primary)
                 NavigationLink {
                     TermsEditorView()
                 } label: {
@@ -17,7 +17,7 @@ struct SettingsView: View {
                         Spacer()
                         Text("\(app.settings.terms.count) 条")
                             .font(.system(size: 13))
-                            .foregroundStyle(Theme.textMuted)
+                            .wtForeground(Theme.textMuted)
                     }
                 }
                 .accessibilityIdentifier("settings.terms")
@@ -36,7 +36,7 @@ struct SettingsView: View {
             Section("识别模型") {
                 HStack {
                     Image(systemName: ModelPaths.isReady ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                        .foregroundStyle(
+                        .wtForeground(
                             ModelPaths.isReady
                                 ? Color(red: 0x10 / 255, green: 0xB9 / 255, blue: 0x81 / 255)
                                 : Color(red: 0xF5 / 255, green: 0x9E / 255, blue: 0x0B / 255)
@@ -46,28 +46,28 @@ struct SettingsView: View {
                 }
                 Text("全程离线识别，文件不出本机。")
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
                 HStack {
                     Text("模型占用空间")
                     Spacer()
                     Text(ByteCountFormatter.string(fromByteCount: ModelPaths.totalSize(), countStyle: .file))
                         .font(.system(size: 13))
-                        .foregroundStyle(Theme.textMuted)
+                        .wtForeground(Theme.textMuted)
                 }
                 Text("模型存放在 应用内 /models")
                     .font(.system(size: 12))
-                    .foregroundStyle(Theme.textMuted)
+                    .wtForeground(Theme.textMuted)
             }
 
             Section("关于") {
                 HStack {
                     Text("版本")
                     Spacer()
-                    Text("1.0.0").foregroundStyle(Theme.textMuted)
+                    Text("1.0.0").wtForeground(Theme.textMuted)
                 }
             }
         }
-        .scrollContentBackground(.hidden)
+        .wtScrollContentBackgroundHidden()
         .background(Theme.background)
         .navigationTitle("设置")
         .navigationBarTitleDisplayMode(.inline)

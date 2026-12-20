@@ -2,16 +2,21 @@ name: WorkToolsIOS
 options:
   bundleIdPrefix: com.worktools
   deploymentTarget:
-    iOS: "17.0"
+    # iOS 14.0：目标机是 iPhone 11 / iOS 14.2。
+    # 注意：Xcode 26（iOS 26 SDK）的 SDK 底座是 iOS 15，**编译不了这个目标**，
+    # 要用 Xcode 16.x 或更早（详见 docs/RUN-ON-IPHONE.md）。
+    iOS: "14.0"
   createIntermediateGroups: true
   developmentLanguage: zh-Hans
 
 packages:
   WorkToolsCore:
     path: Packages/WorkToolsCore
+  # 本地镜像包，不是上游地址：
+  # 上游清单写死 platforms: [.iOS(.v15)]，会把 deployment target 14.0 直接卡死。
+  # 二进制本体（URL / checksum）与上游逐字一致，详见 Packages/SherpaOnnxIOS/NOTICE.md。
   sherpa-onnx:
-    url: https://github.com/k2-fsa/sherpa-onnx
-    exactVersion: 2.0.4
+    path: Packages/SherpaOnnxIOS
 
 targets:
   WorkToolsIOS:

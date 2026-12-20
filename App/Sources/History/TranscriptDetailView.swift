@@ -10,7 +10,7 @@ struct TranscriptDetailView: View {
                 WTCard {
                     Text(transcript.text)
                         .font(.system(size: 15))
-                        .foregroundStyle(Theme.textPrimary)
+                        .wtForeground(Theme.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }

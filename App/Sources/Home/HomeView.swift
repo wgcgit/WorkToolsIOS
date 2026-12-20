@@ -22,12 +22,12 @@ struct HomeView: View {
     ]
 
     var body: some View {
-        NavigationStack {
+        WTNavigationStack {
             ScrollView {
                 VStack(spacing: 12) {
                     Text("本地运行，无需上传，保护隐私")
                         .font(.system(size: 14))
-                        .foregroundStyle(Theme.textSecondary)
+                        .wtForeground(Theme.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 4)
 
@@ -39,22 +39,22 @@ struct HomeView: View {
                                 HStack(spacing: 12) {
                                     Image(systemName: tool.icon)
                                         .font(.system(size: 20, weight: .medium))
-                                        .foregroundStyle(Theme.primary)
+                                        .wtForeground(Theme.primary)
                                         .frame(width: Theme.iconTile, height: Theme.iconTile)
                                         .background(Theme.primarySoft)
                                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(tool.title)
                                             .font(.system(size: 17, weight: .semibold))
-                                            .foregroundStyle(Theme.textPrimary)
+                                            .wtForeground(Theme.textPrimary)
                                         Text(tool.subtitle)
                                             .font(.system(size: 13))
-                                            .foregroundStyle(Theme.textSecondary)
+                                            .wtForeground(Theme.textSecondary)
                                     }
                                     Spacer()
                                     Image(systemName: "chevron.right")
                                         .font(.system(size: 13, weight: .semibold))
-                                        .foregroundStyle(Theme.textMuted)
+                                        .wtForeground(Theme.textMuted)
                                 }
                             }
                         }
@@ -66,7 +66,7 @@ struct HomeView: View {
 
                 Text("所有处理均在本机完成，不上传任何文件")
                     .font(.system(size: 12))
-                    .foregroundStyle(Theme.textMuted)
+                    .wtForeground(Theme.textMuted)
                     .padding(.top, 12)
                     .padding(.bottom, 8)
             }

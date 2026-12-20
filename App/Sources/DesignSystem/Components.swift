@@ -25,7 +25,7 @@ struct WTPrimaryButton: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.white)
+                .wtForeground(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: Theme.buttonHeight)
                 .background(enabled ? Theme.primary : Theme.textMuted)
@@ -45,7 +45,7 @@ struct WTSecondaryButton: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(Theme.textPrimary)
+                .wtForeground(Theme.textPrimary)
                 .frame(maxWidth: .infinity)
                 .frame(height: Theme.buttonHeight)
                 .background(Theme.surface)

@@ -47,7 +47,7 @@ struct PDFCompressView: View {
                     if let message {
                         Text(message)
                             .font(.system(size: 13))
-                            .foregroundStyle(Theme.textSecondary)
+                            .wtForeground(Theme.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
@@ -58,13 +58,13 @@ struct PDFCompressView: View {
         .navigationTitle("PDF 压缩")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 NavigationLink {
                     SettingsView()
                 } label: {
                     Text("更多")
                         .font(.system(size: 15))
-                        .foregroundStyle(Theme.primary)
+                        .wtForeground(Theme.primary)
                 }
                 .accessibilityIdentifier("nav.more")
             }
@@ -90,7 +90,7 @@ struct PDFCompressView: View {
             }
             Text("可以从「文件」App 中选择 PDF 文档")
                 .font(.system(size: 12))
-                .foregroundStyle(Theme.textMuted)
+                .wtForeground(Theme.textMuted)
                 .multilineTextAlignment(.center)
         }
     }
@@ -119,11 +119,11 @@ struct PDFCompressView: View {
             HStack {
                 Text("目标文件大小 (KB)")
                     .font(.system(size: 15))
-                    .foregroundStyle(Theme.textPrimary)
+                    .wtForeground(Theme.textPrimary)
                 Spacer()
-                TextField("\(defaultTargetKB)", value: $targetKB, format: .number)
+                WTIntField(title: "\(defaultTargetKB)", value: $targetKB)
                     .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Theme.textPrimary)
+                    .wtForeground(Theme.textPrimary)
                     .multilineTextAlignment(.trailing)
                     .keyboardType(.numberPad)
                     .frame(width: 72)
@@ -144,7 +144,7 @@ struct PDFCompressView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Theme.textSecondary)
+            .wtForeground(Theme.textSecondary)
 
             Divider()
 
@@ -157,7 +157,7 @@ struct PDFCompressView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Theme.textSecondary)
+            .wtForeground(Theme.textSecondary)
         }
         .background(Color(red: 0xF8 / 255, green: 0xFA / 255, blue: 0xFC / 255))
         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -174,27 +174,27 @@ struct PDFCompressView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("已生成")
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
                 Text(url.lastPathComponent)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
+                    .wtForeground(Theme.textPrimary)
                 HStack {
                     Text("原大小")
                         .font(.system(size: 13))
-                        .foregroundStyle(Theme.textSecondary)
+                        .wtForeground(Theme.textSecondary)
                     Spacer()
                     Text(PDFService.formatSize(originalSize))
                         .font(.system(size: 15))
-                        .foregroundStyle(Theme.textPrimary)
+                        .wtForeground(Theme.textPrimary)
                 }
                 HStack {
                     Text("压缩后")
                         .font(.system(size: 13))
-                        .foregroundStyle(Theme.textSecondary)
+                        .wtForeground(Theme.textSecondary)
                     Spacer()
                     Text(PDFService.formatSize(resultSize))
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Theme.primary)
+                        .wtForeground(Theme.primary)
                 }
                 WTSecondaryButton(title: "分享 / 导出") {
                     showShare = true
@@ -208,7 +208,7 @@ struct PDFCompressView: View {
     private func sectionTitle(_ text: String) -> some View {
         Text(text)
             .font(.system(size: 13))
-            .foregroundStyle(Theme.textSecondary)
+            .wtForeground(Theme.textSecondary)
             .padding(.horizontal, 4)
     }
 
@@ -216,11 +216,11 @@ struct PDFCompressView: View {
         HStack {
             Text(title)
                 .font(.system(size: 15))
-                .foregroundStyle(Theme.textSecondary)
+                .wtForeground(Theme.textSecondary)
             Spacer()
             Text(value)
                 .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(Theme.textPrimary)
+                .wtForeground(Theme.textPrimary)
                 .lineLimit(1)
                 .truncationMode(.middle)
         }
@@ -231,10 +231,10 @@ struct PDFCompressView: View {
         HStack(alignment: .top, spacing: 6) {
             Image(systemName: "info.circle")
                 .font(.system(size: 15))
-                .foregroundStyle(Theme.textMuted)
+                .wtForeground(Theme.textMuted)
             Text(text)
                 .font(.system(size: 12))
-                .foregroundStyle(Theme.textMuted)
+                .wtForeground(Theme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 4)

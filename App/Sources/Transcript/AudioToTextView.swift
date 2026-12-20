@@ -73,7 +73,10 @@ private struct GlossarySection: View {
 
     @State private var expanded = true
     @State private var input = ""
-    @FocusState private var inputFocused: Bool
+    /// 递增一次就请求把输入框聚焦一次。
+    /// iOS 15+ 由 `GlossaryInputField` 里的 @FocusState 接住；
+    /// iOS 14 没有 @FocusState，这个请求会落空（旁边本来就有「添加」按钮，不影响用）。
+    @State private var focusRequest = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -86,11 +89,11 @@ private struct GlossarySection: View {
                     HStack(spacing: 6) {
                         Image(systemName: "chevron.down")
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(Theme.textSecondary)
+                            .wtForeground(Theme.textSecondary)
                             .rotationEffect(.degrees(expanded ? 0 : -90))
                         Text("术语表（\(app.settings.terms.count)）")
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(Theme.textPrimary)
+                            .wtForeground(Theme.textPrimary)
                     }
                 }
                 .buttonStyle(.plain)
@@ -101,11 +104,11 @@ private struct GlossarySection: View {
                     withAnimation(.easeInOut(duration: 0.2)) {
                         expanded = true
                     }
-                    inputFocused = true
+                    focusRequest += 1
                 } label: {
                     Text("添加")
                         .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(Theme.primary)
+                        .wtForeground(Theme.primary)
                 }
                 .buttonStyle(.plain)
             }
@@ -116,29 +119,22 @@ private struct GlossarySection: View {
 
             if expanded {
                 HStack(spacing: 12) {
-                    TextField("例如：张伟", text: $input)
-                        .font(.system(size: 15))
-                        .foregroundStyle(Theme.textPrimary)
-                        .textFieldStyle(.plain)
-                        .focused($inputFocused)
-                        .submitLabel(.done)
-                        .onSubmit {
-                            // `app` 是 @MainActor 隔离的：只能在 body 里
-                            // （包括 body 里创建的闭包）碰它。
-                            let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
-                            guard !value.isEmpty else { return }
-                            app.addTerm(value)
-                            input = ""
+                    if #available(iOS 15.0, *) {
+                        GlossaryInputField(text: $input, focusRequest: focusRequest) {
+                            commitInput()
                         }
+                    } else {
+                        TextField("例如：张伟", text: $input)
+                            .font(.system(size: 15))
+                            .wtForeground(Theme.textPrimary)
+                            .textFieldStyle(.plain)
+                    }
                     Button {
-                        let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
-                        guard !value.isEmpty else { return }
-                        app.addTerm(value)
-                        input = ""
+                        commitInput()
                     } label: {
                         Text("添加")
                             .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(Theme.primary)
+                            .wtForeground(Theme.primary)
                     }
                     .buttonStyle(.plain)
                 }
@@ -150,14 +146,14 @@ private struct GlossarySection: View {
                     HStack {
                         Text(term.correct)
                             .font(.system(size: 15))
-                            .foregroundStyle(Theme.textPrimary)
+                            .wtForeground(Theme.textPrimary)
                         Spacer()
                         Button {
                             app.removeTerm(correct: term.correct)
                         } label: {
                             Text("移除")
                                 .font(.system(size: 14))
-                                .foregroundStyle(Theme.textSecondary)
+                                .wtForeground(Theme.textSecondary)
                         }
                         .buttonStyle(.plain)
                     }
@@ -172,6 +168,49 @@ private struct GlossarySection: View {
             RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
                 .stroke(Theme.border, lineWidth: 1)
         )
+    }
+
+    /// 把输入框里的词加进术语表。
+    /// `app` 是 @MainActor 隔离的，所以这个方法也得标 @MainActor。
+    @MainActor
+    private func commitInput() {
+        let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty else { return }
+        app.addTerm(value)
+        input = ""
+    }
+}
+
+/// 术语表输入框（iOS 15+ 版本）。
+///
+/// 单独拎出来是因为 `@FocusState` / `.focused()` / `.submitLabel()` / `.onSubmit()`
+/// 全都是 iOS 15 才有的 API，iOS 14 上根本编译不过。
+/// iOS 14 走 `GlossarySection` 里那个普通 `TextField` 分支。
+@available(iOS 15.0, *)
+private struct GlossaryInputField: View {
+    @Binding var text: String
+    /// 每次自增就请求聚焦一次（0 表示还没请求过）。
+    let focusRequest: Int
+    let onSubmit: () -> Void
+
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        TextField("例如：张伟", text: $text)
+            .font(.system(size: 15))
+            .wtForeground(Theme.textPrimary)
+            .textFieldStyle(.plain)
+            .focused($isFocused)
+            .submitLabel(.done)
+            .onSubmit {
+                onSubmit()
+            }
+            .task(id: focusRequest) {
+                // focusRequest == 0 是初始状态，不是「用户请求聚焦」。
+                if focusRequest > 0 {
+                    isFocused = true
+                }
+            }
     }
 }
 
@@ -225,12 +264,23 @@ struct AudioToTextView: View {
                 if let errorMessage = session.errorMessage {
                     Text(errorMessage)
                         .font(.system(size: 13))
-                        .foregroundStyle(Theme.danger)
+                        .wtForeground(Theme.danger)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
                 actionButtons(settings: settings)
+
+                // 跳结果页。
+                // `navigationDestination(isPresented:)` 是 iOS 16 才有的 API，
+                // 这里用 iOS 14 时代的经典写法 —— 隐藏的 `NavigationLink(isActive:)`，
+                // iOS 16+ 上照样能跳（只是被标了 deprecated）。
+                NavigationLink(isActive: $showResult) {
+                    if let draft {
+                        TranscriptResultView(transcript: draft, onRetry: { retryExtraction(settings: settings) })
+                    }
+                }
+                .hidden()
             }
             .padding(16)
             .padding(.bottom, 24)
@@ -239,13 +289,13 @@ struct AudioToTextView: View {
         .navigationTitle("音视频文案提取")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 NavigationLink {
                     SettingsView()
                 } label: {
                     Text("更多")
                         .font(.system(size: 15))
-                        .foregroundStyle(Theme.primary)
+                        .wtForeground(Theme.primary)
                 }
                 .accessibilityIdentifier("nav.more")
             }
@@ -260,12 +310,9 @@ struct AudioToTextView: View {
                 handlePicked(url)
             }
         }
-        .task(id: pickedURL) {
-            await loadDuration()
-        }
-        .navigationDestination(isPresented: $showResult) {
-            if let draft {
-                TranscriptResultView(transcript: draft, onRetry: { retryExtraction(settings: settings) })
+        .onAppear {
+            Task { @MainActor in
+                await loadDuration()
             }
         }
     }
@@ -292,17 +339,17 @@ struct AudioToTextView: View {
             HStack(spacing: 8) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 18))
-                    .foregroundStyle(Color(red: 0x10 / 255, green: 0xB9 / 255, blue: 0x81 / 255))
+                    .wtForeground(Color(red: 0x10 / 255, green: 0xB9 / 255, blue: 0x81 / 255))
                 Text("本地识别模型已就绪")
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
+                    .wtForeground(Theme.textPrimary)
             }
             Text("全程离线识别，文件不出本机。")
                 .font(.system(size: 13))
-                .foregroundStyle(Theme.textSecondary)
+                .wtForeground(Theme.textSecondary)
             Text("模型存放在 应用内 /models")
                 .font(.system(size: 12))
-                .foregroundStyle(Theme.textMuted)
+                .wtForeground(Theme.textMuted)
         }
     }
 
@@ -312,10 +359,10 @@ struct AudioToTextView: View {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 18))
-                    .foregroundStyle(Color(red: 0xF5 / 255, green: 0x9E / 255, blue: 0x0B / 255))
+                    .wtForeground(Color(red: 0xF5 / 255, green: 0x9E / 255, blue: 0x0B / 255))
                 Text("还没下载识别模型（约 231 MB，下载后即可离线识别）")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
+                    .wtForeground(Theme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if session.modelState == .downloading {
@@ -332,14 +379,14 @@ struct AudioToTextView: View {
             HStack(spacing: 8) {
                 Image(systemName: "xmark.octagon.fill")
                     .font(.system(size: 18))
-                    .foregroundStyle(Theme.danger)
+                    .wtForeground(Theme.danger)
                 Text("模型下载失败")
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
+                    .wtForeground(Theme.textPrimary)
             }
             Text(message)
                 .font(.system(size: 13))
-                .foregroundStyle(Theme.danger)
+                .wtForeground(Theme.danger)
                 .fixedSize(horizontal: false, vertical: true)
             downloadButton
         }
@@ -351,7 +398,7 @@ struct AudioToTextView: View {
         } label: {
             Text("下载模型")
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Theme.primary)
+                .wtForeground(Theme.primary)
                 .padding(.horizontal, 16)
                 .frame(height: 40)
                 .background(Theme.primarySoft)
@@ -366,20 +413,20 @@ struct AudioToTextView: View {
     private var downloadProgressView: some View {
         VStack(alignment: .leading, spacing: 6) {
             ProgressView(value: session.downloadFraction)
-                .tint(Theme.primary)
+                .wtTint(Theme.primary)
             HStack {
                 Text(session.downloadLabel)
                     .font(.system(size: 12))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
                     .lineLimit(1)
                 Spacer()
                 Text("\(Int(session.downloadFraction * 100))%")
                     .font(.system(size: 12))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
             }
             Text("\(formatBytes(session.downloadDone)) / \(formatBytes(session.downloadTotal))")
                 .font(.system(size: 12))
-                .foregroundStyle(Theme.textMuted)
+                .wtForeground(Theme.textMuted)
         }
         .padding(.top, 2)
     }
@@ -403,7 +450,7 @@ struct AudioToTextView: View {
                 HStack(alignment: .top, spacing: 12) {
                     Text(pickedURL?.lastPathComponent ?? "")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(Theme.textPrimary)
+                        .wtForeground(Theme.textPrimary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: 8)
@@ -412,7 +459,7 @@ struct AudioToTextView: View {
                     } label: {
                         Text("移除")
                             .font(.system(size: 14))
-                            .foregroundStyle(Theme.textSecondary)
+                            .wtForeground(Theme.textSecondary)
                             .fixedSize()
                     }
                     .buttonStyle(.plain)
@@ -420,7 +467,7 @@ struct AudioToTextView: View {
                 // 不显示路径：iOS 上沙盒路径对用户没有意义（设计规格 v4 改动）。
                 Text(duration > 0 ? "\(formatDuration(duration)) · \(estimateText(duration))" : "正在读取时长…")
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
             }
         }
     }
@@ -432,10 +479,10 @@ struct AudioToTextView: View {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "info")
                     .font(.system(size: 18))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
                 Text("识别结果会保存在本 App 的历史记录里，不需要选择保存目录。")
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -447,10 +494,10 @@ struct AudioToTextView: View {
         WTCard {
             VStack(alignment: .leading, spacing: 8) {
                 ProgressView(value: session.extractFraction)
-                    .tint(Theme.primary)
+                    .wtTint(Theme.primary)
                 Text(session.extractDetail)
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
             }
         }
     }
@@ -471,7 +518,7 @@ struct AudioToTextView: View {
             } label: {
                 Text("历史")
                     .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(Theme.textPrimary)
+                    .wtForeground(Theme.textPrimary)
                     .frame(maxWidth: .infinity)
                     .frame(height: Theme.buttonHeight)
                     .background(Theme.surface)
@@ -499,6 +546,10 @@ struct AudioToTextView: View {
         pickedURL = url
         duration = 0
         session.errorMessage = nil
+        // 时长异步补读一次（iOS 14 没有 .task(id:)）。
+        Task { @MainActor in
+            await loadDuration()
+        }
     }
 
     private func removeFile() {
@@ -507,15 +558,20 @@ struct AudioToTextView: View {
         session.errorMessage = nil
     }
 
-    /// 读媒体时长。挂在 `.task(id: pickedURL)` 上：换了文件自动重读，
-    /// 读元数据的等待也不会卡住主线程。
+    /// 读媒体时长。换了文件自动重读（见 `handlePicked` 和 body 的 `.onAppear`）。
+    ///
+    /// `await asset.load(.duration)` 是 iOS 16 才有的异步 API，iOS 14/15 用同步的
+    /// `asset.duration`（iOS 16 起标记 deprecated，但功能不变）。
+    ///
+    /// 标了 `@MainActor`：这个方法会写 `@State`，不能跑到主线程外面去。
+    @MainActor
     private func loadDuration() async {
         guard let url = pickedURL else {
             duration = 0
             return
         }
         let asset = AVURLAsset(url: url)
-        let seconds = (try? await asset.load(.duration))?.seconds ?? 0
+        let seconds = asset.duration.seconds
         guard pickedURL == url else { return }
         duration = seconds.isFinite && seconds > 0 ? seconds : 0
     }

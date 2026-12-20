@@ -29,6 +29,14 @@ struct TranscriptResultView: View {
             VStack(spacing: 12) {
                 successCard
                 transcriptCard
+
+                // 跳历史页。
+                // `navigationDestination(isPresented:)` 是 iOS 16 才有的 API，
+                // 这里用 iOS 14 时代的隐藏 `NavigationLink(isActive:)` 写法，iOS 16+ 照样能跳。
+                NavigationLink(isActive: $showHistory) {
+                    HistoryListView()
+                }
+                .hidden()
             }
             .padding(16)
         }
@@ -37,9 +45,6 @@ struct TranscriptResultView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showShare) {
             ShareSheet(items: [transcript.text])
-        }
-        .navigationDestination(isPresented: $showHistory) {
-            HistoryListView()
         }
     }
 
@@ -54,18 +59,18 @@ struct TranscriptResultView: View {
                         .frame(width: 56, height: 56)
                     Image(systemName: "checkmark")
                         .font(.system(size: 30, weight: .medium))
-                        .foregroundStyle(Color(red: 0x10 / 255, green: 0xB9 / 255, blue: 0x81 / 255))
+                        .wtForeground(Color(red: 0x10 / 255, green: 0xB9 / 255, blue: 0x81 / 255))
                 }
                 .padding(.bottom, 12)
 
                 Text("提取完成")
                     .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(Theme.textPrimary)
+                    .wtForeground(Theme.textPrimary)
                     .padding(.bottom, 6)
 
                 Text("已生成文稿草稿，保存后可随时在历史里查看")
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.bottom, 16)
 
@@ -89,7 +94,7 @@ struct TranscriptResultView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("文稿预览：点一下高亮的词可以替换成术语表里的写法。")
                     .font(.system(size: 12))
-                    .foregroundStyle(Theme.textMuted)
+                    .wtForeground(Theme.textMuted)
 
                 HighlightedTextView(text: transcript.text, issues: transcript.issues) { issue, newText in
                     applyReplacement(issue, with: newText)
@@ -107,10 +112,10 @@ struct TranscriptResultView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "clock")
                         .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(Theme.textPrimary)
+                        .wtForeground(Theme.textPrimary)
                     Text("历史")
                         .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(Theme.textPrimary)
+                        .wtForeground(Theme.textPrimary)
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
@@ -133,7 +138,7 @@ struct TranscriptResultView: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(.white)
+                .wtForeground(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
                 .background(enabled ? Theme.primary : Theme.textMuted)
@@ -147,7 +152,7 @@ struct TranscriptResultView: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(enabled ? Theme.textPrimary : Theme.textMuted)
+                .wtForeground(enabled ? Theme.textPrimary : Theme.textMuted)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
                 .background(Theme.surface)

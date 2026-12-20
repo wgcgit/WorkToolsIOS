@@ -19,17 +19,16 @@ struct HighlightedTextView: View {
             }
         }
         .lineSpacing(10) // 设计稿：15pt 正文，行高 1.9
-        .confirmationDialog(
+        .wtConfirmationDialog(
             activeIssue.map { "把「\($0.text)」改成什么？" } ?? "",
             isPresented: Binding(
                 get: { activeIssue != nil },
                 set: { if !$0 { activeIssue = nil } }
-            ),
-            titleVisibility: .visible
+            )
         ) {
             if let issue = activeIssue {
                 Button(issue.suggestion) { onReplace(issue, issue.suggestion) }
-                Button("取消", role: .cancel) {}
+                wtCancelButton("取消") {}
             }
         }
     }
@@ -40,7 +39,7 @@ struct HighlightedTextView: View {
             return [AnyView(
                 Text(text)
                     .font(.system(size: 15))
-                    .foregroundStyle(Theme.textPrimary)
+                    .wtForeground(Theme.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             )]
         }
@@ -52,14 +51,14 @@ struct HighlightedTextView: View {
                 out.append(AnyView(
                     Text(String(chars[cursor..<issue.start]))
                         .font(.system(size: 15))
-                        .foregroundStyle(Theme.textPrimary)
+                        .wtForeground(Theme.textPrimary)
                 ))
             }
             let issue = issue
             out.append(AnyView(
                 Text(String(chars[issue.start..<issue.end]))
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.primary)
+                    .wtForeground(Theme.primary)
                     .padding(.horizontal, 4)
                     .background(Theme.primarySoft)
                     .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
@@ -71,7 +70,7 @@ struct HighlightedTextView: View {
             out.append(AnyView(
                 Text(String(chars[cursor...]))
                     .font(.system(size: 15))
-                    .foregroundStyle(Theme.textPrimary)
+                    .wtForeground(Theme.textPrimary)
             ))
         }
         return out

@@ -40,13 +40,13 @@ struct PickEmptyStateView: View {
                 VStack(spacing: 10) {
                     Image(systemName: "arrow.up.doc")
                         .font(.system(size: 40, weight: .light))
-                        .foregroundStyle(Theme.textMuted)
+                        .wtForeground(Theme.textMuted)
                     Text("选择文件")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(Theme.textPrimary)
+                        .wtForeground(Theme.textPrimary)
                     Text(supportedFormats)
                         .font(.system(size: 13))
-                        .foregroundStyle(Theme.textSecondary)
+                        .wtForeground(Theme.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
@@ -64,13 +64,13 @@ struct PickEmptyStateView: View {
             if showsActionSheet {
                 Text("可以从「照片」里选视频，也可以从「文件」里选任意格式")
                     .font(.system(size: 12))
-                    .foregroundStyle(Theme.textMuted)
+                    .wtForeground(Theme.textMuted)
             }
         }
-        .confirmationDialog("选择来源", isPresented: $showSheet, titleVisibility: .visible) {
+        .wtConfirmationDialog("选择来源", isPresented: $showSheet) {
             Button("从图库选择") { onPhotoLibrary() }
             Button("从文件中选择") { onFileProvider() }
-            Button("取消", role: .cancel) {}
+            wtCancelButton("取消") {}
         }
     }
 }

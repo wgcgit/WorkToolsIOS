@@ -65,9 +65,16 @@ if command -v xcodebuild >/dev/null 2>&1; then
     XCODE_MAJOR="${XCODE_VER%%.*}"
     info "Xcode 版本 $XCODE_VER"
     if [ -n "$XCODE_MAJOR" ] && [ "$XCODE_MAJOR" -lt 15 ]; then
-        bad "Xcode $XCODE_VER 太旧，项目要 iOS 17 SDK，至少需要 Xcode 15"
+        bad "Xcode $XCODE_VER 太旧，要能装到 iOS 14.2 的机器上，至少需要 Xcode 15"
+    elif [ -n "$XCODE_MAJOR" ] && [ "$XCODE_MAJOR" -ge 26 ]; then
+        # iOS 26 SDK 的 MinimumDeploymentTarget 是 15.0，deployment target 14.0 会被 SDK 拒掉。
+        warn "Xcode $XCODE_VER 的 iOS 26 SDK 底座是 iOS 15，编不出 deployment target 14.0 的包。改用 Xcode 15.x / 16.x，或直接用 CI 产出的 ipa（见 docs/RUN-ON-IPHONE.md）"
     elif [ -n "$XCODE_MAJOR" ]; then
-        ok "Xcode $XCODE_VER 满足要求（需 ≥ 15）"
+        if [ "$XCODE_MAJOR" -ge 16 ]; then
+            warn "Xcode $XCODE_VER 的设备支持下限是 iOS 15，装不到 iOS 14.2 的机器上。要装真机请用 Xcode 15.4，或走 CI ipa + Sideloadly / TrollStore（见 docs/RUN-ON-IPHONE.md）"
+        else
+            ok "Xcode $XCODE_VER 满足要求（15.x 能编能装）"
+        fi
     else
         bad "读不到 Xcode 版本，可能还没装好或首次启动正在下 SDK"
     fi
@@ -140,7 +147,8 @@ SPM_DIR="$HOME/Library/Caches/org.swift.swiftpm"
 if [ -d "$SPM_DIR" ]; then
     ok "有 SPM 缓存：$SPM_DIR"
 else
-    warn "还没有 SPM 缓存 —— 首次构建要下 sherpa-onnx(~25MB) 和 onnxruntime(~15MB)"
+    warn "还没有 SPM 缓存 —— 首次构建要下 sherpa-onnx(~25MB) 和 onnxruntime(~34MB)"
+    warn "网络下不动的话，先跑 bash tools/fetch-asr-binaries.sh 把二进制放进 Packages/SherpaOnnxIOS/Vendor/，清单会自动改用本地路径"
 fi
 echo
 

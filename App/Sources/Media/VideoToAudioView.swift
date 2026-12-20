@@ -59,7 +59,7 @@ struct VideoToAudioView: View {
                     if let message {
                         Text(message)
                             .font(.system(size: 13))
-                            .foregroundStyle(Theme.textSecondary)
+                            .wtForeground(Theme.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
@@ -69,17 +69,19 @@ struct VideoToAudioView: View {
         .background(Theme.background)
         .navigationTitle("视频转音频")
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: pickedURL) {
-            await loadDuration()
+        .onAppear {
+            Task { @MainActor in
+                await loadDuration()
+            }
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 NavigationLink {
                     SettingsView()
                 } label: {
                     Text("更多")
                         .font(.system(size: 15))
-                        .foregroundStyle(Theme.primary)
+                        .wtForeground(Theme.primary)
                 }
                 .accessibilityIdentifier("nav.more")
             }
@@ -125,7 +127,7 @@ struct VideoToAudioView: View {
                 HStack(alignment: .top, spacing: 12) {
                     Text(pickedURL?.lastPathComponent ?? "")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(Theme.textPrimary)
+                        .wtForeground(Theme.textPrimary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: 8)
@@ -134,7 +136,7 @@ struct VideoToAudioView: View {
                     } label: {
                         Text("移除")
                             .font(.system(size: 14))
-                            .foregroundStyle(Theme.textSecondary)
+                            .wtForeground(Theme.textSecondary)
                             .fixedSize()
                     }
                     .buttonStyle(.plain)
@@ -142,7 +144,7 @@ struct VideoToAudioView: View {
                 // 不显示路径：iOS 上沙盒路径对用户没有意义（设计规格 v4 改动）。
                 Text("\(formatDuration(duration)) · \(PDFService.formatSize(fileSize))")
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
             }
         }
     }
@@ -153,7 +155,7 @@ struct VideoToAudioView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("音质")
                 .font(.system(size: 13))
-                .foregroundStyle(Theme.textSecondary)
+                .wtForeground(Theme.textSecondary)
                 .padding(.horizontal, 4)
 
             HStack(spacing: 12) {
@@ -173,21 +175,21 @@ struct VideoToAudioView: View {
                 HStack(alignment: .top, spacing: 4) {
                     Text(item.displayName)
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Theme.textPrimary)
+                        .wtForeground(Theme.textPrimary)
                     Spacer(minLength: 0)
                     if selected {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: 14))
-                            .foregroundStyle(Theme.primary)
+                            .wtForeground(Theme.primary)
                     }
                 }
                 Text(lines.0)
                     .font(.system(size: 12))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(lines.1)
                     .font(.system(size: 12))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -219,11 +221,11 @@ struct VideoToAudioView: View {
                     HStack {
                         Text("预计输出体积")
                             .font(.system(size: 15))
-                            .foregroundStyle(Theme.textPrimary)
+                            .wtForeground(Theme.textPrimary)
                         Spacer()
                         Text(estimatedSizeText(current))
                             .font(.system(size: 15))
-                            .foregroundStyle(Theme.textSecondary)
+                            .wtForeground(Theme.textSecondary)
                     }
                     .frame(height: 44)
 
@@ -232,11 +234,11 @@ struct VideoToAudioView: View {
                     HStack {
                         Text("输出位置")
                             .font(.system(size: 15))
-                            .foregroundStyle(Theme.textPrimary)
+                            .wtForeground(Theme.textPrimary)
                         Spacer()
                         Text("应用内文件")
                             .font(.system(size: 15))
-                            .foregroundStyle(Theme.textSecondary)
+                            .wtForeground(Theme.textSecondary)
                     }
                     .frame(height: 44)
                 }
@@ -244,7 +246,7 @@ struct VideoToAudioView: View {
 
             Text("转换完成后可以导出到「文件」App 或分享给其他 App。")
                 .font(.system(size: 12))
-                .foregroundStyle(Theme.textMuted)
+                .wtForeground(Theme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 4)
         }
@@ -257,13 +259,13 @@ struct VideoToAudioView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("已生成")
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
                 Text(url.lastPathComponent)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
+                    .wtForeground(Theme.textPrimary)
                 Text("大小：\(PDFService.formatSize(PDFService.fileSize(at: url)))")
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
             }
         }
     }
@@ -276,18 +278,26 @@ struct VideoToAudioView: View {
         resultURL = nil
         duration = 0
         fileSize = PDFService.fileSize(at: url)
-        // 时长用 `.task(id:)` 单独读（见 body），这里不阻塞主线程。
+        // 时长异步补读一次（iOS 14 没有 .task(id:)）。
+        Task { @MainActor in
+            await loadDuration()
+        }
     }
 
-    /// 读媒体时长。挂在 `.task(id: pickedURL)` 上：换了文件自动重读，
-    /// 读元数据的等待也不会卡住主线程。
+    /// 读媒体时长。换了文件自动重读（见 `handlePicked` 和 body 的 `.onAppear`）。
+    ///
+    /// `await asset.load(.duration)` 是 iOS 16 才有的异步 API，iOS 14/15 用同步的
+    /// `asset.duration`（iOS 16 起标记 deprecated，但功能不变）。
+    ///
+    /// 标了 `@MainActor`：这个方法会写 `@State`，不能跑到主线程外面去。
+    @MainActor
     private func loadDuration() async {
         guard let url = pickedURL else {
             duration = 0
             return
         }
         let asset = AVURLAsset(url: url)
-        let seconds = (try? await asset.load(.duration))?.seconds ?? 0
+        let seconds = asset.duration.seconds
         guard pickedURL == url else { return }
         duration = seconds.isFinite && seconds > 0 ? seconds : 0
     }

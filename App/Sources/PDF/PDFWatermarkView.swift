@@ -61,7 +61,7 @@ struct PDFWatermarkView: View {
                     if let message {
                         Text(message)
                             .font(.system(size: 13))
-                            .foregroundStyle(Theme.textSecondary)
+                            .wtForeground(Theme.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
@@ -72,13 +72,13 @@ struct PDFWatermarkView: View {
         .navigationTitle("PDF 加水印")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 NavigationLink {
                     SettingsView()
                 } label: {
                     Text("更多")
                         .font(.system(size: 15))
-                        .foregroundStyle(Theme.primary)
+                        .wtForeground(Theme.primary)
                 }
                 .accessibilityIdentifier("nav.more")
             }
@@ -93,17 +93,17 @@ struct PDFWatermarkView: View {
                 PDFShareSheet(urls: [resultURL])
             }
         }
-        .confirmationDialog("字体", isPresented: $showFontDialog, titleVisibility: .visible) {
+        .wtConfirmationDialog("字体", isPresented: $showFontDialog) {
             ForEach(PDFService.fontChoices, id: \.self) { name in
                 Button(name) { fontName = name }
             }
-            Button("取消", role: .cancel) {}
+            wtCancelButton("取消") {}
         }
-        .confirmationDialog("字号", isPresented: $showSizeDialog, titleVisibility: .visible) {
+        .wtConfirmationDialog("字号", isPresented: $showSizeDialog) {
             ForEach(PDFService.fontSizes, id: \.self) { size in
                 Button("\(Int(size))号") { fontSize = CGFloat(size) }
             }
-            Button("取消", role: .cancel) {}
+            wtCancelButton("取消") {}
         }
     }
 
@@ -116,7 +116,7 @@ struct PDFWatermarkView: View {
             }
             Text("可以从「文件」App 中选择 PDF 文档")
                 .font(.system(size: 12))
-                .foregroundStyle(Theme.textMuted)
+                .wtForeground(Theme.textMuted)
                 .multilineTextAlignment(.center)
         }
     }
@@ -153,7 +153,7 @@ struct PDFWatermarkView: View {
 
                 Text("第 1 页预览")
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
             }
             .frame(maxWidth: .infinity)
         }
@@ -166,7 +166,7 @@ struct PDFWatermarkView: View {
             ForEach(Array(previewPositions(in: geometry.size).enumerated()), id: \.offset) { _, point in
                 Text(text)
                     .font(.system(size: max(6, fontSize * scale)))
-                    .foregroundStyle(Color(uiColor: color.uiColor).opacity(opacity))
+                    .wtForeground(Color(wtUIColor: color.uiColor).opacity(opacity))
                     .position(point)
                     .rotationEffect(.degrees(-rotation))
             }
@@ -193,17 +193,20 @@ struct PDFWatermarkView: View {
             WTCard {
                 VStack(spacing: 0) {
                     HStack(spacing: 8) {
-                        TextField("输入水印文字", text: $text)
-                            .font(.system(size: 15))
-                            .foregroundStyle(Theme.textPrimary)
-                            .onChange(of: text) { _, newValue in
-                                if newValue.count > 20 {
-                                    text = String(newValue.prefix(20))
-                                }
+                        // 最多 20 字，超了当场截断。
+                        // 用自定义 Binding 实现，而不是 `.onChange(of:perform:)`：
+                        // 后者在 iOS 17 已被标记 deprecated。
+                        TextField("输入水印文字", text: Binding(
+                            get: { text },
+                            set: { newValue in
+                                text = newValue.count > 20 ? String(newValue.prefix(20)) : newValue
                             }
+                        ))
+                            .font(.system(size: 15))
+                            .wtForeground(Theme.textPrimary)
                         Text("最多20字")
                             .font(.system(size: 13))
-                            .foregroundStyle(Theme.textMuted)
+                            .wtForeground(Theme.textMuted)
                             .fixedSize()
                     }
                     .frame(height: 44)
@@ -238,7 +241,7 @@ struct PDFWatermarkView: View {
         HStack(spacing: 10) {
             ForEach(PDFService.WatermarkColor.allCases) { item in
                 Circle()
-                    .fill(Color(uiColor: item.uiColor))
+                    .fill(Color(wtUIColor: item.uiColor))
                     .frame(width: 24, height: 24)
                     .overlay(
                         Circle()
@@ -261,11 +264,11 @@ struct PDFWatermarkView: View {
                     HStack(spacing: 12) {
                         Text("透明度")
                             .font(.system(size: 15))
-                            .foregroundStyle(Theme.textPrimary)
+                            .wtForeground(Theme.textPrimary)
                         Spacer()
                         Text("\(Int(opacity * 100))%")
                             .font(.system(size: 14))
-                            .foregroundStyle(Theme.textSecondary)
+                            .wtForeground(Theme.textSecondary)
                             .frame(width: 44, alignment: .trailing)
                         Slider(value: $opacity, in: 0.1...1, step: 0.05)
                             .frame(maxWidth: 170)
@@ -308,17 +311,17 @@ struct PDFWatermarkView: View {
         HStack {
             Text(title)
                 .font(.system(size: 15))
-                .foregroundStyle(Theme.textPrimary)
+                .wtForeground(Theme.textPrimary)
             Spacer()
-            TextField("200", value: value, format: .number)
+            WTDoubleField(title: "200", value: value)
                 .font(.system(size: 15))
-                .foregroundStyle(Theme.textSecondary)
+                .wtForeground(Theme.textSecondary)
                 .multilineTextAlignment(.trailing)
                 .keyboardType(.numberPad)
                 .frame(width: 64)
             Text("pt")
                 .font(.system(size: 15))
-                .foregroundStyle(Theme.textSecondary)
+                .wtForeground(Theme.textSecondary)
         }
         .frame(height: 44)
     }
@@ -333,11 +336,11 @@ struct PDFWatermarkView: View {
                     HStack {
                         Text("起始页")
                             .font(.system(size: 15))
-                            .foregroundStyle(Theme.textPrimary)
+                            .wtForeground(Theme.textPrimary)
                         Spacer()
-                        TextField("1", value: $startPage, format: .number)
+                        WTIntField(title: "1", value: $startPage)
                             .font(.system(size: 15))
-                            .foregroundStyle(Theme.textSecondary)
+                            .wtForeground(Theme.textSecondary)
                             .multilineTextAlignment(.trailing)
                             .keyboardType(.numberPad)
                             .frame(width: 64)
@@ -349,11 +352,11 @@ struct PDFWatermarkView: View {
                     HStack {
                         Text("结束页")
                             .font(.system(size: 15))
-                            .foregroundStyle(Theme.textPrimary)
+                            .wtForeground(Theme.textPrimary)
                         Spacer()
-                        TextField("\(pageCount)", value: $endPage, format: .number)
+                        WTIntField(title: "\(pageCount)", value: $endPage)
                             .font(.system(size: 15))
-                            .foregroundStyle(Theme.textSecondary)
+                            .wtForeground(Theme.textSecondary)
                             .multilineTextAlignment(.trailing)
                             .keyboardType(.numberPad)
                             .frame(width: 64)
@@ -371,10 +374,10 @@ struct PDFWatermarkView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("已生成")
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
                 Text(url.lastPathComponent)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
+                    .wtForeground(Theme.textPrimary)
                 WTSecondaryButton(title: "分享 / 导出") {
                     showShare = true
                 }
@@ -387,7 +390,7 @@ struct PDFWatermarkView: View {
     private func sectionTitle(_ text: String) -> some View {
         Text(text)
             .font(.system(size: 13))
-            .foregroundStyle(Theme.textSecondary)
+            .wtForeground(Theme.textSecondary)
             .padding(.horizontal, 4)
     }
 
@@ -395,7 +398,7 @@ struct PDFWatermarkView: View {
         HStack {
             Text(title)
                 .font(.system(size: 15))
-                .foregroundStyle(Theme.textPrimary)
+                .wtForeground(Theme.textPrimary)
             Spacer()
             content()
         }
@@ -406,10 +409,10 @@ struct PDFWatermarkView: View {
         HStack(spacing: 4) {
             Text(text)
                 .font(.system(size: 15))
-                .foregroundStyle(Theme.textSecondary)
+                .wtForeground(Theme.textSecondary)
             Image(systemName: "chevron.right")
                 .font(.system(size: 13))
-                .foregroundStyle(Theme.textMuted)
+                .wtForeground(Theme.textMuted)
         }
     }
 
@@ -425,7 +428,7 @@ struct PDFWatermarkView: View {
                 } label: {
                     Text(label(item))
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(selection.wrappedValue == item ? Theme.textPrimary : Theme.textSecondary)
+                        .wtForeground(selection.wrappedValue == item ? Theme.textPrimary : Theme.textSecondary)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                         .background(selection.wrappedValue == item ? Theme.surface : Color.clear)

@@ -89,9 +89,22 @@ info "iOS 版本：${IOS_VER:-读不到}"
 
 if [ -n "${IOS_VER:-}" ]; then
     IOS_MAJOR="${IOS_VER%%.*}"
-    if [ "$IOS_MAJOR" -lt 17 ]; then
-        fail "iOS $IOS_VER 太低，这个 App 要 iOS 17.0 以上"
+    if [ "$IOS_MAJOR" -lt 14 ]; then
+        fail "iOS $IOS_VER 太低，这个 App 要 iOS 14.0 以上"
     fi
+fi
+
+# ---------------------------------------------------------------- Xcode 版本
+# 目标机是 iOS 14.2。Xcode 16 及以上的「设备支持下限」是 iOS 15，
+# 也就是说它们**认不出** iOS 14.x 的设备，devicectl 装不上。
+# 只有 Xcode 15.x 能既编出 deployment target 14.0 的包、又能装到 iOS 14.2 上。
+XCODE_VER="$(xcodebuild -version 2>/dev/null | head -1 | awk '{print $2}')"
+XCODE_MAJOR="${XCODE_VER%%.*}"
+info "Xcode 版本：${XCODE_VER:-读不到}"
+if [ -n "$XCODE_MAJOR" ] && [ "$XCODE_MAJOR" -ge 16 ]; then
+    fail "Xcode $XCODE_VER 装不到 iOS 14.2 的机器上（设备支持下限是 iOS 15），而且 iOS 26 SDK 的底座也是 iOS 15，编不出 14.0 的包。请改用 Xcode 15.4，或走 CI ipa + Sideloadly / TrollStore 的路子（见 docs/RUN-ON-IPHONE.md）"
+elif [ -n "$XCODE_MAJOR" ] && [ "$XCODE_MAJOR" -lt 15 ]; then
+    fail "Xcode $XCODE_VER 太旧，至少需要 Xcode 15"
 fi
 
 say "第 2 步：找签名用的 Team"

@@ -45,7 +45,7 @@ struct TranscriptRowView: View {
         HStack(spacing: 12) {
             Image(systemName: "doc.text.fill")
                 .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(Theme.primary)
+                .wtForeground(Theme.primary)
                 .frame(width: 40, height: 40)
                 .background(Theme.primarySoft)
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -53,11 +53,11 @@ struct TranscriptRowView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(transcript.title)
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
+                    .wtForeground(Theme.textPrimary)
                     .lineLimit(1)
                 Text("\(durationText) · \(transcript.segments.count) 条")
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
             }
 
             Spacer(minLength: 8)
@@ -66,7 +66,7 @@ struct TranscriptRowView: View {
             // 这里不再手画一个，避免出现两个箭头。与 SettingsView 的行保持一致。
             Text(timeText)
                 .font(.system(size: 13))
-                .foregroundStyle(Theme.textMuted)
+                .wtForeground(Theme.textMuted)
                 .lineLimit(1)
         }
         .padding(.vertical, 12)

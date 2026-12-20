@@ -25,7 +25,10 @@ enum AudioExtractor {
     /// 抽出音频并转成 16 kHz 单声道 PCM。
     static func extract16kMono(from url: URL) async throws -> PCM {
         let asset = AVURLAsset(url: url)
-        guard let track = try await asset.loadTracks(withMediaType: .audio).first else {
+        // `await asset.loadTracks(withMediaType:)` 是 iOS 16 才有的异步 API；
+        // iOS 14/15 用同步的 `tracks(withMediaType:)`（iOS 16 起标记 deprecated，
+        // 但功能不变）。这里只读元数据，不阻塞。
+        guard let track = asset.tracks(withMediaType: .audio).first else {
             throw ExtractError.noAudioTrack
         }
 

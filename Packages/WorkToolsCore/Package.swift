@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "WorkToolsCore",
     platforms: [
-        .iOS(.v17),
+        .iOS(.v14),
         .macOS(.v13),
     ],
     products: [

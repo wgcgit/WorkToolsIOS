@@ -39,7 +39,7 @@ struct PDFToImageView: View {
                     if let message {
                         Text(message)
                             .font(.system(size: 13))
-                            .foregroundStyle(Theme.textSecondary)
+                            .wtForeground(Theme.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
@@ -50,13 +50,13 @@ struct PDFToImageView: View {
         .navigationTitle("PDF 转图片 PDF")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 NavigationLink {
                     SettingsView()
                 } label: {
                     Text("更多")
                         .font(.system(size: 15))
-                        .foregroundStyle(Theme.primary)
+                        .wtForeground(Theme.primary)
                 }
                 .accessibilityIdentifier("nav.more")
             }
@@ -82,7 +82,7 @@ struct PDFToImageView: View {
             }
             Text("可以从「文件」App 中选择 PDF 文档")
                 .font(.system(size: 12))
-                .foregroundStyle(Theme.textMuted)
+                .wtForeground(Theme.textMuted)
                 .multilineTextAlignment(.center)
         }
     }
@@ -115,7 +115,7 @@ struct PDFToImageView: View {
 
                 Text("第 1 页 · 共 \(pageCount) 页")
                     .font(.system(size: 12))
-                    .foregroundStyle(Theme.textMuted)
+                    .wtForeground(Theme.textMuted)
             }
             .frame(maxWidth: .infinity)
         }
@@ -128,13 +128,13 @@ struct PDFToImageView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("已生成")
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
                 Text(url.lastPathComponent)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
+                    .wtForeground(Theme.textPrimary)
                 Text("共 \(pageCount) 页 · \(PDFService.formatSize(PDFService.fileSize(at: url)))")
                     .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                    .wtForeground(Theme.textSecondary)
                 WTSecondaryButton(title: "分享 / 导出") {
                     showShare = true
                 }
@@ -146,10 +146,10 @@ struct PDFToImageView: View {
         HStack(alignment: .top, spacing: 6) {
             Image(systemName: "info.circle")
                 .font(.system(size: 15))
-                .foregroundStyle(Theme.textMuted)
+                .wtForeground(Theme.textMuted)
             Text(text)
                 .font(.system(size: 12))
-                .foregroundStyle(Theme.textMuted)
+                .wtForeground(Theme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 4)
