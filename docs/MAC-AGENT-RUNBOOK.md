@@ -73,10 +73,33 @@ bash tools/mac-preflight.sh
 |---|---|
 | `[必须] macOS 太旧` | 停下来告诉用户要升级系统 |
 | `[必须] Xcode 没装` | `[需要人]` 让用户去 App Store 装 Xcode，**装完必须打开一次让它下完 iOS SDK** |
-| `[必须] Xcode 太旧` | `[需要人]` 让用户升级 Xcode 到 16.x |
+| `[必须] Xcode 太旧` | `[需要人]` 让用户升级 Xcode。⚠️ 但**上限是 15.x**：见下面的「Xcode 版本闸门」 |
 | `[必须] xcodegen 没装` | `[自动]` `brew install xcodegen`；没有 brew 就 `curl -LO https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip && unzip xcodegen.zip && sudo mv xcodegen /usr/local/bin/` |
 | `[必须] 当前目录没有 project.yml` | `[自动]` 克隆仓库（见 Phase 0.5） |
 | `[注意] 没检测到 iPhone` | `[需要人]` 让用户插数据线、解锁、点「信任此电脑」 |
+
+### Phase 0.2 · Xcode 版本闸门 `[自动]` —— 决定你能不能装到这台手机
+
+**用户的手机是 iPhone 11，系统 iOS 14.2**（本仓库的 deployment target 就是为此降到 14.0 的）。
+
+先把 Xcode 版本查出来：
+
+```bash
+xcodebuild -version
+```
+
+| Xcode 版本 | 能不能装到 iOS 14.2 的手机 | 你该做什么 |
+|---|---|---|
+| **15.x**（15.0–15.4） | ✅ 能（Xcode 15 的设备支持下限是 iOS 12） | 走正常流程：编译 → 签名 → 装机 → 启动 |
+| **16.x** | ❌ **认不出这台手机**（Xcode 16 的设备支持下限是 iOS 15） | **只编译出 ipa**，然后停下来告诉用户：用 Windows 上的 Sideloadly 装 |
+| **26.x** | ❌❌ **连 iOS 14 的包都编不出来**（iOS 26 SDK 底座是 iOS 15） | 同上：只出 ipa，告诉用户换 Xcode 或走 Sideloadly |
+
+> 判断依据要看 `xcrun devicectl list devices` 的输出里**有没有这台 iPhone**，
+> 不要只看 Xcode 版本号 —— 以实际列出来的为准。
+
+**如果 Xcode 版本不够装到手机**，执行到 Phase 2 的「无签名真机编译」就停，
+把编出来的 ipa 交给用户（用户会在 Windows 上用 Sideloadly 装），
+并在 Phase 5 的汇报里说明：**这条路只能出包，装机得用户自己在 Windows 上做**。
 
 ### Phase 0.5 · 拿代码 `[自动]`
 
@@ -284,8 +307,17 @@ grep -iE "crash|fatal|error" /tmp/wt-console.log | head -30
 
 > 帮我把 WorkToolsIOS 这个 iOS App 编译、签名、装到我现在用数据线连着的 iPhone 上并启动它。
 >
-> 操作手册在仓库里：`docs/MAC-AGENT-RUNBOOK.md`（仓库是私有的，
-> `git@github.com:wgcgit/WorkToolsIOS.git`；如果克隆不了，跟我要一个 PAT）。
+> **先说三件背景事实，别自己重新调研：**
+> 1. 目标机是 **iPhone 11，系统 iOS 14.2** —— 这个仓库的 deployment target 就是为它降到
+>    **iOS 14.0** 的，所以**不要**把部署目标改回 15/17。
+> 2. **Xcode 16 及以上认不出 iOS 14.2 的手机**（设备支持下限是 iOS 15），
+>    **Xcode 26 连 iOS 14 的包都编不出来**（iOS 26 SDK 底座是 iOS 15）。
+>    先跑 `xcodebuild -version` 和 `xcrun devicectl list devices`：
+>    - 设备列表里**看得到这台 iPhone** → 走完整流程（编译 → 签名 → 装机 → 启动）
+>    - **看不到** → 只把 ipa 编出来给我，我自己在 Windows 上用 Sideloadly 装。
+>      别在这件事上反复重试，也别为了"能装上"去改部署目标或改业务代码。
+> 3. 操作手册在仓库里：`docs/MAC-AGENT-RUNBOOK.md`（仓库是私有的，
+>    `git@github.com:wgcgit/WorkToolsIOS.git`；如果克隆不了，跟我要一个 PAT）。
 >
 > 手册里每一步都有「完成判据」，请一步步做、一步步验证。
 > 标了 `[需要人]` 的步骤停下来把要做的事告诉我，我做完再继续。

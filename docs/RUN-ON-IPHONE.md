@@ -187,13 +187,24 @@ AltStore 的坑是：**iPhone 必须和电脑连着网**（同一 Wi-Fi 或 USB�
 
 **TrollStore**（iOS 14.0–14.8.1 专属，装完永久有效、不过期、不用电脑）：
 
-1. iPhone 上用 **TrollInstallerX**（或对应的安装方式）装好 TrollStore
+1. 先用 Sideloadly（§1.3）在 iPhone 上装一个 **TrollHelperOTA.ipa**
    —— TrollStore 靠的是系统漏洞做永久签名，不需要 Apple ID，也就没有 7 天过期
-2. 把 ipa 传到 iPhone（隔空投送 / 邮件 / 云盘都行），用 **TrollStore** 打开它安装
-3. 装完这个 App 就一直在，没有过期时间
+2. 打开 iPhone 的 **设置 → 通用 → 关于本机**，等它提示「已检测到 OTA 更新」，
+   点进去按提示走完，中途会重启一次手机
+3. 重启后桌面出现 **TrollStore** 图标 → 打开它 → 右上角 **Settings** →
+   装 **Persistence Helper**（装进「提示」App 里）→ 这一步做完 TrollStore 才算装稳
+4. 把 ipa 传到 iPhone（隔空投送 / 邮件 / 云盘都行），用 **TrollStore** 打开它安装
+5. 装完这个 App 就一直在，没有过期时间
 
+> ⚠️ **别装错安装器**：不同芯片走不同路子。
+> - **iPhone 11（A13，arm64e）→ 用 `TrollHelperOTA`** ← 你这台是这个
+> - iPhone 5s / 6 / 7 / 8 / X（A8–A11，arm64）→ 才是 `TrollInstallerX`
+> - `TrollMisaka` **不是**给 iPhone 11 / iOS 14 用的（它只覆盖 A8/A8X 的 iPad 15.7.2–15.8.6），
+>   网上很多教程会误导
+>
 > iPhone 11 跑 iOS 14.2，正好落在 TrollStore 的支持范围内（14.0–14.8.1）。
 > 如果不想被 7 天过期折腾，这是最省心的方案。
+> 另外：**装好之后千万别升级系统**（TrollStore 的永久性依赖那个系统漏洞，升级就没了）。
 
 ---
 
@@ -214,8 +225,9 @@ AltStore 的坑是：**iPhone 必须和电脑连着网**（同一 Wi-Fi 或 USB�
 
 | 检查项 | 要求 | 怎么查 |
 |---|---|---|
-| macOS 版本 | 14.5 以上（Xcode 16 要求） | 左上角  → 关于本机 |
-| Xcode | **15.x 或 16.x**。⚠️ **Xcode 26 编不出 iOS 14 的包**（SDK 底座是 iOS 15） | `xcodebuild -version` |
+| macOS 版本 | 14.5 以上（Xcode 16 要求）。⚠️ 若要用 Xcode 装到 iOS 14.2 的手机，见下面那行 | 左上角  → 关于本机 |
+| Xcode | **能编出 iOS 14 的包**：**15.x 或 16.x**。⚠️ **Xcode 26 编不出 iOS 14 的包**（SDK 底座是 iOS 15） | `xcodebuild -version` |
+| **要装到这台 iPhone 11（iOS 14.2）上** | ⚠️ **必须 Xcode 15.x** —— Xcode 16+ 的设备支持下限是 iOS 15，**认不出这台手机**。Xcode 15.4 要 macOS ≤ 14.5 | `xcodebuild -version` + `xcrun devicectl list devices` 里能看到手机才算数 |
 | 网络 | 能连 `github.com` 和 `objects.githubusercontent.com` | 见 §4 排查表 |
 
 磁盘：Xcode 本体十几 GB，SPM 依赖还要再下 ~60 MB。

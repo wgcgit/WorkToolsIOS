@@ -134,7 +134,14 @@ if command -v xcrun >/dev/null 2>&1; then
         ok "检测到 iPhone："
         echo "$DEVICES" | sed 's/^/         /'
     else
-        warn "没检测到 iPhone。用数据线连电脑、解锁手机、点「信任此电脑」"
+        if [ -n "${XCODE_MAJOR:-}" ] && [ "$XCODE_MAJOR" -ge 16 ]; then
+            # Xcode 16+ 的设备支持下限是 iOS 15：iOS 14.2 的机器**根本不会出现在列表里**，
+            # 所以「没检测到」更可能是 Xcode 版本问题，而不是线没插好。
+            warn "没检测到 iPhone。⚠️ Xcode $XCODE_VER 的设备支持下限是 iOS 15 —— iOS 14.2 的机器**连列都不会列出来**，所以大概率是 Xcode 版本问题，不是线的问题"
+            info "要装到这台 iOS 14.2 的手机上得用 Xcode 15.x；或者只出 ipa，用 Windows 上的 Sideloadly / TrollStore 装（见 docs/RUN-ON-IPHONE.md）"
+        else
+            warn "没检测到 iPhone。用数据线连电脑、解锁手机、点「信任此电脑」"
+        fi
     fi
 else
     warn "没有 xcrun（Xcode 命令行工具缺失）"
